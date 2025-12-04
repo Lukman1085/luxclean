@@ -5,6 +5,7 @@ import 'package:laundry_service_app/fragments/LSHomeFragment.dart';
 import 'package:laundry_service_app/fragments/LSNearByFragment.dart';
 import 'package:laundry_service_app/fragments/LSOfferFragment.dart';
 import 'package:laundry_service_app/fragments/LSProfileFragment.dart';
+import 'package:laundry_service_app/fragments/OrderFragments.dart';
 import 'package:laundry_service_app/utils/LSColors.dart';
 import 'package:laundry_service_app/utils/LSImages.dart';
 import 'package:nb_utils/nb_utils.dart';
@@ -26,6 +27,7 @@ class LSOnBoardingScreenState extends State<LSOnBoardingScreen> {
   LSBookingFragment bookingFragment = LSBookingFragment();
   LSOfferFragment offerFragment = LSOfferFragment();
   LSProfileFragment profileFragment = LSProfileFragment();
+  OrderFragment orderFragment = OrderFragment();
 
   @override
   void initState() {
@@ -40,6 +42,7 @@ class LSOnBoardingScreenState extends State<LSOnBoardingScreen> {
       bookingFragment,
       offerFragment,
       profileFragment,
+      orderFragment,
     ];
   }
 
@@ -118,6 +121,19 @@ class LSOnBoardingScreenState extends State<LSOnBoardingScreen> {
               activeIcon: SvgPicture.asset(LSUser,
                   color: LSColorPrimary, height: 24, width: 24),
               label: 'Profile',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(
+                Icons.add,
+                color: lightGrey,
+                size: 24,
+              ),
+              activeIcon: Icon(
+                Icons.add,
+                color: LSColorPrimary,
+                size: 24,
+              ),
+              label: 'Orders',
             ),
           ],
           currentIndex: selectedIndex,

@@ -57,4 +57,5 @@ flutter:
   assets:
     - fonts/
     - images/
+    - images/img_bahan_pakaian/
 

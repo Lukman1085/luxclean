@@ -65,3 +65,6 @@ const LSMap = 'images/ls_Map.jpeg';
 const LSForgot = 'images/ls_forgot.png';
 const LSReset = 'images/ls_reset.png';
 const LSVerify = 'images/ls_verify.png';
+
+//list icon for pakaian
+const tes = 'images/img_bahan_pakaian/tes.png';
