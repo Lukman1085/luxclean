@@ -59,6 +59,7 @@ class LSOnBoardingScreenState extends State<LSOnBoardingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: context.scaffoldBackgroundColor,
       body: viewContainer[selectedIndex],
       bottomNavigationBar: Container(
         decoration: BoxDecoration(

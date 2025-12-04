@@ -34,7 +34,7 @@ class OrderFragmentState extends State<OrderFragment> {
     return Scaffold(
       appBar: AppBar(
         title: Text('Pilih Item'),
-        backgroundColor: context.cardColor,
+        backgroundColor: context.scaffoldBackgroundColor,
         leading: IconButton(
           icon: IconButton(
               onPressed: () {},

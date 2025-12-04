@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:laundry_service_app/model/ListBahan.dart';
 import 'package:laundry_service_app/utils/NumFormat.dart';
 import 'package:intl/intl.dart';
+import 'package:nb_utils/nb_utils.dart';
 
 // Halaman ini menerima data dari halaman sebelumnya
 class CheckoutScreen extends StatefulWidget {
@@ -28,85 +29,93 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: context.scaffoldBackgroundColor,
       appBar: AppBar(title: Text("Ringkasan Pesanan")),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // BAGIAN 1: DAFTAR BARANG
-            Text("Barang yang akan dicuci:", style: TextStyle(fontWeight: FontWeight.bold)),
-            ListView.builder(
-              shrinkWrap: true, // Agar tidak error di dalam ScrollView
-              physics: NeverScrollableScrollPhysics(),
-              itemCount: widget.itemsTerpilih.length,
-              itemBuilder: (ctx, i) {
-                final item = widget.itemsTerpilih[i];
-                return ListTile(
-                  title: Text(
-                        "${item.kategori} ${item.nama}", 
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                  subtitle: Text("${item.jumlah} x Rp ${NumberFormat.decimalPattern('id').format(item.harga)}"),
-                  trailing: Text("Rp ${NumberFormat.decimalPattern('id').format(item.harga * item.jumlah)}"),
-                );
-              },
-            ),
-
-            // BAGIAN 2: INFO PENJEMPUTAN (PENTING!)
-            Text("Jadwal Penjemputan", style: TextStyle(fontWeight: FontWeight.bold)),
-            SizedBox(height: 10),
-            TextField(
-              controller: _alamatController,
-              decoration: InputDecoration(
-                labelText: "Alamat Lengkap",
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.map),
+      body: Padding(
+        padding: const EdgeInsets.only(left: 16.0, right: 16.0),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: EdgeInsets.all(8),
+                color: context.cardColor,
+                child: TextField(
+                  controller: _alamatController,
+                  decoration: InputDecoration(
+                    labelText: "Alamat Lengkap",
+          
+                  ),
+                  maxLines: 3,
+                ),
               ),
-              maxLines: 3,
-            ),
-            SizedBox(height: 10),
-            ListTile(
-              tileColor: Colors.grey[200],
-              leading: Icon(Icons.calendar_today),
-              title: Text(_tglJemput == null 
-                  ? "Pilih Tanggal Jemput" 
-                  : "${_tglJemput!.day}/${_tglJemput!.month}/${_tglJemput!.year}"),
-              onTap: () async {
-                // Munculkan Kalender
-                DateTime? picked = await showDatePicker(
-                  context: context,
-                  initialDate: DateTime.now(),
-                  firstDate: DateTime.now(),
-                  lastDate: DateTime.now().add(Duration(days: 7)),
-                );
-                if (picked != null) setState(() => _tglJemput = picked);
-              },
-            ),
-
-            SizedBox(height: 30),
-            
-            // BAGIAN 3: TOTAL & TOMBOL BAYAR
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text("Total Bayar", style: TextStyle(fontSize: 18)),
-                Text(NumberFormat.decimalPattern('id').format(totalBayar), style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.blue)),
-              ],
-            ),
-            SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(padding: EdgeInsets.all(15)),
-                onPressed: () {
-                  // DISINI LOGIKA MENYIMPAN ORDER KE DATABASE / DUMMY
-                  print("Order dibuat! Kirim ke halaman pembayaran...");
+              // BAGIAN 1: DAFTAR BARANG
+              Text("Barang yang akan dicuci:", style: TextStyle(fontWeight: FontWeight.bold)),
+              ListView.builder(
+                shrinkWrap: true, // Agar tidak error di dalam ScrollView
+                physics: NeverScrollableScrollPhysics(),
+                itemCount: widget.itemsTerpilih.length,
+                itemBuilder: (ctx, i) {
+                  final item = widget.itemsTerpilih[i];
+                  return ListTile(
+                    title: Text(
+                          "${item.kategori} ${item.nama}", 
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                    subtitle: Text("${item.jumlah} x Rp ${NumberFormat.decimalPattern('id').format(item.harga)}"),
+                    trailing: Text("Rp ${NumberFormat.decimalPattern('id').format(item.harga * item.jumlah)}"),
+                  );
                 },
-                child: Text("Pilih Pembayaran"),
               ),
-            )
-          ],
+        
+              // BAGIAN 2: INFO PENJEMPUTAN (PENTING!)
+              Text("Jadwal Penjemputan", style: TextStyle(fontWeight: FontWeight.bold)),
+              SizedBox(height: 10),
+        
+              SizedBox(height: 10),
+              ListTile(
+                tileColor: Colors.grey[200],
+                leading: Icon(Icons.calendar_today),
+                title: Text(_tglJemput == null 
+                    ? "Pilih Tanggal Jemput" 
+                    : "${_tglJemput!.day}/${_tglJemput!.month}/${_tglJemput!.year}"),
+                onTap: () async {
+                  // Munculkan Kalender
+                  DateTime? picked = await showDatePicker(
+                    context: context,
+                    initialDate: DateTime.now(),
+                    firstDate: DateTime.now(),
+                    lastDate: DateTime.now().add(Duration(days: 7)),
+                  );
+                  if (picked != null) setState(() => _tglJemput = picked);
+                },
+              ),
+        
+              SizedBox(height: 30),
+              
+              // BAGIAN 3: TOTAL & TOMBOL BAYAR
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text("Total Bayar", style: TextStyle(fontSize: 18)),
+                  Text(NumberFormat.decimalPattern('id').format(totalBayar), style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.blue)),
+                ],
+              ),
+              SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(padding: EdgeInsets.all(15)),
+                  onPressed: () {
+                    // DISINI LOGIKA MENYIMPAN ORDER KE DATABASE / DUMMY
+                    print("Order dibuat! Kirim ke halaman pembayaran...");
+                  },
+                  child: Text("Pilih Pembayaran"),
+                ),
+              )
+            ],
+          ),
         ),
       ),
     );

@@ -10,7 +10,7 @@ class AppThemeData {
   AppThemeData._();
 
   static final ThemeData lightTheme = ThemeData(
-    scaffoldBackgroundColor: whiteColor,
+    scaffoldBackgroundColor: LSColorSecondary,
     primaryColor: LSColorPrimary,
     primaryColorDark: LSColorPrimary,
     highlightColor: Colors.red,
