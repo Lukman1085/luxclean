@@ -1,0 +1,114 @@
+import 'package:flutter/material.dart';
+import 'package:laundry_service_app/model/ListBahan.dart';
+import 'package:laundry_service_app/utils/NumFormat.dart';
+import 'package:intl/intl.dart';
+
+// Halaman ini menerima data dari halaman sebelumnya
+class CheckoutScreen extends StatefulWidget {
+  final List<BahanModel> itemsTerpilih; // Data lemparan dari halaman pilih menu
+
+  CheckoutScreen({required this.itemsTerpilih});
+
+  @override
+  _CheckoutScreenState createState() => _CheckoutScreenState();
+}
+
+class _CheckoutScreenState extends State<CheckoutScreen> {
+  DateTime? _tglJemput;
+  TextEditingController _alamatController = TextEditingController();
+
+  int get totalBayar {
+    int total = 0;
+    for (var item in widget.itemsTerpilih) {
+      total += (item.harga * item.jumlah);
+    }
+    return total;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text("Ringkasan Pesanan")),
+      body: SingleChildScrollView(
+        padding: EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // BAGIAN 1: DAFTAR BARANG
+            Text("Barang yang akan dicuci:", style: TextStyle(fontWeight: FontWeight.bold)),
+            ListView.builder(
+              shrinkWrap: true, // Agar tidak error di dalam ScrollView
+              physics: NeverScrollableScrollPhysics(),
+              itemCount: widget.itemsTerpilih.length,
+              itemBuilder: (ctx, i) {
+                final item = widget.itemsTerpilih[i];
+                return ListTile(
+                  title: Text(
+                        "${item.kategori} ${item.nama}", 
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                  subtitle: Text("${item.jumlah} x Rp ${NumberFormat.decimalPattern('id').format(item.harga)}"),
+                  trailing: Text("Rp ${NumberFormat.decimalPattern('id').format(item.harga * item.jumlah)}"),
+                );
+              },
+            ),
+
+            // BAGIAN 2: INFO PENJEMPUTAN (PENTING!)
+            Text("Jadwal Penjemputan", style: TextStyle(fontWeight: FontWeight.bold)),
+            SizedBox(height: 10),
+            TextField(
+              controller: _alamatController,
+              decoration: InputDecoration(
+                labelText: "Alamat Lengkap",
+                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.map),
+              ),
+              maxLines: 3,
+            ),
+            SizedBox(height: 10),
+            ListTile(
+              tileColor: Colors.grey[200],
+              leading: Icon(Icons.calendar_today),
+              title: Text(_tglJemput == null 
+                  ? "Pilih Tanggal Jemput" 
+                  : "${_tglJemput!.day}/${_tglJemput!.month}/${_tglJemput!.year}"),
+              onTap: () async {
+                // Munculkan Kalender
+                DateTime? picked = await showDatePicker(
+                  context: context,
+                  initialDate: DateTime.now(),
+                  firstDate: DateTime.now(),
+                  lastDate: DateTime.now().add(Duration(days: 7)),
+                );
+                if (picked != null) setState(() => _tglJemput = picked);
+              },
+            ),
+
+            SizedBox(height: 30),
+            
+            // BAGIAN 3: TOTAL & TOMBOL BAYAR
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text("Total Bayar", style: TextStyle(fontSize: 18)),
+                Text(NumberFormat.decimalPattern('id').format(totalBayar), style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.blue)),
+              ],
+            ),
+            SizedBox(height: 20),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(padding: EdgeInsets.all(15)),
+                onPressed: () {
+                  // DISINI LOGIKA MENYIMPAN ORDER KE DATABASE / DUMMY
+                  print("Order dibuat! Kirim ke halaman pembayaran...");
+                },
+                child: Text("Pilih Pembayaran"),
+              ),
+            )
+          ],
+        ),
+      ),
+    );
+  }
+}

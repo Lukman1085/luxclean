@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:laundry_service_app/model/ListBahan.dart';
 import 'package:laundry_service_app/model/ListBahan.dart';
 import 'package:popover/popover.dart';
+import 'package:laundry_service_app/screens/CheckoutScreen.dart';
 
 class PilihItemScreen extends StatefulWidget {
   final bool? enableAppbar;
@@ -198,8 +199,25 @@ class _PilihItemScreenState extends State<PilihItemScreen> {
                         EdgeInsets.symmetric(horizontal: 30, vertical: 12)),
                 onPressed: hitungTotalBayar() > 0
                     ? () {
-                        // Navigasi ke halaman selanjutnya
-                        print("Lanjut bayar");
+                      // 1. Kumpulkan semua item yang jumlahnya > 0
+                        List<BahanModel> keranjang = [];
+                        
+                        for (var cat in dataLaundry) {
+                          for (var item in cat.daftarBahan) {
+                            if (item.jumlah > 0) {
+                              item.kategori = cat.namaKategori; // Set kategori
+                              keranjang.add(item);
+                            }
+                          }
+                        }
+
+                        // 2. Pindah ke halaman Checkout sambil membawa keranjang
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => CheckoutScreen(itemsTerpilih: keranjang),
+                          ),
+                        );
                       }
                     : () {
                         showDialog(

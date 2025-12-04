@@ -7,12 +7,15 @@ class BahanModel {
   int harga; // Harga per pcs
   int jumlah; // Counter
   String imagePath; // Icon visual
+  String kategori; // Kategori pakaian (induk)
 
   BahanModel(
       {required this.nama,
       this.harga = 1000000,
       this.imagePath = tes,
+      this.kategori = "",
       this.jumlah = 0});
+      
 }
 
 // 2. Model untuk Kategori Pakaian (Induk)
