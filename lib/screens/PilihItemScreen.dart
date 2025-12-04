@@ -4,6 +4,7 @@ import 'package:nb_utils/nb_utils.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:laundry_service_app/model/ListBahan.dart';
 import 'package:laundry_service_app/model/ListBahan.dart';
+import 'package:popover/popover.dart';
 
 class PilihItemScreen extends StatefulWidget {
   final bool? enableAppbar;
@@ -50,9 +51,9 @@ class _PilihItemScreenState extends State<PilihItemScreen> {
                   child: Text(
                     kategori.namaKategori,
                     style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        ),
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
 
@@ -106,7 +107,9 @@ class _PilihItemScreenState extends State<PilihItemScreen> {
                             Text(
                               bahan.nama,
                               style: TextStyle(
-                                  fontWeight: FontWeight.bold, fontSize: 16,),
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
                             ),
 
                             // C. Harga
@@ -115,8 +118,6 @@ class _PilihItemScreenState extends State<PilihItemScreen> {
                               style: TextStyle(
                                   color: Colors.grey[600], fontSize: 13),
                             ),
-
-                          
 
                             // D. Counter (+ - Angka)
                             Container(
@@ -200,7 +201,28 @@ class _PilihItemScreenState extends State<PilihItemScreen> {
                         // Navigasi ke halaman selanjutnya
                         print("Lanjut bayar");
                       }
-                    : null,
+                    : () {
+                        showDialog(
+                            context: context,
+                            builder: (BuildContext context) {
+                              return AlertDialog(
+                                title: Text('Pilih Minimal 1 Item'),
+                                content: Text(
+                                    'Silakan pilih minimal 1 item sebelum melanjutkan.'),
+                                actions: [
+                                  TextButton(
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: Colors.blue,
+                                    ),
+                                    child: Text('OK'),
+                                    onPressed: () {
+                                      Navigator.of(context).pop();
+                                    },
+                                  ),
+                                ],
+                              );
+                            });
+                      },
                 child: Text("Lanjut", style: TextStyle(color: Colors.white)),
               )
             ],

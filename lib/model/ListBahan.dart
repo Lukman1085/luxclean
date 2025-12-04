@@ -10,7 +10,7 @@ class BahanModel {
 
   BahanModel(
       {required this.nama,
-      this.harga = 1000,
+      this.harga = 1000000,
       this.imagePath = tes,
       this.jumlah = 0});
 }
