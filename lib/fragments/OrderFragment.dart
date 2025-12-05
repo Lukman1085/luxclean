@@ -7,16 +7,16 @@ import 'package:laundry_service_app/model/ListBahan.dart';
 import 'package:popover/popover.dart';
 import 'package:laundry_service_app/screens/CheckoutScreen.dart';
 
-class PilihItemScreen extends StatefulWidget {
+class OrderFragment extends StatefulWidget {
   final bool? enableAppbar;
 
-  PilihItemScreen({this.enableAppbar = false});
+  OrderFragment({this.enableAppbar = false});
 
   @override
-  State<PilihItemScreen> createState() => _PilihItemScreenState();
+  State<OrderFragment> createState() => _OrderFragmentState();
 }
 
-class _PilihItemScreenState extends State<PilihItemScreen> {
+class _OrderFragmentState extends State<OrderFragment> {
   // Helper: Format Rupiah Sederhana
   String formatRupiah(int price) {
     return "Rp ${price.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]}.')}";
@@ -37,6 +37,12 @@ class _PilihItemScreenState extends State<PilihItemScreen> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
+        appBar: appBarWidget(
+          'Order Laundry',
+          center: true,
+          showBack: false,
+          color: context.cardColor,
+        ),
         backgroundColor: context.scaffoldBackgroundColor,
         body: ListView.builder(
           padding: EdgeInsets.only(bottom: 100), // Ruang untuk tombol bawah

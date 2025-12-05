@@ -23,6 +23,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   
   // PERBAIKAN 2: Inisialisasi langsung agar tidak kosong saat pertama buka
   String _alamatUser = "Perumahan baramuli dan harun regency blok b3 satu sama universitas hasanuddin";
+  String _nomorTelpon = "+62 812 - 3456 - 7890";
 
   final List<String> _listMetodeBayar = [
     "QRIS / E-Wallet",
@@ -56,6 +57,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     // Validasi
     if (_alamatUser.isEmpty) {
       toast("Alamat kosong");
+      return;
+    }
+    if (_nomorTelpon.isEmpty) {
+      toast("Nomor Telpon kosong");
       return;
     }
     if (_tglJemput == null) {
