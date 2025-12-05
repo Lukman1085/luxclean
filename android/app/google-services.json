@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "346547480346",
+    "project_id": "luxclea",
+    "storage_bucket": "luxclea.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:346547480346:android:b613e0644fb339f1e7aea3",
+        "android_client_info": {
+          "package_name": "com.example.luxclean"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCJL9Q9V88tArBrF8AlV9gobCYgeoA8VIE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

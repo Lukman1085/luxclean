@@ -1,5 +1,8 @@
 //region imports
 import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart'; // Import Core
+import 'firebase_options.dart'; // Import file yang barusan dibuat otomatis
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:laundry_service_app/screens/LSWalkThroughScreen.dart';
 import 'package:laundry_service_app/store/AppStore.dart';
@@ -16,6 +19,10 @@ void main() async {
   //region Entry Point
   WidgetsFlutterBinding.ensureInitialized();
   await initialize(aLocaleLanguageList: languageList());
+
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
 
   appStore.toggleDarkMode(value: getBoolAsync(isDarkModeOnPref));
 
