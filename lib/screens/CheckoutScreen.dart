@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart'; 
+import 'package:nb_utils/nb_utils.dart'; 
 import 'package:laundry_service_app/model/ListBahan.dart';
-import 'package:laundry_service_app/utils/NumFormat.dart';
-import 'package:intl/intl.dart';
-import 'package:nb_utils/nb_utils.dart';
+import 'package:laundry_service_app/utils/NumFormat.dart'; 
 import 'PaymentSandboxScreen.dart';
+import 'package:laundry_service_app/store/AppStore.dart';
 
-// Halaman ini menerima data dari halaman sebelumnya
 class CheckoutScreen extends StatefulWidget {
-  final List<BahanModel> itemsTerpilih; // Data lemparan dari halaman pilih menu
+  final List<BahanModel> itemsTerpilih;
 
   CheckoutScreen({required this.itemsTerpilih});
 
@@ -16,8 +16,33 @@ class CheckoutScreen extends StatefulWidget {
 }
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
+  // Variabel State
   DateTime? _tglJemput;
-  TextEditingController _alamatController = TextEditingController();
+  String? _selectedPaymentMethod;
+
+  
+  // PERBAIKAN 2: Inisialisasi langsung agar tidak kosong saat pertama buka
+  String _alamatUser = "Perumahan baramuli dan harun regency blok b3 satu sama universitas hasanuddin";
+
+  final List<String> _listMetodeBayar = [
+    "QRIS / E-Wallet",
+    "Transfer Bank (Virtual Account)",
+    "Tunai (COD)"
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    // Jika nanti ambil dari database (async), pastikan pakai setState
+    _loadUserProfile();
+  }
+
+  void _loadUserProfile() {
+    // Simulasi ambil data
+    setState(() {
+       // _alamatUser = userModel.alamat; // Contoh jika pakai model asli
+    });
+  }
 
   int get totalBayar {
     int total = 0;
@@ -28,134 +53,294 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   }
 
   void _lanjutKePembayaran() async {
-  // 1. Navigasi ke Halaman Payment Sandbox
-  // Kita pakai 'await' untuk menunggu hasil dari halaman tersebut
-  final result = await Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (context) => PaymentSandboxScreen(
-        totalTagihan: totalBayar, // Ambil dari variable totalHarga kamu
-        orderId: "ORD-2023-001", // Ambil dari ID Transaksi kamu
-      ),
-    ),
-  );
+    // Validasi
+    if (_alamatUser.isEmpty) {
+      toast("Alamat kosong");
+      return;
+    }
+    if (_tglJemput == null) {
+      toast("Mohon pilih tanggal penjemputan!");
+      return;
+    }
+    if (_selectedPaymentMethod == null) {
+      toast("Mohon pilih metode pembayaran!");
+      return;
+    }
 
-  // 2. Cek Hasil Balikan
-  if (result == true) {
-    // JIKA BAYAR SUKSES
-    print("Pembayaran Berhasil! Simpan ke Firebase...");
-    
-    // Disini kamu bisa panggil fungsi:
-    // await FirebaseService.simpanOrder(orderModel);
+    try {
+      final result = await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => PaymentSandboxScreen(
+            totalTagihan: totalBayar,
+            orderId: "ORD-${DateTime.now().millisecondsSinceEpoch}",
+          ),
+        ),
+      );
 
-    // Lalu pindah ke halaman Sukses/Home
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text("Transaksi Berhasil!"), backgroundColor: Colors.green),
-    );
-    
-    // Navigator.popUntil(context, (route) => route.isFirst); // Balik ke Home
-  } else {
-    // JIKA DIBATALKAN / BACK
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text("Pembayaran Dibatalkan"), backgroundColor: Colors.red),
-    );
+      if (result == true) {
+        // SUKSES
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (ctx) => AlertDialog(
+            title: Text("Pesanan Diterima!"),
+            content: Text("Kurir akan segera menjemput barang Anda."),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  Navigator.popUntil(context, (route) => route.isFirst);
+                },
+                child: Text("OK"),
+              )
+            ],
+          ),
+        );
+      } else {
+        // BATAL
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Pembayaran dibatalkan"), backgroundColor: Colors.orange),
+        );
+      }
+    } catch (e) {
+      // ERROR
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Error: $e"), backgroundColor: Colors.red),
+      );
+    }
   }
-}
+
+  Future<void> _pilihTanggal() async {
+    final DateTime now = DateTime.now();
+    final DateTime? picked = await showDatePicker(
+
+      context: context,
+      initialDate: now,
+      firstDate: now,
+      lastDate: now.add(Duration(days: 14)),
+    );
+
+    if (picked != null && picked != _tglJemput) {
+      setState(() {
+        _tglJemput = picked;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.scaffoldBackgroundColor,
-      appBar: AppBar(title: Text("Ringkasan Pesanan")),
-      body: Padding(
-        padding: const EdgeInsets.only(left: 16.0, right: 16.0),
-        child: SingleChildScrollView(
-          padding: EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  color: context.cardColor,
-                  boxShadow: [BoxShadow(color: Colors.grey.shade300, blurRadius: 5, offset: Offset(0, 2))],
-                ),
-                padding: EdgeInsets.all(8),
-                //color: context.cardColor,
-                child: TextField(
-                  controller: _alamatController,
-                  decoration: InputDecoration(
-                    labelText: "Alamat Lengkap",
-          
+      appBar: AppBar(
+        title: Text("Ringkasan Pesanan"),
+        backgroundColor: context.cardColor,
+        elevation: 1,
+        iconTheme: IconThemeData(),
+      ),
+      body: SingleChildScrollView(
+        padding: EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+
+            // --- SECTION 1: ALAMAT (FIXED OVERFLOW) ---
+            Text("Alamat Penjemputan", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            SizedBox(height: 8),
+
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: context.cardColor, 
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center, // Agar Icon tetap di atas jika teks panjang
+                children: [
+                  Icon(Icons.location_on, color: Colors.blue, size: 28),
+                  SizedBox(width: 10), // Beri jarak antara icon dan teks
+                  
+                  // SOLUSI: Bungkus Column dengan Expanded
+                  Expanded( 
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(height: 4),
+                        
+                        // ISI ALAMAT
+                        Padding(
+                          padding: const EdgeInsets.all(5.0),
+                          child: Text(
+                            _alamatUser, 
+                            style: TextStyle(fontSize: 15),
+                            textAlign: TextAlign.left, // Justify kadang bikin spasi aneh di mobile
+                            softWrap: true, // Pastikan ini true (defaultnya true)
+                            maxLines: 3, // Opsional: Batasi maks 3 baris
+                            overflow: TextOverflow.ellipsis, // Opsional: Kasih titik-titik (...) jika kepanjangan
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  maxLines: 3,
+
+                  IconButton(onPressed: (){}, icon: Icon(Icons.edit, color: Colors.grey)),
+                ],
+              ),
+            ),
+            
+            SizedBox(height: 15),
+
+            Text("Nomor Telpon", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            SizedBox(height: 4),
+            Container(
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: context.cardColor, 
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              padding: EdgeInsets.only(left: 16, right: 16, top: 5, bottom: 5),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Icon(Icons.phone, color: Colors.blue, size: 28),
+                  SizedBox(width: 10),
+                  Expanded(child: Text("+62 812 - 3456 - 7890", style: TextStyle(fontSize: 15, color: Colors.grey[700], letterSpacing: 1.8),)),
+                  IconButton(onPressed: (){}, icon: Icon(Icons.edit, color: Colors.grey)),
+                ],
+              )),
+
+            SizedBox(height: 15),
+
+            // --- SECTION 2: JADWAL JEMPUT ---
+            Text("Jadwal Penjemputan", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            SizedBox(height: 8),
+            InkWell(
+              onTap: _pilihTanggal,
+              child: Container(
+                padding: EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  border: Border.all(color: _tglJemput == null ? Colors.red : Colors.grey.shade300),
+                  borderRadius: BorderRadius.circular(8),
+                  color: context.cardColor,
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.calendar_today, color: Colors.blue),
+                    SizedBox(width: 12),
+                    Text(
+                      _tglJemput == null
+                          ? "Pilih Tanggal (Wajib Diisi)"
+                          : DateFormat('EEEE, d MMMM yyyy', 'id_ID').format(_tglJemput!),
+                      style: TextStyle(
+                        fontWeight: _tglJemput == null ? FontWeight.normal : FontWeight.bold
+                      ),
+                    ),
+                    Spacer(),
+                    Icon(Icons.arrow_drop_down),
+                  ],
                 ),
               ),
-              // BAGIAN 1: DAFTAR BARANG
-              Text("Barang yang akan dicuci:", style: TextStyle(fontWeight: FontWeight.bold)),
-              ListView.builder(
-                shrinkWrap: true, // Agar tidak error di dalam ScrollView
+            ),
+
+            SizedBox(height: 15),
+
+            // --- SECTION 3: METODE PEMBAYARAN ---
+            Text("Metode Pembayaran", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            SizedBox(height: 8),
+            Container(
+              decoration: BoxDecoration(
+                color: context.cardColor,
+                border: Border.all(color: Colors.grey.shade300),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Column(
+                children: _listMetodeBayar.map((metode) {
+                  return RadioListTile<String>(
+                    title: Text(metode, style: TextStyle(fontSize: 14)),
+                    value: metode,
+                    groupValue: _selectedPaymentMethod,
+                    activeColor: Colors.blue,
+                    dense: true,
+                    onChanged: (value) {
+                      setState(() {
+                        _selectedPaymentMethod = value;
+                      });
+                    },
+                  );
+                }).toList(),
+              ),
+            ),
+
+            SizedBox(height: 15),
+
+            // --- SECTION 4: LIST ITEM ---
+            Text("Detail Item", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+
+            SizedBox(height: 8),
+            Container(
+              decoration: BoxDecoration(
+                color: context.cardColor,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: ListView.builder(
+                padding: EdgeInsets.all(16),
+                shrinkWrap: true,
                 physics: NeverScrollableScrollPhysics(),
                 itemCount: widget.itemsTerpilih.length,
                 itemBuilder: (ctx, i) {
                   final item = widget.itemsTerpilih[i];
-                  return ListTile(
-                    title: Text(
-                          "${item.kategori} ${item.nama}", 
-                          style: TextStyle(fontWeight: FontWeight.bold),
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8.0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text("${item.kategori} ${item.nama}", style: TextStyle(fontWeight: FontWeight.w600)),
+                            Text("${item.jumlah} x ${NumberFormat.decimalPattern('id').format(item.harga)}", 
+                              style: TextStyle(color: Colors.grey, fontSize: 12)),
+                          ],
                         ),
-                    subtitle: Text("${item.jumlah} x Rp ${NumberFormat.decimalPattern('id').format(item.harga)}"),
-                    trailing: Text("Rp ${NumberFormat.decimalPattern('id').format(item.harga * item.jumlah)}"),
+                        Text("Rp ${NumberFormat.decimalPattern('id').format(item.harga * item.jumlah)}",
+                          style: TextStyle(fontWeight: FontWeight.bold)),
+                      ],
+                    ),
                   );
                 },
               ),
-        
-              // BAGIAN 2: INFO PENJEMPUTAN (PENTING!)
-              Text("Jadwal Penjemputan", style: TextStyle(fontWeight: FontWeight.bold)),
-              SizedBox(height: 10),
-        
-              SizedBox(height: 10),
-              ListTile(
-                tileColor: Colors.grey[200],
-                leading: Icon(Icons.calendar_today),
-                title: Text(_tglJemput == null 
-                    ? "Pilih Tanggal Jemput" 
-                    : "${_tglJemput!.day}/${_tglJemput!.month}/${_tglJemput!.year}"),
-                onTap: () async {
-                  // Munculkan Kalender
-                  DateTime? picked = await showDatePicker(
-                    context: context,
-                    initialDate: DateTime.now(),
-                    firstDate: DateTime.now(),
-                    lastDate: DateTime.now().add(Duration(days: 7)),
-                  );
-                  if (picked != null) setState(() => _tglJemput = picked);
-                },
-              ),
-        
-              SizedBox(height: 30),
-              
-              // BAGIAN 3: TOTAL & TOMBOL BAYAR
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text("Total Bayar", style: TextStyle(fontSize: 18)),
-                  Text(NumberFormat.decimalPattern('id').format(totalBayar), style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.blue)),
-                ],
-              ),
-              SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(padding: EdgeInsets.all(15)),
-                  onPressed: () {
-                    // DISINI LOGIKA MENYIMPAN ORDER KE DATABASE / DUMMY
-                    _lanjutKePembayaran();
-                  },
-                  child: Text("Pilih Pembayaran"),
+            ),
+
+            // --- SECTION 5: TOTAL & TOMBOL ---
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text("Total Tagihan", style: TextStyle(fontSize: 16, color: Colors.grey[700])),
+                Text(
+                  "Rp ${NumberFormat.decimalPattern('id').format(totalBayar)}",
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.blueAccent),
                 ),
-              )
-            ],
-          ),
+              ],
+            ),
+            SizedBox(height: 20),
+            SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blueAccent,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                ),
+                onPressed: _lanjutKePembayaran,
+                child: Text("Bayar Sekarang", style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+              ),
+            ),
+            SizedBox(height: 40),
+          ],
         ),
       ),
     );

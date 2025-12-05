@@ -16,6 +16,12 @@ class AppThemeData {
     highlightColor: Colors.red,
     hoverColor: Colors.white54,
     dividerColor: viewLineColor,
+    datePickerTheme: DatePickerThemeData(
+      backgroundColor: whiteColor,
+      toggleButtonTextStyle: TextStyle(color: LSColorPrimary),
+      headerBackgroundColor: LSColorPrimary,
+      headerForegroundColor: whiteColor,
+    ),
     fontFamily: GoogleFonts.openSans().fontFamily,
     appBarTheme: AppBarTheme(
       color: whiteColor,
@@ -49,6 +55,12 @@ class AppThemeData {
   static final ThemeData darkTheme = ThemeData(
     scaffoldBackgroundColor: appBackgroundColorDark,
     highlightColor: appBackgroundColorDark,
+    datePickerTheme: DatePickerThemeData(
+      toggleButtonTextStyle: TextStyle(color: LSColorPrimary),
+      backgroundColor: cardBackgroundBlackDark,
+      headerBackgroundColor: color_primary_black,
+      headerForegroundColor: blackColor,
+    ),
     hintColor: Color(0xFFCF6676),
     appBarTheme: AppBarTheme(
       color: appBackgroundColorDark,

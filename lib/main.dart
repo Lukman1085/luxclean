@@ -10,6 +10,7 @@ import 'package:laundry_service_app/utils/AppTheme.dart';
 import 'package:laundry_service_app/utils/LSContstants.dart';
 import 'package:laundry_service_app/utils/LSWidgets.dart';
 import 'package:nb_utils/nb_utils.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 AppStore appStore = AppStore();
 
@@ -25,6 +26,7 @@ void main() async {
   );
 
   appStore.toggleDarkMode(value: getBoolAsync(isDarkModeOnPref));
+  await initializeDateFormatting('id_ID', null);
 
   defaultRadius = 10;
   defaultToastGravityGlobal = ToastGravity.BOTTOM;
