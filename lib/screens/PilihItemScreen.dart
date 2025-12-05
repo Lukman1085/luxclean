@@ -37,6 +37,7 @@ class _PilihItemScreenState extends State<PilihItemScreen> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
+        backgroundColor: context.scaffoldBackgroundColor,
         body: ListView.builder(
           padding: EdgeInsets.only(bottom: 100), // Ruang untuk tombol bawah
           itemCount: dataLaundry.length,

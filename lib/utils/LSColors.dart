@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 const LSColorPrimary = Color(0xFF007EE7);
-const LSColorSecondary = Color(0x00F2F0DE);
+const LSColorSecondary = Color(0xFFF9FAFF);
 const LSShadowColor = Color(0x95E9EBF0);
 
 const iconColorPrimary = Color(0xFFFFFFFF);

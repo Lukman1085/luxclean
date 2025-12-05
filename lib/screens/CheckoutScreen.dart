@@ -39,8 +39,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
+                decoration: BoxDecoration(
+                  color: context.cardColor,
+                  boxShadow: [BoxShadow(color: Colors.grey.shade300, blurRadius: 5, offset: Offset(0, 2))],
+                ),
                 padding: EdgeInsets.all(8),
-                color: context.cardColor,
+                //color: context.cardColor,
                 child: TextField(
                   controller: _alamatController,
                   decoration: InputDecoration(
