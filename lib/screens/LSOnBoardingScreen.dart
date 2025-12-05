@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:laundry_service_app/fragments/LSBookingFragment.dart';
+import 'package:laundry_service_app/fragments/HistoryFragment.dart';
 import 'package:laundry_service_app/fragments/LSHomeFragment.dart';
 import 'package:laundry_service_app/fragments/LSNearByFragment.dart';
 import 'package:laundry_service_app/fragments/LSOfferFragment.dart';
@@ -24,7 +24,7 @@ class LSOnBoardingScreenState extends State<LSOnBoardingScreen> {
 
   LSHomeFragment homeFragment = LSHomeFragment();
   LSNearByFragment nearByFragment = LSNearByFragment();
-  LSBookingFragment bookingFragment = LSBookingFragment();
+  HistoryFragment historyFragment = HistoryFragment();
   LSOfferFragment offerFragment = LSOfferFragment();
   LSProfileFragment profileFragment = LSProfileFragment();
   OrderFragment orderFragment = OrderFragment();
@@ -38,12 +38,10 @@ class LSOnBoardingScreenState extends State<LSOnBoardingScreen> {
   init() async {
     viewContainer = [
       homeFragment,
-      nearByFragment,
-      bookingFragment,
-      bookingFragment,
+      historyFragment,
+      orderFragment,
       offerFragment,
       profileFragment,
-      orderFragment,
     ];
   }
 
@@ -92,27 +90,20 @@ class LSOnBoardingScreenState extends State<LSOnBoardingScreen> {
                   width: 24),
               activeIcon: SvgPicture.asset(LSPin,
                   color: LSColorPrimary, height: 24, width: 24),
-              label: 'NearBy',
-            ),
-            BottomNavigationBarItem(
-              icon: SvgPicture.asset(LSPin,
-                  fit: BoxFit.fitHeight,
-                  color: lightGrey,
-                  height: 24,
-                  width: 24),
-              activeIcon: SvgPicture.asset(LSPin,
-                  color: LSColorPrimary, height: 24, width: 24),
               label: 'Historty',
             ),
             BottomNavigationBarItem(
-              icon: SvgPicture.asset(LSBasket,
-                  fit: BoxFit.fitHeight,
-                  color: lightGrey,
-                  height: 24,
-                  width: 24),
-              activeIcon: SvgPicture.asset(LSBasket,
-                  color: LSColorPrimary, height: 24, width: 24),
-              label: 'Bookings',
+              icon: Icon(
+                Icons.add,
+                color: lightGrey,
+                size: 24,
+              ),
+              activeIcon: Icon(
+                Icons.add,
+                color: LSColorPrimary,
+                size: 24,
+              ),
+              label: 'Orders',
             ),
             BottomNavigationBarItem(
               icon: SvgPicture.asset(LSSale,
@@ -133,19 +124,6 @@ class LSOnBoardingScreenState extends State<LSOnBoardingScreen> {
               activeIcon: SvgPicture.asset(LSUser,
                   color: LSColorPrimary, height: 24, width: 24),
               label: 'Profile',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(
-                Icons.add,
-                color: lightGrey,
-                size: 24,
-              ),
-              activeIcon: Icon(
-                Icons.add,
-                color: LSColorPrimary,
-                size: 24,
-              ),
-              label: 'Orders',
             ),
           ],
           currentIndex: selectedIndex,

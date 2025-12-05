@@ -6,14 +6,14 @@ import '../components/LSBookingComponents.dart';
 import '../main.dart';
 import '../utils/LSColors.dart';
 
-class LSBookingFragment extends StatefulWidget {
-  static String tag = '/LSBookingFragment';
+class HistoryFragment extends StatefulWidget {
+  static String tag = '/HistoryFragment';
 
   @override
-  LSBookingFragmentState createState() => LSBookingFragmentState();
+  HistoryFragmentState createState() => HistoryFragmentState();
 }
 
-class LSBookingFragmentState extends State<LSBookingFragment> {
+class HistoryFragmentState extends State<HistoryFragment> {
   @override
   void initState() {
     super.initState();
@@ -37,7 +37,7 @@ class LSBookingFragmentState extends State<LSBookingFragment> {
       child: Scaffold(
         backgroundColor: context.scaffoldBackgroundColor,
         appBar: appBarWidget(
-          'Bookings',
+          'History',
           center: true,
           showBack: false,
           color: context.cardColor,
