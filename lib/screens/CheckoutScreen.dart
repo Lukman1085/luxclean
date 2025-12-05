@@ -3,6 +3,7 @@ import 'package:laundry_service_app/model/ListBahan.dart';
 import 'package:laundry_service_app/utils/NumFormat.dart';
 import 'package:intl/intl.dart';
 import 'package:nb_utils/nb_utils.dart';
+import 'PaymentSandboxScreen.dart';
 
 // Halaman ini menerima data dari halaman sebelumnya
 class CheckoutScreen extends StatefulWidget {
@@ -25,6 +26,41 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     }
     return total;
   }
+
+  void _lanjutKePembayaran() async {
+  // 1. Navigasi ke Halaman Payment Sandbox
+  // Kita pakai 'await' untuk menunggu hasil dari halaman tersebut
+  final result = await Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => PaymentSandboxScreen(
+        totalTagihan: totalBayar, // Ambil dari variable totalHarga kamu
+        orderId: "ORD-2023-001", // Ambil dari ID Transaksi kamu
+      ),
+    ),
+  );
+
+  // 2. Cek Hasil Balikan
+  if (result == true) {
+    // JIKA BAYAR SUKSES
+    print("Pembayaran Berhasil! Simpan ke Firebase...");
+    
+    // Disini kamu bisa panggil fungsi:
+    // await FirebaseService.simpanOrder(orderModel);
+
+    // Lalu pindah ke halaman Sukses/Home
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text("Transaksi Berhasil!"), backgroundColor: Colors.green),
+    );
+    
+    // Navigator.popUntil(context, (route) => route.isFirst); // Balik ke Home
+  } else {
+    // JIKA DIBATALKAN / BACK
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text("Pembayaran Dibatalkan"), backgroundColor: Colors.red),
+    );
+  }
+}
 
   @override
   Widget build(BuildContext context) {
@@ -113,7 +149,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   style: ElevatedButton.styleFrom(padding: EdgeInsets.all(15)),
                   onPressed: () {
                     // DISINI LOGIKA MENYIMPAN ORDER KE DATABASE / DUMMY
-                    print("Order dibuat! Kirim ke halaman pembayaran...");
+                    _lanjutKePembayaran();
                   },
                   child: Text("Pilih Pembayaran"),
                 ),
