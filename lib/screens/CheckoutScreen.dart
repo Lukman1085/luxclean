@@ -315,17 +315,56 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ),
             ),
 
-            // --- SECTION 5: TOTAL & TOMBOL ---
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text("Total Tagihan", style: TextStyle(fontSize: 16, color: Colors.grey[700])),
-                Text(
-                  "Rp ${NumberFormat.decimalPattern('id').format(totalBayar)}",
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.blueAccent),
-                ),
-              ],
-            ),
+            SizedBox(height: 15),
+
+            Text("Ringkasan Pesanan", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            SizedBox(height: 8),
+            Container(
+              decoration: BoxDecoration(
+                color: context.cardColor,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              padding: EdgeInsets.all(16),
+              child: Column(
+                spacing: 18,
+                children: [
+                  Row(  
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text("Total Harga Layanan",
+                        style: TextStyle(fontWeight: FontWeight.w600)),
+                      Text("Rp ${NumberFormat.decimalPattern('id').format(totalBayar)}", style: TextStyle(fontWeight: FontWeight.bold)),
+                    ],
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text("Biaya Antar & Jemput", 
+                        style: TextStyle(fontWeight: FontWeight.w600)),
+                      Text("Rp 0", style: TextStyle(fontWeight: FontWeight.bold)),
+                    ],
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text("Diskon", 
+                        style: TextStyle(fontWeight: FontWeight.w600)),
+                      Text("Rp 0", style: TextStyle(fontWeight: FontWeight.bold)),
+                    ],
+                  ),
+                  Divider(height: 1, thickness: 0.5, color: context.iconColor,),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text("Total", 
+                        style: TextStyle(fontWeight: FontWeight.w600)),
+                      Text("Rp ${NumberFormat.decimalPattern('id').format(totalBayar)}", style: TextStyle(fontWeight: FontWeight.bold)),
+                    ],
+                  ),
+                ],
+              ),
+            ),  
             SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
