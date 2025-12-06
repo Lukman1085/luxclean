@@ -5,6 +5,7 @@ import 'package:laundry_service_app/model/ListBahan.dart';
 import 'package:laundry_service_app/utils/NumFormat.dart'; 
 import 'PaymentSandboxScreen.dart';
 import 'package:laundry_service_app/store/AppStore.dart';
+import 'package:laundry_service_app/screens/LSOnBoardingScreen.dart';
 
 class CheckoutScreen extends StatefulWidget {
   final List<BahanModel> itemsTerpilih;
@@ -91,15 +92,23 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           builder: (ctx) => AlertDialog(
             title: Text("Pesanan Diterima!"),
             content: Text("Kurir akan segera menjemput barang Anda."),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(ctx);
-                  Navigator.popUntil(context, (route) => route.isFirst);
-                },
-                child: Text("OK"),
-              )
-            ],
+            // Di dalam Dialog Sukses
+actions: [
+  TextButton(
+    onPressed: () {
+      Navigator.pop(ctx); // 1. Tutup Dialog dulu
+      
+      // 2. Navigasi ke Halaman Utama (LSOnBoardingScreen)
+      // Kita pakai pushAndRemoveUntil agar user tidak bisa tekan Back ke halaman pembayaran lagi
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (context) => LSOnBoardingScreen()), 
+        (route) => false // Hapus semua riwayat halaman sebelumnya
+      );
+    },
+    child: Text("OK"),
+  )
+],
           ),
         );
       } else {

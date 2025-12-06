@@ -41,14 +41,6 @@ class HistoryFragmentState extends State<HistoryFragment> {
           center: true,
           showBack: false,
           color: context.cardColor,
-          actions: [
-            IconButton(
-              icon: Icon(Icons.search, color: context.iconColor),
-              onPressed: () {
-                //
-              },
-            )
-          ],
           bottom: TabBar(
             labelStyle: boldTextStyle(color: black, size: 18),
             unselectedLabelStyle: secondaryTextStyle(size: 16),

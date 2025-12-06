@@ -3,7 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:laundry_service_app/fragments/HistoryFragment.dart';
 import 'package:laundry_service_app/fragments/LSHomeFragment.dart';
 import 'package:laundry_service_app/fragments/LSNearByFragment.dart';
-import 'package:laundry_service_app/fragments/LSOfferFragment.dart';
+import 'package:laundry_service_app/fragments/NotificationsFragment.dart';
 import 'package:laundry_service_app/fragments/ProfileFragment.dart';
 import 'package:laundry_service_app/fragments/OrderFragment.dart';
 import 'package:laundry_service_app/utils/LSColors.dart';
