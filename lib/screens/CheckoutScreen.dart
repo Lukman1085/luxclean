@@ -96,6 +96,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 actions: [
   TextButton(
     onPressed: () {
+      resetKeranjangBelanja();
       Navigator.pop(ctx); // 1. Tutup Dialog dulu
       
       // 2. Navigasi ke Halaman Utama (LSOnBoardingScreen)

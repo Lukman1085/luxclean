@@ -61,7 +61,7 @@ class LSSignInScreenState extends State<LSSignInScreen> {
             children: [
               8.height,
               commonCacheImageWidget(LSLogo, 120, fit: BoxFit.cover).center(),
-              Text('Laundry Service',
+              Text('Luxclean',
                   style: boldTextStyle(size: 28, color: LSColorPrimary)),
               16.height,
               Container(
