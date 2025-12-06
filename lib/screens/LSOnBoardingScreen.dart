@@ -25,7 +25,7 @@ class LSOnBoardingScreenState extends State<LSOnBoardingScreen> {
   LSHomeFragment homeFragment = LSHomeFragment();
   LSNearByFragment nearByFragment = LSNearByFragment();
   HistoryFragment historyFragment = HistoryFragment();
-  LSOfferFragment offerFragment = LSOfferFragment();
+  NotificationsFragment notificationsFragment = NotificationsFragment();
   LSProfileFragment profileFragment = LSProfileFragment();
   OrderFragment orderFragment = OrderFragment();
 
@@ -40,7 +40,7 @@ class LSOnBoardingScreenState extends State<LSOnBoardingScreen> {
       homeFragment,
       historyFragment,
       orderFragment,
-      offerFragment,
+      notificationsFragment,
       profileFragment,
     ];
   }
@@ -80,7 +80,7 @@ class LSOnBoardingScreenState extends State<LSOnBoardingScreen> {
                   width: 24),
               activeIcon: SvgPicture.asset(LSHome,
                   color: LSColorPrimary, height: 24, width: 24),
-              label: 'Home',
+              label: 'Beranda',
             ),
             BottomNavigationBarItem(
               icon: SvgPicture.asset(LSPin,
@@ -90,7 +90,7 @@ class LSOnBoardingScreenState extends State<LSOnBoardingScreen> {
                   width: 24),
               activeIcon: SvgPicture.asset(LSPin,
                   color: LSColorPrimary, height: 24, width: 24),
-              label: 'Historty',
+              label: 'History',
             ),
             BottomNavigationBarItem(
               icon: Icon(
@@ -113,7 +113,7 @@ class LSOnBoardingScreenState extends State<LSOnBoardingScreen> {
                   width: 24),
               activeIcon: SvgPicture.asset(LSSale,
                   color: LSColorPrimary, height: 24, width: 24),
-              label: 'Offers',
+              label: 'Notifikasi',
             ),
             BottomNavigationBarItem(
               icon: SvgPicture.asset(LSUser,
