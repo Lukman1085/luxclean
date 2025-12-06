@@ -31,13 +31,16 @@ class NotificationsFragmentState extends State<NotificationsFragment> {
     return Scaffold(
       appBar: appBarWidget('Notifications',
           center: true, showBack: false, color: context.cardColor),
-      body: ListView.builder(itemBuilder:   (_, index) {
-        return ListTile(
-          leading: Icon(Icons.notifications),
-          title: Text('Notification ${index + 1}'),
-          subtitle: Text('This is the detail of notification ${index + 1}.'),
-        );
-      }, itemCount: 10),
+      body: ListView.builder(
+          itemBuilder: (_, index) {
+            return ListTile(
+              leading: Icon(Icons.notifications),
+              title: Text('Notification ${index + 1}'),
+              subtitle:
+                  Text('This is the detail of notification ${index + 1}.'),
+            );
+          },
+          itemCount: 10),
     );
   }
 }

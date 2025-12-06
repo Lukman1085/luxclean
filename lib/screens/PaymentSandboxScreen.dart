@@ -12,7 +12,8 @@ class PaymentSandboxScreen extends StatefulWidget {
   _PaymentSandboxScreenState createState() => _PaymentSandboxScreenState();
 }
 
-class _PaymentSandboxScreenState extends State<PaymentSandboxScreen> with SingleTickerProviderStateMixin {
+class _PaymentSandboxScreenState extends State<PaymentSandboxScreen>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
   int _timeLeft = 300; // 5 Menit waktu bayar
   Timer? _timer;
@@ -47,14 +48,18 @@ class _PaymentSandboxScreenState extends State<PaymentSandboxScreen> with Single
   // Format Waktu Mundur (04:59)
   String get timerString {
     Duration duration = Duration(seconds: _timeLeft);
-    String minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
-    String seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
+    String minutes =
+        duration.inMinutes.remainder(60).toString().padLeft(2, '0');
+    String seconds =
+        duration.inSeconds.remainder(60).toString().padLeft(2, '0');
     return "$minutes:$seconds";
   }
 
   // Format Rupiah
   String formatRupiah(int number) {
-    return NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0).format(number);
+    return NumberFormat.currency(
+            locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0)
+        .format(number);
   }
 
   // SIMULASI BAYAR SUKSES
@@ -76,7 +81,8 @@ class _PaymentSandboxScreenState extends State<PaymentSandboxScreen> with Single
           TextButton(
             onPressed: () {
               Navigator.of(ctx).pop(); // Tutup Dialog
-              Navigator.of(context).pop(true); // Kembali ke Checkout dengan status TRUE (Sukses)
+              Navigator.of(context)
+                  .pop(true); // Kembali ke Checkout dengan status TRUE (Sukses)
             },
             child: Text("OK"),
           )
@@ -107,18 +113,25 @@ class _PaymentSandboxScreenState extends State<PaymentSandboxScreen> with Single
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text("Total Tagihan", style: TextStyle(color: Colors.grey)),
-                    Text(formatRupiah(widget.totalTagihan), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-                    Text("Order ID: ${widget.orderId}", style: TextStyle(fontSize: 10, color: Colors.grey)),
+                    Text(formatRupiah(widget.totalTagihan),
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 18)),
+                    Text("Order ID: ${widget.orderId}",
+                        style: TextStyle(fontSize: 10, color: Colors.grey)),
                   ],
                 ),
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(color: Colors.red[100], borderRadius: BorderRadius.circular(20)),
+                  decoration: BoxDecoration(
+                      color: Colors.red[100],
+                      borderRadius: BorderRadius.circular(20)),
                   child: Row(
                     children: [
                       Icon(Icons.timer, size: 16, color: Colors.red),
                       SizedBox(width: 5),
-                      Text(timerString, style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+                      Text(timerString,
+                          style: TextStyle(
+                              color: Colors.red, fontWeight: FontWeight.bold)),
                     ],
                   ),
                 )
@@ -147,22 +160,27 @@ class _PaymentSandboxScreenState extends State<PaymentSandboxScreen> with Single
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text("Scan QR Code di bawah ini", style: TextStyle(fontSize: 16)),
+                      Text("Scan QR Code di bawah ini",
+                          style: TextStyle(fontSize: 16)),
                       SizedBox(height: 20),
                       Container(
                         padding: EdgeInsets.all(10),
-                        decoration: BoxDecoration(border: Border.all(color: Colors.grey), borderRadius: BorderRadius.circular(10)),
+                        decoration: BoxDecoration(
+                            border: Border.all(color: Colors.grey),
+                            borderRadius: BorderRadius.circular(10)),
                         // GANTI 'assets/images/qris.png' dengan gambar QR kamu
-                        child: Icon(Icons.qr_code_2, size: 200), 
+                        child: Icon(Icons.qr_code_2, size: 200),
                       ),
                       SizedBox(height: 20),
-                      Text("Otomatis mendeteksi pembayaran...", style: TextStyle(color: Colors.grey)),
+                      Text("Otomatis mendeteksi pembayaran...",
+                          style: TextStyle(color: Colors.grey)),
                       SizedBox(height: 30),
-                      
+
                       // TOMBOL RAHASIA UNTUK DEMO
                       ElevatedButton(
-                        style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
-                        onPressed: _simulateSuccess, 
+                        style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.green),
+                        onPressed: _simulateSuccess,
                         child: Text("Simulasi Bayar Sukses (Demo)"),
                       ),
                     ],
@@ -179,9 +197,11 @@ class _PaymentSandboxScreenState extends State<PaymentSandboxScreen> with Single
                       SizedBox(height: 20),
                       _buildVABox("Mandiri", "88908 0812 3456", Colors.orange),
                       Spacer(),
-                       ElevatedButton(
-                        style: ElevatedButton.styleFrom(backgroundColor: Colors.green, minimumSize: Size(double.infinity, 50)),
-                        onPressed: _simulateSuccess, 
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.green,
+                            minimumSize: Size(double.infinity, 50)),
+                        onPressed: _simulateSuccess,
                         child: Text("Saya Sudah Transfer"),
                       ),
                     ],
@@ -204,13 +224,17 @@ class _PaymentSandboxScreenState extends State<PaymentSandboxScreen> with Single
       ),
       child: Row(
         children: [
-          CircleAvatar(backgroundColor: color.withOpacity(0.2), child: Text(bank[0], style: TextStyle(color: color))),
+          CircleAvatar(
+              backgroundColor: color.withOpacity(0.2),
+              child: Text(bank[0], style: TextStyle(color: color))),
           SizedBox(width: 15),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text("$bank Virtual Account", style: TextStyle(fontWeight: FontWeight.bold)),
-              Text(vaNumber, style: TextStyle(fontSize: 18, letterSpacing: 1.5)),
+              Text("$bank Virtual Account",
+                  style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(vaNumber,
+                  style: TextStyle(fontSize: 18, letterSpacing: 1.5)),
             ],
           ),
           Spacer(),

@@ -54,7 +54,6 @@ abstract class AppStoreBase with Store {
       backgroundColor = Colors.white;
       backgroundSecondaryColor = Colors.white;
       appColorPrimaryLightColor = cardBackgroundBlackDark;
-      
 
       iconColor = iconColorPrimary;
       iconSecondaryColor = iconColorSecondary;
@@ -66,7 +65,6 @@ abstract class AppStoreBase with Store {
       textSecondaryColorGlobal = Colors.white54;
       shadowColorGlobal = appShadowColorDark;
       setStatusBarColor(appStore.scaffoldBackground!);
- 
     } else {
       scaffoldBackground = whiteColor;
 

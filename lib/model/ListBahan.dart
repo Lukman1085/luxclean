@@ -1,31 +1,67 @@
 import 'package:flutter/material.dart';
 import 'package:laundry_service_app/utils/LSImages.dart';
 
-// Model Bahan (Anak)
+// 1. Model Bahan (Anak)
 class BahanModel {
   String nama;
-  int harga; // Harga per pcs
-  int jumlah; // Counter
-  String imagePath; // Icon visual
-  String kategori; // Kategori pakaian (induk)
+  int harga;
+  String imagePath;
+  int jumlah;
+  String kategori; // Pastikan ini ada
 
   BahanModel(
       {required this.nama,
-      this.harga = 1000000,
-      this.imagePath = tes,
-      this.kategori = "",
-      this.jumlah = 0});
-      
+      required this.harga,
+      required this.imagePath,
+      this.jumlah = 0,
+      this.kategori = ""});
+
+  // UBAH KE JSON (Supaya bisa dikirim ke Firebase)
+  Map<String, dynamic> toMap() {
+    return {
+      'nama': nama,
+      'harga': harga,
+      'imagePath': imagePath, // Pastikan path string, bukan IconData
+      // 'jumlah' tidak perlu disimpan ke DB master menu, karena itu data user
+    };
+  }
+
+  // UBAH DARI JSON (Supaya bisa dibaca App)
+  factory BahanModel.fromMap(Map<String, dynamic> map) {
+    return BahanModel(
+      nama: map['nama'] ?? '',
+      harga: map['harga'] ?? 0,
+      imagePath: map['imagePath'] ?? '',
+      jumlah: 0, // Reset jumlah saat ambil baru
+    );
+  }
 }
 
-// 2. Model untuk Kategori Pakaian (Induk)
+// 2. Model Kategori (Induk)
 class PakaianCategory {
   String namaKategori;
   List<BahanModel> daftarBahan;
 
   PakaianCategory({required this.namaKategori, required this.daftarBahan});
 
-  // Helper: Hitung total barang yang dipilih di kategori ini
+  // UBAH KE JSON
+  Map<String, dynamic> toMap() {
+    return {
+      'nama_kategori': namaKategori,
+      // Kita ubah list object menjadi list map
+      'items': daftarBahan.map((e) => e.toMap()).toList(),
+    };
+  }
+
+  // UBAH DARI JSON
+  factory PakaianCategory.fromMap(Map<String, dynamic> map) {
+    return PakaianCategory(
+      namaKategori: map['nama_kategori'] ?? '',
+      daftarBahan: List<BahanModel>.from(
+          (map['items'] as List).map((e) => BahanModel.fromMap(e))),
+    );
+  }
+
   int get totalItemTerpilih {
     int total = 0;
     for (var bahan in daftarBahan) {
@@ -40,11 +76,11 @@ class PakaianCategory {
 
 void resetKeranjangBelanja() {
   // Loop semua kategori (Jas, Celana, dll)
-  for (var category in dataLaundry) { 
+  for (var category in dataLaundry) {
     // Loop semua item di dalam kategori tersebut
     for (var item in category.daftarBahan) {
       // SETEL ULANG KE 0
-      item.jumlah = 0; 
+      item.jumlah = 0;
     }
   }
 }
