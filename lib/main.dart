@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart'; // Import Core
+import 'package:laundry_service_app/store/OrderStore.dart';
 import 'firebase_options.dart'; // Import file yang barusan dibuat otomatis
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:laundry_service_app/screens/LSWalkThroughScreen.dart';
@@ -15,7 +16,7 @@ import 'package:intl/date_symbol_data_local.dart';
 AppStore appStore = AppStore();
 
 int currentIndex = 0;
-
+final OrderStore orderStore = OrderStore();
 void main() async {
   //region Entry Point
   WidgetsFlutterBinding.ensureInitialized();

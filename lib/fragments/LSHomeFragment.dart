@@ -10,6 +10,7 @@ import '../screens/LSNearByScreen.dart';
 import '../screens/LSNotificationScreen.dart';
 import '../screens/LSOfferAllScreen.dart';
 
+
 class LSHomeFragment extends StatefulWidget {
   static String tag = '/LSHomeFragment';
 

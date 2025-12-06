@@ -1,4 +1,5 @@
 import 'package:laundry_service_app/model/OrderModel.dart';
+import 'package:laundry_service_app/model/ListBahan.dart';
 // Letakkan ini di file yang sama dengan variabel 'dataLaundry' kamu
 // Atau import 'dataLaundry' ke CheckoutScreen lalu taruh fungsi ini di sana
 

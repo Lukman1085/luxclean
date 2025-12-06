@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:laundry_service_app/utils/LSContstants.dart';
+import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:nb_utils/nb_utils.dart';
-import 'package:url_launcher/url_launcher.dart';
+
+// IMPORT FILE-FILE PENTING
+import 'package:laundry_service_app/main.dart'; // <--- PENTING: Agar 'orderStore' terpanggil
 import 'package:laundry_service_app/model/ListBahan.dart';
-import 'package:laundry_service_app/model/ListBahan.dart';
-import 'package:popover/popover.dart';
 import 'package:laundry_service_app/screens/CheckoutScreen.dart';
 import '../services/LaundryRepository.dart';
-import '../model/ListBahan.dart';
-import 'package:flutter_mobx/flutter_mobx.dart';
-import 'package:laundry_service_app/store/OrderStore.dart';
 
 class OrderFragment extends StatefulWidget {
   final bool? enableAppbar;
@@ -21,24 +18,23 @@ class OrderFragment extends StatefulWidget {
 }
 
 class _OrderFragmentState extends State<OrderFragment> {
+  // Service Repository Firebase
+  final LaundryRepository _repo = LaundryRepository();
+
   // Helper: Format Rupiah Sederhana
   String formatRupiah(int price) {
     return "Rp ${price.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]}.')}";
   }
 
-  // Helper: Hitung Total Harga Keranjang
+  // Helper: Hitung Total Harga dari KERANJANG (MobX), bukan dari Menu
   int hitungTotalBayar() {
     int total = 0;
-    for (var cat in dataLaundry) {
-      for (var item in cat.daftarBahan) {
-        total += (item.harga * item.jumlah);
-      }
+    // Loop barang yang ada di Store/Keranjang
+    for (var item in orderStore.keranjang) {
+      total += (item.harga * item.jumlah);
     }
     return total;
   }
-
-  final LaundryRepository _repo = LaundryRepository();
-  final bahanMentah = kategori.daftarBahan[indexItem];
 
   @override
   Widget build(BuildContext context) {
@@ -51,9 +47,12 @@ class _OrderFragmentState extends State<OrderFragment> {
           color: context.cardColor,
         ),
         backgroundColor: context.scaffoldBackgroundColor,
-        body: StreamBuilder(
+        
+        // STREAM BUILDER (Mengambil Data Menu dari Firebase)
+        body: StreamBuilder<List<PakaianCategory>>(
             stream: _repo.getMenuStream(),
-            builder: (context, asyncSnapshot) {
+            builder: (context, snapshot) { // <-- Perbaikan nama variable jadi 'snapshot'
+              
               // 1. KONDISI LOADING
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return Center(child: CircularProgressIndicator());
@@ -69,143 +68,126 @@ class _OrderFragmentState extends State<OrderFragment> {
                 return Center(child: Text("Menu belum tersedia"));
               }
 
-              // 4. DATA SIAP (Ganti variabel dataLaundry dengan dataReal)
+              // 4. DATA SIAP
               List<PakaianCategory> dataReal = snapshot.data!;
+              
               return ListView.builder(
-                padding:
-                    EdgeInsets.only(bottom: 100), // Ruang untuk tombol bawah
+                padding: EdgeInsets.only(bottom: 100), // Ruang untuk tombol bawah
                 itemCount: dataReal.length,
                 itemBuilder: (context, indexCat) {
-                  final kategori = dataLaundry[indexCat];
+                  // Ambil Kategori dari Data Firebase (Bukan dataLaundry dummy)
+                  final kategori = dataReal[indexCat];
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // 1. JUDUL KATEGORI
+                      // JUDUL KATEGORI
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 20, 16, 10),
                         child: Text(
                           kategori.namaKategori,
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                         ),
                       ),
 
-                      // 2. LIST HORIZONTAL (Wadah Kartu)
+                      // LIST HORIZONTAL ITEM
                       SizedBox(
-                        height: 260, // TINGGI HARUS DIATUR AGAR TIDAK ERROR
+                        height: 260,
                         child: ListView.builder(
-                          scrollDirection: Axis.horizontal, // Scroll ke samping
+                          scrollDirection: Axis.horizontal,
                           padding: EdgeInsets.symmetric(horizontal: 10),
                           itemCount: kategori.daftarBahan.length,
                           itemBuilder: (context, indexItem) {
+                            // Ambil Item Bahan (Data Mentah dari Firebase)
                             final bahan = kategori.daftarBahan[indexItem];
 
-                            // Desain Kartu Item
-                            return Container(
-                              width: 160, // Lebar setiap kartu
-                              margin: EdgeInsets.symmetric(
-                                  horizontal: 6, vertical: 5),
-                              decoration: BoxDecoration(
-                                color: context.cardColor,
-                                borderRadius: BorderRadius.circular(15),
-                                boxShadow: [
-                                  BoxShadow(
-                                      color: Colors.black12,
-                                      blurRadius: 4,
-                                      offset: Offset(0, 2))
-                                ],
-                                // Jika dipilih, border jadi biru
-                                border: bahan.jumlah > 0
-                                    ? Border.all(color: Colors.blue, width: 2)
-                                    : null,
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Container(
-                                    padding: EdgeInsets.all(15),
-                                    // Gunakan Image.asset
-                                    child: Image.asset(
-                                      bahan.imagePath,
-                                      height: 100,
-                                      width: 100,
-                                      fit: BoxFit
-                                          .contain, // Agar gambar pas di tengah
-                                    ),
+                            // KARTU ITEM
+                            // Bungkus dengan Observer untuk memantau border/jumlah
+                            return Observer(
+                              builder: (_) {
+                                // Cek jumlah realtime di keranjang Store
+                                int jumlahDiKeranjang = orderStore.cekJumlah(bahan.nama, kategori.namaKategori);
+
+                                return Container(
+                                  width: 160,
+                                  margin: EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+                                  decoration: BoxDecoration(
+                                    color: context.cardColor,
+                                    borderRadius: BorderRadius.circular(15),
+                                    boxShadow: [
+                                      BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 2))
+                                    ],
+                                    // Border biru jika ada di keranjang
+                                    border: jumlahDiKeranjang > 0
+                                        ? Border.all(color: Colors.blue, width: 2)
+                                        : null,
                                   ),
-
-                                  SizedBox(height: 10),
-
-                                  // B. Nama Bahan
-                                  Text(
-                                    bahan.nama,
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16,
-                                    ),
-                                  ),
-
-                                  // C. Harga
-                                  Text(
-                                    formatRupiah(bahan.harga),
-                                    style: TextStyle(
-                                        color: Colors.grey[600], fontSize: 13),
-                                  ),
-
-                                  // D. Counter (+ - Angka)
-
-                                  Observer(builder: (_) {
-                                    int jumlahDiKeranjang =
-                                        orderStore.cekJumlah(bahanMentah.nama,
-                                            kategori.namaKategori);
-                                    return Container(
-                                      padding:
-                                          EdgeInsets.symmetric(vertical: 8),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceEvenly,
-                                        children: [
-                                          // Tombol Kurang
-                                          InkWell(
-                                            onTap: () {
-                                              // Panggil Action Store
-                                              orderStore.kurangItem(
-                                                  bahanMentah.nama,
-                                                  kategori.namaKategori);
-                                            },
-                                            child: Icon(Icons.remove_circle,
-                                                color: jumlahDiKeranjang > 0
-                                                    ? Colors.red
-                                                    : Colors.grey),
-                                          ),
-
-                                          // Angka Jumlah
-                                          Text(
-                                            "$jumlahDiKeranjang",
-                                            style: TextStyle(
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: 18),
-                                          ),
-
-                                          // Tombol Tambah
-                                          InkWell(
-                                            onTap: () {
-                                              // Panggil Action Store
-                                              orderStore.tambahItem(bahanMentah,
-                                                  kategori.namaKategori);
-                                            },
-                                            child: Icon(Icons.add_circle,
-                                                color: Colors.green),
-                                          ),
-                                        ],
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      // GAMBAR
+                                      Container(
+                                        padding: EdgeInsets.all(15),
+                                        child: Image.asset( // Pastikan imagePath dari Firebase valid
+                                          bahan.imagePath,
+                                          height: 80, // Perkecil sedikit biar muat
+                                          width: 80,
+                                          fit: BoxFit.contain,
+                                          errorBuilder: (context, error, stackTrace) => Icon(Icons.broken_image), // Jaga-jaga gambar error
+                                        ),
                                       ),
-                                    );
-                                  })
-                                ],
-                              ),
+
+                                      SizedBox(height: 5),
+
+                                      // NAMA & HARGA
+                                      Text(
+                                        bahan.nama,
+                                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                      Text(
+                                        formatRupiah(bahan.harga),
+                                        style: TextStyle(color: Colors.grey[600], fontSize: 13),
+                                      ),
+
+                                      Spacer(),
+
+                                      // TOMBOL COUNTER (+ -)
+                                      Container(
+                                        padding: EdgeInsets.symmetric(vertical: 8),
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                          children: [
+                                            // TOMBOL KURANG
+                                            InkWell(
+                                              onTap: () {
+                                                orderStore.kurangItem(bahan.nama, kategori.namaKategori);
+                                              },
+                                              child: Icon(Icons.remove_circle,
+                                                  color: jumlahDiKeranjang > 0 ? Colors.red : Colors.grey),
+                                            ),
+
+                                            // ANGKA
+                                            Text(
+                                              "$jumlahDiKeranjang",
+                                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                                            ),
+
+                                            // TOMBOL TAMBAH
+                                            InkWell(
+                                              onTap: () {
+                                                // Kirim 'bahan' dan nama kategori ke Store
+                                                orderStore.tambahItem(bahan, kategori.namaKategori);
+                                              },
+                                              child: Icon(Icons.add_circle, color: Colors.green),
+                                            ),
+                                          ],
+                                        ),
+                                      )
+                                    ],
+                                  ),
+                                );
+                              }
                             );
                           },
                         ),
@@ -215,73 +197,66 @@ class _OrderFragmentState extends State<OrderFragment> {
                 },
               );
             }),
-        bottomSheet: Container(
-          color: context.scaffoldBackgroundColor,
-          padding: EdgeInsets.all(15),
-          height: 80,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
+        
+        // BOTTOM SHEET (TOTAL & TOMBOL LANJUT)
+        bottomSheet: Observer( // Bungkus dengan Observer agar total harga update otomatis
+          builder: (_) {
+            return Container(
+              color: context.scaffoldBackgroundColor,
+              padding: EdgeInsets.all(15),
+              height: 80,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text("Total Estimasi", style: TextStyle(color: Colors.grey)),
-                  Text(
-                    formatRupiah(hitungTotalBayar()),
-                    style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.blueAccent),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text("Total Estimasi", style: TextStyle(color: Colors.grey)),
+                      // Hitung total dari keranjang Store
+                      Text(
+                        formatRupiah(hitungTotalBayar()),
+                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.blueAccent),
+                      ),
+                    ],
                   ),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.blueAccent,
+                        padding: EdgeInsets.symmetric(horizontal: 30, vertical: 12)),
+                    onPressed: orderStore.keranjang.isNotEmpty
+                        ? () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => CheckoutScreen(
+                                  itemsTerpilih: orderStore.keranjang.toList(),
+                                ),
+                              ),
+                            );
+                          }
+                        : () {
+                            showDialog(
+                                context: context,
+                                builder: (BuildContext context) {
+                                  return AlertDialog(
+                                    title: Text('Pilih Minimal 1 Item'),
+                                    content: Text('Silakan pilih minimal 1 item sebelum melanjutkan.'),
+                                    actions: [
+                                      TextButton(
+                                        child: Text('OK'),
+                                        onPressed: () => Navigator.of(context).pop(),
+                                      ),
+                                    ],
+                                  );
+                                });
+                          },
+                    child: Text("Lanjut (${orderStore.keranjang.length})", style: TextStyle(color: Colors.white)),
+                  )
                 ],
               ),
-              Observer(builder: (_) {
-                return ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blueAccent,
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 30, vertical: 12)),
-                  onPressed: orderStore.keranjang.isNotEmpty
-                      ? () {
-                          // Langsung kirim list dari Store ke CheckoutScreen
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => CheckoutScreen(
-                                // Konversi ObservableList ke List biasa
-                                itemsTerpilih: orderStore.keranjang.toList(),
-                              ),
-                            ),
-                          );
-                        }
-                      : () {
-                          showDialog(
-                              context: context,
-                              builder: (BuildContext context) {
-                                return AlertDialog(
-                                  title: Text('Pilih Minimal 1 Item'),
-                                  content: Text(
-                                      'Silakan pilih minimal 1 item sebelum melanjutkan.'),
-                                  actions: [
-                                    TextButton(
-                                      style: TextButton.styleFrom(
-                                        foregroundColor: Colors.blue,
-                                      ),
-                                      child: Text('OK'),
-                                      onPressed: () {
-                                        Navigator.of(context).pop();
-                                      },
-                                    ),
-                                  ],
-                                );
-                              });
-                        },
-                  child: Text("Lanjut", style: TextStyle(color: Colors.white)),
-                );
-              })
-            ],
-          ),
+            );
+          }
         ),
       ),
     );
