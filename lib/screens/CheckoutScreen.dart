@@ -6,6 +6,8 @@ import 'package:laundry_service_app/utils/NumFormat.dart';
 import 'PaymentSandboxScreen.dart';
 import 'package:laundry_service_app/store/AppStore.dart';
 import 'package:laundry_service_app/screens/LSOnBoardingScreen.dart';
+import 'package:laundry_service_app/main.dart';
+
 
 class CheckoutScreen extends StatefulWidget {
   final List<BahanModel> itemsTerpilih;
@@ -86,32 +88,19 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
       if (result == true) {
         // SUKSES
-        showDialog(
-          context: context,
-          barrierDismissible: false,
-          builder: (ctx) => AlertDialog(
-            title: Text("Pesanan Diterima!"),
-            content: Text("Kurir akan segera menjemput barang Anda."),
-            // Di dalam Dialog Sukses
-            actions: [
-              TextButton(
-                onPressed: () {
-                  resetKeranjangBelanja();
-                  Navigator.pop(ctx); // 1. Tutup Dialog dulu
+        // 1. Bersihkan Keranjang
+        orderStore.clearKeranjang();
 
-                  // 2. Navigasi ke Halaman Utama (LSOnBoardingScreen)
-                  // Kita pakai pushAndRemoveUntil agar user tidak bisa tekan Back ke halaman pembayaran lagi
-                  Navigator.pushAndRemoveUntil(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) => LSOnBoardingScreen()),
-                      (route) => false // Hapus semua riwayat halaman sebelumnya
-                      );
-                },
-                child: Text("OK"),
-              )
-            ],
+        // 2. Navigasi ke History
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(
+            builder: (context) => LSOnBoardingScreen(
+              showSuccessDialog: true, // Munculin dialog
+              initialIndex: 1, // <--- PENTING: 1 artinya Tab History (Urutan ke-2)
+            ),
           ),
+          (route) => false 
         );
       } else {
         // BATAL
