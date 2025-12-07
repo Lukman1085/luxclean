@@ -10,23 +10,23 @@ import 'package:laundry_service_app/utils/LSColors.dart';
 import 'package:laundry_service_app/utils/LSImages.dart';
 import 'package:nb_utils/nb_utils.dart';
 
-class LSOnBoardingScreen extends StatefulWidget {
-  static String tag = '/LSOnBoardingScreen';
+class OnBoardingScreen extends StatefulWidget {
+  static String tag = '/OnBoardingScreen';
 
   final bool showSuccessDialog;
   final int initialIndex; // 1. Tambahkan variabel ini
 
   // 2. Default index 0 (Home), tapi bisa diubah jadi 1 (History)
-  LSOnBoardingScreen({
+  OnBoardingScreen({
     this.showSuccessDialog = false, 
     this.initialIndex = 0 
   });
 
   @override
-  LSOnBoardingScreenState createState() => LSOnBoardingScreenState();
+  OnBoardingScreenState createState() => OnBoardingScreenState();
 }
 
-class LSOnBoardingScreenState extends State<LSOnBoardingScreen> {
+class OnBoardingScreenState extends State<OnBoardingScreen> {
   int selectedIndex = 0;
 
   List<Widget> viewContainer = [];

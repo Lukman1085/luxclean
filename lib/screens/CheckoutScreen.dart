@@ -5,7 +5,7 @@ import 'package:laundry_service_app/model/ListBahan.dart';
 import 'package:laundry_service_app/utils/NumFormat.dart';
 import 'PaymentSandboxScreen.dart';
 import 'package:laundry_service_app/store/AppStore.dart';
-import 'package:laundry_service_app/screens/LSOnBoardingScreen.dart';
+import 'package:laundry_service_app/screens/OnBoardingScreen.dart';
 import 'package:laundry_service_app/main.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -123,7 +123,7 @@ void _lanjutKePembayaran() async {
         Navigator.pushAndRemoveUntil(
             context,
             MaterialPageRoute(
-                builder: (context) => LSOnBoardingScreen(
+                builder: (context) => OnBoardingScreen(
                       showSuccessDialog: true,
                       initialIndex: 1, // Langsung buka tab History
                     )),
