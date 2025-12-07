@@ -7,6 +7,7 @@ import 'PaymentSandboxScreen.dart';
 import 'package:laundry_service_app/store/AppStore.dart';
 import 'package:laundry_service_app/screens/LSOnBoardingScreen.dart';
 import 'package:laundry_service_app/main.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 
 class CheckoutScreen extends StatefulWidget {
@@ -56,26 +57,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     return total;
   }
 
-  void _lanjutKePembayaran() async {
-    // Validasi
-    if (_alamatUser.isEmpty) {
-      toast("Alamat kosong");
-      return;
-    }
-    if (_nomorTelpon.isEmpty) {
-      toast("Nomor Telpon kosong");
-      return;
-    }
-    if (_tglJemput == null) {
-      toast("Mohon pilih tanggal penjemputan!");
-      return;
-    }
-    if (_selectedPaymentMethod == null) {
-      toast("Mohon pilih metode pembayaran!");
-      return;
-    }
+void _lanjutKePembayaran() async {
+    // 1. Validasi Input
+    if (_alamatUser.isEmpty) { toast("Alamat kosong"); return; }
+    if (_nomorTelpon.isEmpty) { toast("Nomor Telpon kosong"); return; }
+    if (_tglJemput == null) { toast("Mohon pilih tanggal penjemputan!"); return; }
+    if (_selectedPaymentMethod == null) { toast("Mohon pilih metode pembayaran!"); return; }
 
     try {
+      // 2. Masuk ke Halaman Bayar (Sandbox)
       final result = await Navigator.push(
         context,
         MaterialPageRoute(
@@ -86,34 +76,73 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         ),
       );
 
+      // 3. Cek Hasil Pembayaran
       if (result == true) {
-        // SUKSES
-        // 1. Bersihkan Keranjang
+        // --- PEMBAYARAN SUKSES ---
+        
+        // A. SIAPKAN DATA UNTUK FIREBASE
+        // Kita ubah list object menjadi list map (JSON) agar Firestore mengerti
+        List<Map<String, dynamic>> itemsJson = widget.itemsTerpilih.map((item) {
+          return {
+            'nama': item.nama,
+            'harga': item.harga,
+            'jumlah': item.jumlah,
+            'kategori': item.kategori,
+            'imagePath': item.imagePath,
+          };
+        }).toList();
+
+        // B. SIMPAN KE FIREBASE (COLLECTION 'orders')
+        // Tampilkan loading sebentar (opsional, tapi bagus utk UX)
+        showDialog(
+          context: context, 
+          barrierDismissible: false,
+          builder: (c) => Center(child: CircularProgressIndicator())
+        );
+
+        await FirebaseFirestore.instance.collection('orders').add({
+          'user_id': "user-tamu", // Nanti ganti dengan ID User login asli
+          'nama_penerima': "User Tamu", // Bisa ambil dari profil
+          'alamat': _alamatUser,
+          'no_hp': _nomorTelpon,
+          'tgl_pesanan': DateTime.now().toIso8601String(), // Waktu sekarang
+          'tgl_jemput': _tglJemput!.toIso8601String(),
+          'metode_bayar': _selectedPaymentMethod,
+          'total_harga': totalBayar,
+          'status': "Menunggu Konfirmasi", // Status awal (PENTING untuk Robot Admin)
+          'items': itemsJson, // List barang belanjaan
+        });
+
+        // Tutup loading
+        Navigator.pop(context); 
+
+        // C. BERSIHKAN KERANJANG
         orderStore.clearKeranjang();
 
-        // 2. Navigasi ke History
+        // D. NAVIGASI KE HISTORY (Tab Index 1)
         Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(
-            builder: (context) => LSOnBoardingScreen(
-              showSuccessDialog: true, // Munculin dialog
-              initialIndex: 1, // <--- PENTING: 1 artinya Tab History (Urutan ke-2)
-            ),
-          ),
-          (route) => false 
-        );
+            context,
+            MaterialPageRoute(
+                builder: (context) => LSOnBoardingScreen(
+                      showSuccessDialog: true,
+                      initialIndex: 1, // Langsung buka tab History
+                    )),
+            (route) => false);
+            
       } else {
-        // BATAL
+        // --- BATAL ---
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content: Text("Pembayaran dibatalkan"),
-              backgroundColor: Colors.orange),
+          SnackBar(content: Text("Pembayaran dibatalkan"), backgroundColor: Colors.orange),
         );
       }
     } catch (e) {
-      // ERROR
+      // --- ERROR ---
+      // Pastikan loading tertutup jika error
+      // Navigator.pop(context); 
+      
+      print("Error simpan ke firebase: $e");
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Error: $e"), backgroundColor: Colors.red),
+        SnackBar(content: Text("Gagal menyimpan pesanan: $e"), backgroundColor: Colors.red),
       );
     }
   }
