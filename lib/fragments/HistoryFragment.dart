@@ -11,13 +11,14 @@ import 'package:laundry_service_app/model/ListBahan.dart'; // Pastikan import in
 // Fungsi Gabungan: Hapus dulu, baru Upload
 void resetDanUploadData() async {
   print("🧹 [1] Mulai membersihkan data lama...");
-  CollectionReference menuRef = FirebaseFirestore.instance.collection('menu_laundry');
+  CollectionReference menuRef =
+      FirebaseFirestore.instance.collection('menu_laundry');
 
   try {
     // LANGKAH 1: HAPUS SEMUA DATA LAMA
     // Ambil snapshot (daftar) semua dokumen yang ada sekarang
     var snapshots = await menuRef.get();
-    
+
     // Loop dan hapus satu per satu
     for (var doc in snapshots.docs) {
       await doc.reference.delete();
@@ -28,15 +29,14 @@ void resetDanUploadData() async {
     // LANGKAH 2: UPLOAD DATA BARU
     // (Copy logika dari fungsi uploadDataKeFirebase sebelumnya ke sini)
     print("🚀 [2] Mulai upload data baru...");
-    
+
     for (var kategori in dataLaundry) {
       // Gunakan nama kategori sebagai ID Dokumen
       await menuRef.doc(kategori.namaKategori).set(kategori.toMap());
       print("✅ Berhasil upload: ${kategori.namaKategori}");
     }
-    
-    print("🎉 SUKSES! Database sudah diperbarui dengan data kodingan terbaru.");
 
+    print("🎉 SUKSES! Database sudah diperbarui dengan data kodingan terbaru.");
   } catch (e) {
     print("❌ Terjadi kesalahan: $e");
   }
@@ -72,19 +72,21 @@ class HistoryFragmentState extends State<HistoryFragment> {
       length: 2,
       child: Scaffold(
         // Di dalam Scaffold
-floatingActionButton: FloatingActionButton(
-  backgroundColor: Colors.red, // Warna merah biar kelihatan kalau ini tombol bahaya
-  child: Icon(Icons.cloud_upload),
-  onPressed: () {
-    // Panggil fungsi tadi
-    resetDanUploadData();
-    
-    // Tampilkan notif biar tau kalau sudah dipencet
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text("Sedang mengupload data... Cek Terminal!")),
-    );
-  },
-),
+        floatingActionButton: FloatingActionButton(
+          backgroundColor:
+              Colors.red, // Warna merah biar kelihatan kalau ini tombol bahaya
+          child: Icon(Icons.cloud_upload),
+          onPressed: () {
+            // Panggil fungsi tadi
+            resetDanUploadData();
+
+            // Tampilkan notif biar tau kalau sudah dipencet
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                  content: Text("Sedang mengupload data... Cek Terminal!")),
+            );
+          },
+        ),
         backgroundColor: context.scaffoldBackgroundColor,
         appBar: appBarWidget(
           'History',

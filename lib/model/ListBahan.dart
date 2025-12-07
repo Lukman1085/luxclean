@@ -8,7 +8,7 @@ class BahanModel {
   String imagePath; // Bisa ganti String asset path
   int jumlah;
   String kategori;
-  String desc; 
+  String desc;
 
   BahanModel({
     required this.nama,
@@ -98,26 +98,28 @@ List<PakaianCategory> dataLaundry = [
     daftarBahan: [
       BahanModel(
         nama: "Kulit",
-        harga: 45000, 
-        imagePath: "assets/images/luxclean_service_assets/jaket-kulit.png",
-        desc: "menggunakan pembersih khusus bahan kulit (surface clean) lalu dilakukan conditioning untuk mencegah retak.",
+        harga: 45000,
+        imagePath: "images/luxclean_service_assets/jaket-kulit.png",
+        desc:
+            "menggunakan pembersih khusus bahan kulit (surface clean) lalu dilakukan conditioning untuk mencegah retak.",
       ),
       BahanModel(
         nama: "Denim",
         harga: 35000,
-        imagePath: "assets/images/luxclean_service_assets/jaket-denim.png",
-        desc: "Pencucian dengan metode wet cleaning serta jaket dibalik sebelum dicuci untuk melindungi warna asli.",
+        imagePath: "images/luxclean_service_assets/jaket-denim.png",
+        desc:
+            "Pencucian dengan metode wet cleaning serta jaket dibalik sebelum dicuci untuk melindungi warna asli.",
       ),
       BahanModel(
         nama: "Fleece",
         harga: 30000,
-        imagePath: "assets/images/luxclean_service_assets/jaket-fleece.png",
+        imagePath: "images/luxclean_service_assets/jaket-fleece.png",
         desc: "Menggunakan metode wet cleaning dan penjemuran air dry.",
       ),
       BahanModel(
         nama: "Parasut",
         harga: 30000,
-        imagePath: "assets/images/luxclean_service_assets/jaket-parasut.png",
+        imagePath: "images/luxclean_service_assets/jaket-parasut.png",
         desc: "Menggunakan metode wet cleaning dan penjemuran air dry.",
       ),
     ],
@@ -130,44 +132,49 @@ List<PakaianCategory> dataLaundry = [
       BahanModel(
         nama: "Silk",
         harga: 75000,
-        imagePath: "assets/images/luxclean_service_assets/gaun-silksutra.png",
-        desc: "Pencucian menggunakan metode dry cleaning untuk menjaga kilau dan tekstur kain",
+        imagePath: "images/luxclean_service_assets/gaun-silksutra.png",
+        desc:
+            "Pencucian menggunakan metode dry cleaning untuk menjaga kilau dan tekstur kain",
       ),
       BahanModel(
         nama: "Chiffon",
         harga: 60000,
-        imagePath: "assets/images/luxclean_service_assets/gaun-chiffon.png",
-        desc: "Pencucian menggunakan metode dry cleaning untuk mempertahankan bentuk dan mencegah kusut parah",
+        imagePath: "images/luxclean_service_assets/gaun-chiffon.png",
+        desc:
+            "Pencucian menggunakan metode dry cleaning untuk mempertahankan bentuk dan mencegah kusut parah",
       ),
       BahanModel(
         nama: "Lace",
         harga: 70000,
-        imagePath: "assets/images/luxclean_service_assets/gaun-lace.png",
-        desc: "Pencucian menggunakan metode dry cleaning/hand wash. Gaun dimasukkan ke kantong jaring agar tidak tersangkut.",
+        imagePath: "images/luxclean_service_assets/gaun-lace.png",
+        desc:
+            "Pencucian menggunakan metode dry cleaning/hand wash. Gaun dimasukkan ke kantong jaring agar tidak tersangkut.",
       ),
       BahanModel(
         nama: "Mikado",
         harga: 80000,
-        imagePath: "assets/images/luxclean_service_assets/gaun-mikado.png",
-        desc: "Pencucian menggunakan metode dry cleaning untuk menjaga kekakuan dan bentuk gaun.",
+        imagePath: "images/luxclean_service_assets/gaun-mikado.png",
+        desc:
+            "Pencucian menggunakan metode dry cleaning untuk menjaga kekakuan dan bentuk gaun.",
       ),
       BahanModel(
         nama: "Polyester",
         harga: 45000,
-        imagePath: "assets/images/luxclean_service_assets/gaun-polyester.png",
+        imagePath: "images/luxclean_service_assets/gaun-polyester.png",
         desc: "Pencucian menggunakan metode wet cleaning atau dry cleaning.",
       ),
       BahanModel(
         nama: "Tulle",
         harga: 55000,
-        imagePath: "assets/images/luxclean_service_assets/gaun-tulle.png",
+        imagePath: "images/luxclean_service_assets/gaun-tulle.png",
         desc: "Pencucian menggunakan metode hand wash.",
       ),
       BahanModel(
         nama: "Beludru",
         harga: 85000,
-        imagePath: "assets/images/luxclean_service_assets/gaun-beludru.png",
-        desc: "Pencucian menggunakan metode dry cleaning dan penyetrikaan menggunakan steaming vertikal.",
+        imagePath: "images/luxclean_service_assets/gaun-beludru.png",
+        desc:
+            "Pencucian menggunakan metode dry cleaning dan penyetrikaan menggunakan steaming vertikal.",
       ),
     ],
   ),
@@ -178,46 +185,43 @@ List<PakaianCategory> dataLaundry = [
     namaKategori: "Cardigan",
     daftarBahan: [
       BahanModel(
-        nama: "Katun", 
-        harga: 25000, 
-        imagePath: "assets/images/luxclean_service_assets/cardigan-katun.png", 
-        desc: "Pencucian menggunakan metode wet cleaning/hand wash dan pengeringan menggunakan lay flat untuk mencegah peregangan."
-      ),
+          nama: "Katun",
+          harga: 25000,
+          imagePath: "images/luxclean_service_assets/cardigan-katun.png",
+          desc:
+              "Pencucian menggunakan metode wet cleaning/hand wash dan pengeringan menggunakan lay flat untuk mencegah peregangan."),
       BahanModel(
-        nama: "Linen", 
-        harga: 30000, 
-        imagePath: "assets/images/luxclean_service_assets/cardigan-linen.png", 
-        desc: "Pencucian menggunakan metode wet cleaning/hand wash. setelah kering dilakukan pressing dengan suhu tinggi untuk menghilangkan kusut."
-      ),
+          nama: "Linen",
+          harga: 30000,
+          imagePath: "images/luxclean_service_assets/cardigan-linen.png",
+          desc:
+              "Pencucian menggunakan metode wet cleaning/hand wash. setelah kering dilakukan pressing dengan suhu tinggi untuk menghilangkan kusut."),
       BahanModel(
-        nama: "Wolvis", 
-        harga: 25000, 
-        imagePath: "assets/images/luxclean_service_assets/cardigan-wolfis.png", 
-        desc: "Pencucian menggunakan metode dry cleaning/hand wash."),
+          nama: "Wolvis",
+          harga: 25000,
+          imagePath: "images/luxclean_service_assets/cardigan-wolfis.png",
+          desc: "Pencucian menggunakan metode dry cleaning/hand wash."),
       BahanModel(
-        nama: "Tenun", 
-        harga: 40000, 
-        imagePath: "assets/images/luxclean_service_assets/cardigan-tenun.png", 
-        desc: "pencucian menggunakan metode hand wash untuk mencegah luntur"
-      ),
+          nama: "Tenun",
+          harga: 40000,
+          imagePath: "images/luxclean_service_assets/cardigan-tenun.png",
+          desc: "pencucian menggunakan metode hand wash untuk mencegah luntur"),
       BahanModel(
-        nama: "Rajut", 
-        harga: 30000, 
-        imagePath: "/Users/andilukman/Desktop/My_Projects/Flutter/luxclean/assets/images/luxclean_service_assets/cardigan-rajut.png", 
-        desc: "pencucian menggunakan metode hand wash"
-      ),
+          nama: "Rajut",
+          harga: 30000,
+          imagePath:
+              "/Users/andilukman/Desktop/My_Projects/Flutter/luxclean/images/luxclean_service_assets/cardigan-rajut.png",
+          desc: "pencucian menggunakan metode hand wash"),
       BahanModel(
-        nama: "Chiffon", 
-        harga: 25000, 
-        imagePath: "assets/images/luxclean_service_assets/cardigan-chiffon.png", 
-        desc: "pencucian menggunakan metode dry cleaning/hand wash"
-      ),
+          nama: "Chiffon",
+          harga: 25000,
+          imagePath: "images/luxclean_service_assets/cardigan-chiffon.png",
+          desc: "pencucian menggunakan metode dry cleaning/hand wash"),
       BahanModel(
-        nama: "Hycon", 
-        harga: 25000, 
-        imagePath: "assets/images/luxclean_service_assets/cardigan-hycon.png", 
-        desc: "pencucian menggunakan metode dry cleaning/hand wash"
-      ),
+          nama: "Hycon",
+          harga: 25000,
+          imagePath: "images/luxclean_service_assets/cardigan-hycon.png",
+          desc: "pencucian menggunakan metode dry cleaning/hand wash"),
     ],
   ),
 
@@ -228,61 +232,64 @@ List<PakaianCategory> dataLaundry = [
       BahanModel(
         nama: "Denim",
         harga: 25000,
-        imagePath: "assets/images/luxclean_service_assets/celana-denim.png",
-        desc: "Pencucian menggunakan metode wet cleaning dan dibalik (luar ke dalam) agar meminimalisir pemudaran warna.",
+        imagePath: "images/luxclean_service_assets/celana-denim.png",
+        desc:
+            "Pencucian menggunakan metode wet cleaning dan dibalik (luar ke dalam) agar meminimalisir pemudaran warna.",
       ),
       BahanModel(
         nama: "Katun",
         harga: 20000,
-        imagePath: "assets/images/luxclean_service_assets/celana-katun.png",
-        desc: "Pencucian menggunakan metode wet cleaning. Untuk noda berat dilakukan pre-treatment.",
+        imagePath: "images/luxclean_service_assets/celana-katun.png",
+        desc:
+            "Pencucian menggunakan metode wet cleaning. Untuk noda berat dilakukan pre-treatment.",
       ),
       BahanModel(
         nama: "Drill",
         harga: 22000,
-        imagePath: "assets/images/luxclean_service_assets/celana-drill.png",
+        imagePath: "images/luxclean_service_assets/celana-drill.png",
         desc: "Pencucian standar. [cite: 25]",
       ),
       BahanModel(
         nama: "Linen",
         harga: 25000,
-        imagePath: "assets/images/luxclean_service_assets/celana-linen.png",
+        imagePath: "images/luxclean_service_assets/celana-linen.png",
         desc: "Pencucian menggunakan metode wet cleaning.",
       ),
       BahanModel(
         nama: "Polyester",
         harga: 20000,
-        imagePath: "assets/images/luxclean_service_assets/celana-polyester.png",
+        imagePath: "images/luxclean_service_assets/celana-polyester.png",
         desc: "Pencucian menggunakan metode wet cleaning.",
       ),
       BahanModel(
         nama: "Spandex",
         harga: 20000,
-        imagePath: "assets/images/luxclean_service_assets/celana-spandex.png",
+        imagePath: "images/luxclean_service_assets/celana-spandex.png",
         desc: "Pencucian menggunakan metode wet cleaning.",
       ),
       BahanModel(
         nama: "Twill",
         harga: 22000,
-        imagePath: "assets/images/luxclean_service_assets/celana-twill.png",
+        imagePath: "images/luxclean_service_assets/celana-twill.png",
         desc: "Pencucian menggunakan metode wet cleaning.",
       ),
       BahanModel(
         nama: "Wol",
         harga: 35000,
-        imagePath: "assets/images/luxclean_service_assets/celana-wol.png",
-        desc: "Pencucian menggunakan metode dry cleaning untuk mencegah penyusutan dan menjaga bentuk lipatan celana.",
+        imagePath: "images/luxclean_service_assets/celana-wol.png",
+        desc:
+            "Pencucian menggunakan metode dry cleaning untuk mencegah penyusutan dan menjaga bentuk lipatan celana.",
       ),
       BahanModel(
         nama: "Rayon",
         harga: 40000,
-        imagePath: "assets/images/luxclean_service_assets/celana-rayon.png",
+        imagePath: "images/luxclean_service_assets/celana-rayon.png",
         desc: "Pencucian menggunakan metode wet cleaning/hand wash.",
       ),
       BahanModel(
         nama: "Nilon",
         harga: 22000,
-        imagePath: "assets/images/luxclean_service_assets/celana-nilon.png",
+        imagePath: "images/luxclean_service_assets/celana-nilon.png",
         desc: "Pencucian menggunakan metode wet cleaning.",
       ),
     ],
@@ -295,26 +302,30 @@ List<PakaianCategory> dataLaundry = [
       BahanModel(
         nama: "Katun",
         harga: 15000,
-        imagePath: "assets/images/luxclean_service_assets/tshirt-katun.png",
-        desc: "Pencucian menggunakan metode wet cleaning dan penjemuran air dry.",
+        imagePath: "images/luxclean_service_assets/tshirt-katun.png",
+        desc:
+            "Pencucian menggunakan metode wet cleaning dan penjemuran air dry.",
       ),
       BahanModel(
         nama: "Microfiber",
         harga: 15000,
-        imagePath: "assets/images/luxclean_service_assets/tshirt-microfiber.png",
-        desc: "Pencucian menggunakan metode wet cleaning dan penjemuran air dry.",
+        imagePath: "images/luxclean_service_assets/tshirt-microfiber.png",
+        desc:
+            "Pencucian menggunakan metode wet cleaning dan penjemuran air dry.",
       ),
       BahanModel(
         nama: "CVC",
         harga: 15000,
-        imagePath: "assets/images/luxclean_service_assets/tshirt-cvc.png",
-        desc: "Pencucian menggunakan metode wet cleaning dan penjemuran air dry.",
+        imagePath: "images/luxclean_service_assets/tshirt-cvc.png",
+        desc:
+            "Pencucian menggunakan metode wet cleaning dan penjemuran air dry.",
       ),
       BahanModel(
         nama: "Tetra Cotton",
         harga: 18000,
-        imagePath: "assets/images/luxclean_service_assets/tshirt-tetracotton.png",
-        desc: "Pencucian menggunakan metode wet cleaning dan penjemuran air dry.",
+        imagePath: "images/luxclean_service_assets/tshirt-tetracotton.png",
+        desc:
+            "Pencucian menggunakan metode wet cleaning dan penjemuran air dry.",
       ),
     ],
   ),
@@ -326,43 +337,46 @@ List<PakaianCategory> dataLaundry = [
       BahanModel(
         nama: "Satin Cotton",
         harga: 30000,
-        imagePath: "assets/images/luxclean_service_assets/kemeja-satincotton.png",
-        desc: "Pencucian menggunakan metode wet cleaning dan pre-treatment di kerah.",
+        imagePath: "images/luxclean_service_assets/kemeja-satincotton.png",
+        desc:
+            "Pencucian menggunakan metode wet cleaning dan pre-treatment di kerah.",
       ),
       BahanModel(
         nama: "Linen",
         harga: 30000,
-        imagePath: "assets/images/luxclean_service_assets/kemeja-linen.png",
-        desc: "Pencucian menggunakan metode wet cleaning dan pre-treatment di kerah.",
+        imagePath: "images/luxclean_service_assets/kemeja-linen.png",
+        desc:
+            "Pencucian menggunakan metode wet cleaning dan pre-treatment di kerah.",
       ),
       BahanModel(
         nama: "Sutra",
         harga: 50000,
-        imagePath: "assets/images/luxclean_service_assets/kemeja-sutra.png",
+        imagePath: "images/luxclean_service_assets/kemeja-sutra.png",
         desc: "Pencucian menggunakan metode dry cleaning atau hand wash.",
       ),
       BahanModel(
         nama: "Katun Combed",
         harga: 25000,
-        imagePath: "assets/images/luxclean_service_assets/kemeja-katuncombed.png",
-        desc: "Pencucian menggunakan metode wet cleaning dan pre-treatment di kerah.",
+        imagePath: "images/luxclean_service_assets/kemeja-katuncombed.png",
+        desc:
+            "Pencucian menggunakan metode wet cleaning dan pre-treatment di kerah.",
       ),
       BahanModel(
         nama: "Flannel",
         harga: 28000,
-        imagePath: "assets/images/luxclean_service_assets/kemeja-flannel.png",
+        imagePath: "images/luxclean_service_assets/kemeja-flannel.png",
         desc: "Pencucian menggunakan metode wet cleaning.",
       ),
       BahanModel(
         nama: "Rayon",
         harga: 25000,
-        imagePath: "assets/images/luxclean_service_assets/kemeja-rayon.png",
+        imagePath: "images/luxclean_service_assets/kemeja-rayon.png",
         desc: "Pencucian menggunakan metode wet cleaning.",
       ),
       BahanModel(
         nama: "Polyester",
         harga: 25000,
-        imagePath: "assets/images/luxclean_service_assets/kemeja-polyester.png",
+        imagePath: "images/luxclean_service_assets/kemeja-polyester.png",
         desc: "Pencucian menggunakan metode wet cleaning.",
       ),
     ],
@@ -375,26 +389,30 @@ List<PakaianCategory> dataLaundry = [
       BahanModel(
         nama: "Katun",
         harga: 35000,
-        imagePath: "assets/images/luxclean_service_assets/batik-katun.png",
-        desc: "Pencucian dilakukan dengan metode hand wash menggunakan lerak atau deterjen khusus batik.",
+        imagePath: "images/luxclean_service_assets/batik-katun.png",
+        desc:
+            "Pencucian dilakukan dengan metode hand wash menggunakan lerak atau deterjen khusus batik.",
       ),
       BahanModel(
         nama: "Dobby",
         harga: 35000,
-        imagePath: "assets/images/luxclean_service_assets/batik-dobby.png",
-        desc: "Pencucian dilakukan dengan metode hand wash menggunakan lerak atau deterjen khusus batik.",
+        imagePath: "images/luxclean_service_assets/batik-dobby.png",
+        desc:
+            "Pencucian dilakukan dengan metode hand wash menggunakan lerak atau deterjen khusus batik.",
       ),
       BahanModel(
         nama: "Rayon",
         harga: 35000,
-        imagePath: "assets/images/luxclean_service_assets/batik-rayon.png",
-        desc: "Pencucian dilakukan dengan metode hand wash menggunakan lerak atau deterjen khusus batik.",
+        imagePath: "images/luxclean_service_assets/batik-rayon.png",
+        desc:
+            "Pencucian dilakukan dengan metode hand wash menggunakan lerak atau deterjen khusus batik.",
       ),
       BahanModel(
         nama: "Sutra",
         harga: 60000,
-        imagePath: "assets/images/luxclean_service_assets/batik-sutra.png",
-        desc: "Pencucian menggunakan metode dry clean untuk menghindari luntur.",
+        imagePath: "images/luxclean_service_assets/batik-sutra.png",
+        desc:
+            "Pencucian menggunakan metode dry clean untuk menghindari luntur.",
       ),
     ],
   ),
@@ -406,50 +424,58 @@ List<PakaianCategory> dataLaundry = [
       BahanModel(
         nama: "Basic Cleaning",
         harga: 40000,
-        imagePath: "assets/images/luxclean_service_assets/sepatu-basiccleaning.png",
-        desc: "Untuk semua jenis bahan. Pembersihan standar harian/mingguan untuk debu dan kotoran ringan.",
+        imagePath: "images/luxclean_service_assets/sepatu-basiccleaning.png",
+        desc:
+            "Untuk semua jenis bahan. Pembersihan standar harian/mingguan untuk debu dan kotoran ringan.",
       ),
       BahanModel(
         nama: "Deep Cleaning",
         harga: 70000,
-        imagePath: "assets/images/luxclean_service_assets/sepatu-deepcleaning.png",
-        desc: "Untuk sepatu sangat kotor atau noda membandel. Pembersihan mendalam.",
+        imagePath: "images/luxclean_service_assets/sepatu-deepcleaning.png",
+        desc:
+            "Untuk sepatu sangat kotor atau noda membandel. Pembersihan mendalam.",
       ),
       BahanModel(
         nama: "Repaint",
         harga: 100000,
-        imagePath: "assets/images/luxclean_service_assets/sepatu-repaint.png",
-        desc: "Pewarnaan ulang untuk sepatu pudar, terkelupas, atau midsole kusam.",
+        imagePath: "images/luxclean_service_assets/sepatu-repaint.png",
+        desc:
+            "Pewarnaan ulang untuk sepatu pudar, terkelupas, atau midsole kusam.",
       ),
       BahanModel(
         nama: "Unyellowing",
         harga: 60000,
-        imagePath: "assets/images/luxclean_service_assets/sepatu-unyellowing.png",
-        desc: "Penghilangan noda kuning akibat oksidasi pada sol putih/transparan.",
+        imagePath: "images/luxclean_service_assets/sepatu-unyellowing.png",
+        desc:
+            "Penghilangan noda kuning akibat oksidasi pada sol putih/transparan.",
       ),
       BahanModel(
         nama: "Leather Care",
         harga: 55000,
-        imagePath: "assets/images/luxclean_service_assets/sepatu-leathercare.png",
-        desc: "Untuk kulit alami. Meliputi pembersihan, conditioning, dan polishing untuk mencegah retak.",
+        imagePath: "images/luxclean_service_assets/sepatu-leathercare.png",
+        desc:
+            "Untuk kulit alami. Meliputi pembersihan, conditioning, dan polishing untuk mencegah retak.",
       ),
       BahanModel(
         nama: "Waterproofing",
         harga: 40000,
-        imagePath: "assets/images/luxclean_service_assets/sepatu-waterproofing.png",
-        desc: "Pelapisan pelindung air. Cocok untuk Suede, Nubuck, Kanvas, Knit, Gore-Tex. Pelapisan pelindung air untuk bahan yang mudah menyerap cairan.",
+        imagePath: "images/luxclean_service_assets/sepatu-waterproofing.png",
+        desc:
+            "Pelapisan pelindung air. Cocok untuk Suede, Nubuck, Kanvas, Knit, Gore-Tex. Pelapisan pelindung air untuk bahan yang mudah menyerap cairan.",
       ),
       BahanModel(
         nama: "Spotting",
         harga: 40000,
-        imagePath: "assets/images/luxclean_service_assets/sepatu-spotting.png",
-        desc: "Untuk semua jenis bahan. Penghilangan noda spesifik (minyak, tinta, jamur, makanan) yang tidak bisa hilang dengan pembersihan biasa.",
+        imagePath: "images/luxclean_service_assets/sepatu-spotting.png",
+        desc:
+            "Untuk semua jenis bahan. Penghilangan noda spesifik (minyak, tinta, jamur, makanan) yang tidak bisa hilang dengan pembersihan biasa.",
       ),
       BahanModel(
         nama: "Sole Protect",
         harga: 40000,
-        imagePath: "assets/images/luxclean_service_assets/sepatu-soleprotect.png",
-        desc: "Untuk semua sole.  Pemasangan lapisan pelindung transparan di bawah sol luar (outsole) untuk mencegah keausan sol asli.",
+        imagePath: "images/luxclean_service_assets/sepatu-soleprotect.png",
+        desc:
+            "Untuk semua sole.  Pemasangan lapisan pelindung transparan di bawah sol luar (outsole) untuk mencegah keausan sol asli.",
       ),
     ],
   ),
