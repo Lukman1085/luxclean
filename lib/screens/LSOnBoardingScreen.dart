@@ -13,6 +13,15 @@ import 'package:nb_utils/nb_utils.dart';
 class LSOnBoardingScreen extends StatefulWidget {
   static String tag = '/LSOnBoardingScreen';
 
+  final bool showSuccessDialog;
+  final int initialIndex; // 1. Tambahkan variabel ini
+
+  // 2. Default index 0 (Home), tapi bisa diubah jadi 1 (History)
+  LSOnBoardingScreen({
+    this.showSuccessDialog = false, 
+    this.initialIndex = 0 
+  });
+
   @override
   LSOnBoardingScreenState createState() => LSOnBoardingScreenState();
 }
@@ -33,6 +42,25 @@ class LSOnBoardingScreenState extends State<LSOnBoardingScreen> {
   void initState() {
     super.initState();
     init();
+
+    // 3. SET INDEX AWAL DARI PARAMETER
+    selectedIndex = widget.initialIndex; 
+
+    // 4. LOGIKA DIALOG (Tetap sama)
+    if (widget.showSuccessDialog) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        showDialog(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text("Pesanan Diterima!"),
+            content: Text("Cek status pesanan Anda di sini."),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx), child: Text("OK"))
+            ],
+          ),
+        );
+      });
+    }
   }
 
   init() async {
