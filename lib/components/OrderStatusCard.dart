@@ -55,7 +55,7 @@ class _OrderStatusCardState extends State<OrderStatusCard> {
     int currentIndex = statusFlow.indexOf(currentStatus);
 
     if (currentIndex < statusFlow.length - 1 && currentIndex != -1) {
-      _timer = Timer.periodic(Duration(seconds: 10), (timer) {
+      _timer = Timer.periodic(Duration(seconds: 5), (timer) {
         if (!mounted) return;
 
         int nextIndex = currentIndex + 1;
