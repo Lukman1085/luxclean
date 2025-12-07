@@ -60,6 +60,6 @@ flutter:
   uses-material-design: true
   assets:
     - fonts/
-    - images/
-    - images/img_bahan_pakaian/
+    - assets/images/
+    - assets/images/luxclean_service_assets
 

@@ -133,7 +133,20 @@ class _OrderFragmentState extends State<OrderFragment> {
                                           height: 80, // Perkecil sedikit biar muat
                                           width: 80,
                                           fit: BoxFit.contain,
-                                          errorBuilder: (context, error, stackTrace) => Icon(Icons.broken_image), // Jaga-jaga gambar error
+                                          errorBuilder: (context, error, stackTrace) {
+      // 1. Print error ke terminal biar kita bisa baca
+      print("❌ Gagal load gambar: ${bahan.imagePath}");
+      print("Penyebab: $error");
+      
+      // 2. Tampilkan Icon Rusak di Layar sebagai ganti gambar
+      return Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.broken_image, color: Colors.red, size: 30),
+          Text("404", style: TextStyle(fontSize: 10, color: Colors.red)),
+        ],
+      );
+    }, // Jaga-jaga gambar error
                                         ),
                                       ),
 
