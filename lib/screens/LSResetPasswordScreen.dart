@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:laundry_service_app/main.dart';
-import 'package:laundry_service_app/screens/LSOnBoardingScreen.dart';
+import 'package:laundry_service_app/screens/OnBoardingScreen.dart';
 import 'package:laundry_service_app/utils/LSColors.dart';
 import 'package:laundry_service_app/utils/LSImages.dart';
 import 'package:laundry_service_app/utils/LSWidgets.dart';
@@ -81,7 +81,7 @@ class LSResetPasswordScreenState extends State<LSResetPasswordScreen> {
               textColor: white,
               width: context.width(),
               onTap: () {
-                LSOnBoardingScreen().launch(context);
+                OnBoardingScreen().launch(context);
               },
             )
           ],

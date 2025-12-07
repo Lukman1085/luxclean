@@ -1,20 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:nb_utils/nb_utils.dart';
 import 'package:laundry_service_app/main.dart';
 import 'package:laundry_service_app/model/LSWalkThroughModel.dart';
-import 'package:laundry_service_app/screens/LSSignInScreen.dart';
+
+// UBAH IMPORT INI SESUAI FILE LOGIN YANG KITA BUAT TADI
+import 'package:laundry_service_app/screens/SignInScreen.dart'; 
+
 import 'package:laundry_service_app/utils/LSColors.dart';
 import 'package:laundry_service_app/utils/LSContstants.dart';
 import 'package:laundry_service_app/utils/LSWidgets.dart';
-import 'package:nb_utils/nb_utils.dart';
 
-class LSWalkThroughScreen extends StatefulWidget {
-  static String tag = '/LSWalkThroughScreen';
+class WalkThroughScreen extends StatefulWidget {
+  static String tag = '/WalkThroughScreen';
 
   @override
-  LSWalkThroughScreenState createState() => LSWalkThroughScreenState();
+  WalkThroughScreenState createState() => WalkThroughScreenState();
 }
 
-class LSWalkThroughScreenState extends State<LSWalkThroughScreen> {
+class WalkThroughScreenState extends State<WalkThroughScreen> {
   int currentIndex = 0;
   PageController pageController = PageController();
 
@@ -35,6 +38,13 @@ class LSWalkThroughScreenState extends State<LSWalkThroughScreen> {
   @override
   void setState(fn) {
     if (mounted) super.setState(fn);
+  }
+
+  // Fungsi Navigasi ke Halaman Login
+  void goToSignIn() {
+    // Gunakan finish() agar user tidak bisa back ke walkthrough
+    finish(context); 
+    SignInScreen().launch(context);
   }
 
   @override
@@ -106,7 +116,8 @@ class LSWalkThroughScreenState extends State<LSWalkThroughScreen> {
         children: [
           TextButton(
             onPressed: () {
-              LSSignInScreen().launch(context);
+              // Panggil fungsi ke Login
+              goToSignIn();
             },
             child: Text('SKIP', style: boldTextStyle(color: LSColorPrimary)),
           ),
@@ -121,9 +132,13 @@ class LSWalkThroughScreenState extends State<LSWalkThroughScreen> {
                 : Icon(Icons.arrow_right_alt_rounded, color: white),
           ).cornerRadiusWithClipRRect(25).onTap(
             () {
-              if (currentIndex == 4) LSSignInScreen().launch(context);
-              pageController.nextPage(
+              if (currentIndex == 4) {
+                 // Panggil fungsi ke Login jika sudah halaman terakhir
+                 goToSignIn();
+              } else {
+                pageController.nextPage(
                   duration: Duration(milliseconds: 500), curve: Curves.ease);
+              }
               setState(() {});
             },
             borderRadius: BorderRadius.circular(25),

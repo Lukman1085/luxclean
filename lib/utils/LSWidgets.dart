@@ -1,6 +1,42 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:nb_utils/nb_utils.dart';
+import 'LSColors.dart'; // Pastikan import warna ada
+
+InputDecoration inputDecoration(BuildContext context, {String? label, String? hint}) {
+  return InputDecoration(
+    labelText: label,
+    hintText: hint,
+    labelStyle: secondaryTextStyle(),
+    contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    
+    // Border saat tidak diklik (Abu-abu tipis)
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: BorderSide(color: Colors.grey.withOpacity(0.4)),
+    ),
+    
+    // Border saat diklik (Warna Biru Primary)
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: BorderSide(color: LSColorPrimary),
+    ),
+    
+    // Border saat error (Merah)
+    errorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: BorderSide(color: Colors.red),
+    ),
+    
+    focusedErrorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: BorderSide(color: Colors.red),
+    ),
+    
+    fillColor: context.cardColor,
+    filled: true,
+  );
+}
 
 Widget commonCacheImageWidget(String? url, double height,
     {double? width, BoxFit? fit}) {
