@@ -30,7 +30,7 @@ class NotificationsFragmentState extends State<NotificationsFragment> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: appBarWidget('Notifications',
-          center: true, showBack: false, color: context.cardColor),
+          center: true, showBack: true, color: context.cardColor),
       body: ListView.builder(
           itemBuilder: (_, index) {
             return ListTile(

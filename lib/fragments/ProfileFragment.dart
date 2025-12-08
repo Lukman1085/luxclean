@@ -18,6 +18,8 @@ import '../utils/LSImages.dart';
 import '../utils/LSWidgets.dart';
 // Ganti dengan halaman Login kamu
 import 'package:laundry_service_app/screens/SignInScreen.dart'; 
+// Import LSAppBar
+import '../components/LSAppBar.dart';
 
 class LSProfileFragment extends StatefulWidget {
   static String tag = '/LSProfileFragment';
@@ -158,6 +160,8 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: appBarWidget('Profil',
+          center: true, showBack: true, color: context.cardColor),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

@@ -43,7 +43,7 @@ class _OrderFragmentState extends State<OrderFragment> {
         appBar: appBarWidget(
           'Order Laundry',
           center: true,
-          showBack: false,
+          showBack: true,
           color: context.cardColor,
         ),
         backgroundColor: context.scaffoldBackgroundColor,

@@ -22,13 +22,8 @@ class _HistoryFragmentState extends State<HistoryFragment> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: Text("Riwayat Pesanan", style: boldTextStyle(size: 18)),
-        centerTitle: true,
-        backgroundColor: context.cardColor,
-        elevation: 0,
-        automaticallyImplyLeading: false, // Hilangkan tombol back
-      ),
+      appBar: appBarWidget('Riwayat',
+          center: true, showBack: true, color: context.cardColor),
       body: StreamBuilder<QuerySnapshot>(
         stream: _usersStream,
         builder: (BuildContext context, AsyncSnapshot<QuerySnapshot> snapshot) {

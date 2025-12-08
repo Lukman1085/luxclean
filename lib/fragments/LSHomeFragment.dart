@@ -6,6 +6,7 @@ import '../components/LSOrderStatusComponent.dart';
 import '../components/LSSOfferPackageComponent.dart';
 import '../components/LSServiceNearByComponent.dart';
 import '../components/LSTopServiceComponent.dart';
+import '../components/LSAppBar.dart';
 import '../main.dart';
 import '../screens/LSNearByScreen.dart';
 import '../screens/LSNotificationScreen.dart';
@@ -56,16 +57,22 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
                 bottom: Radius.circular(30),
               ),
             ),
-            title: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text('Halo Amanda', style: boldTextStyle(color: white, size: 20))
-                    .paddingOnly(top: 24, left: 16, right: 16, bottom: 8),
+            title: LSAppBar(
+              title: 'Halo Amanda',
+              showBack: true, // Explicitly show back button
+              onBackPressed: () {
+                // This will handle back navigation
+                if (Navigator.canPop(context)) {
+                  Navigator.pop(context);
+                }
+              },
+              actions: [
                 IconButton(
-                    onPressed: () {
-                      LSNotificationScreen().launch(context);
-                    },
-                    icon: Icon(Icons.notifications, color: white))
+                  onPressed: () {
+                    LSNotificationScreen().launch(context);
+                  },
+                  icon: Icon(Icons.notifications, color: white),
+                ),
               ],
             ),
             flexibleSpace: FlexibleSpaceBar(

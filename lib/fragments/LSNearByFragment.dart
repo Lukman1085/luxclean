@@ -33,7 +33,7 @@ class LSNearByFragmentState extends State<LSNearByFragment> {
     return Scaffold(
       appBar: appBarWidget(
         'NearBy Laundries',
-        showBack: false,
+        showBack: true,
         center: true,
         color: context.cardColor,
         actions: [
