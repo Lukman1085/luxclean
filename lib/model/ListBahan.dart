@@ -210,7 +210,7 @@ List<PakaianCategory> dataLaundry = [
           nama: "Rajut",
           harga: 30000,
           imagePath:
-              "/Users/andilukman/Desktop/My_Projects/Flutter/luxclean/images/luxclean_service_assets/cardigan-rajut.png",
+              "images/luxclean_service_assets/cardigan-rajut.png",
           desc: "pencucian menggunakan metode hand wash"),
       BahanModel(
           nama: "Chiffon",

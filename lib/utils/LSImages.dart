@@ -65,6 +65,14 @@ const LSMap = 'images/ls_Map.jpeg';
 const LSForgot = 'images/ls_forgot.png';
 const LSReset = 'images/ls_reset.png';
 const LSVerify = 'images/ls_verify.png';
+const LSBatik = 'images/luxclean_service_assets/batik-rayon.png';
+const LSCardigan = 'images/luxclean_service_assets/cardigan-katun.png';
+const LSCelana = 'images/luxclean_service_assets/celana-denim.png';
+const LSGaun = 'images/luxclean_service_assets/gaun-mikado.png';
+const LSJaket = 'images/luxclean_service_assets/jaket-kulit.png';
+const LSKemeja = 'images/luxclean_service_assets/kemeja-flannel.png';
+const LSTshirt = 'images/luxclean_service_assets/tshirt-katun.png';
+const LSSepatu = 'images/luxclean_service_assets/sepatu-basiccleaning.png';
 
 //list icon for pakaian
 const tes = 'images/img_bahan_pakaian/tes.png';

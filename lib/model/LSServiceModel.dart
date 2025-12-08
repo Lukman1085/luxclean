@@ -35,10 +35,14 @@ class LSServiceModel {
 List<LSServiceModel> getTopServiceList() {
   List<LSServiceModel> list = [];
 
-  list.add(LSServiceModel(title: 'Wash & Fold', img: LSWashingClothes));
-  list.add(LSServiceModel(title: 'Wash & Iren', img: LSSweatshirt));
-  list.add(LSServiceModel(title: 'Dry Clean', img: LSSuit));
-  list.add(LSServiceModel(title: 'premium Wash', img: LSWashingMachine));
+  list.add(LSServiceModel(title: 'Batik', img: LSBatik));
+  list.add(LSServiceModel(title: 'Cardigan', img: LSCardigan));
+  list.add(LSServiceModel(title: 'Celana', img: LSCelana));
+  list.add(LSServiceModel(title: 'Gaun', img: LSGaun));
+  list.add(LSServiceModel(title: 'Jaket', img: LSJaket));
+  list.add(LSServiceModel(title: 'Kemeja', img: LSKemeja));
+  list.add(LSServiceModel(title: 'T-Shirt', img: LSTshirt));
+  list.add(LSServiceModel(title: 'Sepatu', img: LSSepatu));
 
   return list;
 }

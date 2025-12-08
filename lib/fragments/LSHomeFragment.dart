@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:laundry_service_app/utils/LSColors.dart';
 import 'package:nb_utils/nb_utils.dart';
 
+import '../components/LSOrderStatusComponent.dart'; 
 import '../components/LSSOfferPackageComponent.dart';
 import '../components/LSServiceNearByComponent.dart';
 import '../components/LSTopServiceComponent.dart';
@@ -41,7 +42,7 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
       headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
         return <Widget>[
           SliverAppBar(
-            expandedHeight: 210,
+            expandedHeight: 200,
             floating: true,
             forceElevated: innerBoxIsScrolled,
             pinned: true,
@@ -50,11 +51,16 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
             backgroundColor:
                 appStore.isDarkModeOn ? context.cardColor : LSColorPrimary,
             actionsIconTheme: IconThemeData(opacity: 0.0),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.vertical(
+                bottom: Radius.circular(30),
+              ),
+            ),
             title: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Halo Manda', style: boldTextStyle(color: white, size: 20))
-                    .paddingOnly(left: 16, right: 16, bottom: 8),
+                Text('Halo Amanda', style: boldTextStyle(color: white, size: 20))
+                    .paddingOnly(top: 24, left: 16, right: 16, bottom: 8),
                 IconButton(
                     onPressed: () {
                       LSNotificationScreen().launch(context);
@@ -68,7 +74,7 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
                 children: <Widget>[
                   Text('Lokasi Kamu',
                           style: primaryTextStyle(color: white, size: 12))
-                      .paddingOnly(left: 16, right: 16, top: 30),
+                      .paddingOnly(left: 16, right: 16, top: 25),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
@@ -78,7 +84,7 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
                             WidgetSpan(
                               child: Icon(Icons.location_on,
                                       color: white, size: 16)
-                                  .paddingRight(4),
+                                  .paddingOnly(left:10, right: 4),
                             ),
                             TextSpan(
                                 text: 'Makassar',
@@ -86,43 +92,51 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
                           ],
                         ),
                       ),
-                      RichText(
+                     RichText(
                         text: TextSpan(
                           children: [
                             WidgetSpan(
-                              child: Icon(Icons.airplanemode_on_outlined,
-                                      color: white, size: 16)
-                                  .paddingRight(4),
+                              child: Icon(
+                                Icons.airplanemode_on_outlined,
+                                color: white,
+                                size: 16,
+                              ).paddingRight(6),
                             ),
-                            TextSpan(
-                                text: 'Ubah',
-                                style: primaryTextStyle(color: white)),
+                            WidgetSpan(
+                              child: Padding(
+                                padding: EdgeInsets.only(right: 15),
+                                child: Text(
+                                  'Ubah',
+                                  style: primaryTextStyle(color: white),
+                                ),
+                              ),
+                            ),
                           ],
                         ),
-                      ),
+                      )
                     ],
-                  ).paddingAll(16),
+                  ).paddingAll(5),
                   Container(
                     margin: EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                        borderRadius: BorderRadius.all(Radius.circular(8)),
+                        borderRadius: BorderRadius.all(Radius.circular(25)),
                         color: context.scaffoldBackgroundColor),
                     child: AppTextField(
                       textFieldType: TextFieldType.NAME,
                       textAlignVertical: TextAlignVertical.center,
                       decoration: InputDecoration(
                         fillColor: white,
-                        hintText: 'Search Laundry shop by name...',
+                        hintText: 'Cari layanan laundry...',
                         border: InputBorder.none,
                         prefixIcon: Icon(Icons.search, color: grey),
                         contentPadding: EdgeInsets.only(
-                            left: 24.0, bottom: 8.0, top: 8.0, right: 24.0),
+                            left: 24.0, bottom: 8.0, right: 24.0),
                       ),
                     ),
                     alignment: Alignment.center,
                   ),
                 ],
-              ).paddingTop(70),
+              ).paddingTop(40),
             ),
           )
         ];
@@ -136,22 +150,6 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               8.height,
-              Text('Top Services', style: boldTextStyle(size: 18))
-                  .paddingOnly(left: 16, top: 16, right: 16, bottom: 8),
-              LSTopServiceComponent(),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Text('Popular Laundry Nearby', style: boldTextStyle(size: 18))
-                      .expand(),
-                  TextButton(
-                      onPressed: () {
-                        LSNearByScreen().launch(context);
-                      },
-                      child: Text('View All', style: secondaryTextStyle()))
-                ],
-              ).paddingOnly(left: 16, top: 16, right: 16),
-              LSServiceNearByComponent(),
               Row(
                 children: [
                   Text('Special Package & Offers',
@@ -165,6 +163,12 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
                 ],
               ).paddingOnly(left: 16, right: 16),
               LSSOfferPackageComponent(),
+              Text('Pesanan Anda', style: boldTextStyle(size: 18))
+                  .paddingOnly(left: 16, top: 16, right: 16, bottom: 8),
+              LSOrderStatusComponent(),
+              Text('Sentuhan Ahli untuk Setiap Bahan', style: boldTextStyle(size: 18))
+                  .paddingOnly(left: 16, top: 16, right: 16, bottom: 8),
+              LSTopServiceComponent(),
             ],
           ),
         ),
