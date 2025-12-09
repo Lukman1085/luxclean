@@ -24,7 +24,6 @@ const LSWashingClothes = "images/ls_washing_clothes.png";
 const LSVan = "images/ls_van.png";
 const LSSuit = "images/ls_suit.png";
 const LSShirt = "images/ls_Shirt.png";
-const LSProfile = 'images/ls_profile.jpeg';
 const LSProfileBg = 'images/ls_profileBg.jpeg';
 const LSBgRefer = 'images/ls_bgRefer.png';
 const LSRefer = 'images/ls_Refer.png';
@@ -73,6 +72,7 @@ const LSJaket = 'images/luxclean_service_assets/jaket-kulit.png';
 const LSKemeja = 'images/luxclean_service_assets/kemeja-flannel.png';
 const LSTshirt = 'images/luxclean_service_assets/tshirt-katun.png';
 const LSSepatu = 'images/luxclean_service_assets/sepatu-basiccleaning.png';
+const LSProfile = 'images/profile.png';
 
 //list icon for pakaian
 const tes = 'images/img_bahan_pakaian/tes.png';

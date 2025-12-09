@@ -1,22 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:laundry_service_app/components/PurchaseMoreScreen.dart';
-import 'package:laundry_service_app/main.dart';
-import 'package:laundry_service_app/utils/LSContstants.dart';
-import 'package:nb_utils/nb_utils.dart';
-
-import '../screens/LSReferScreen.dart';
-import '../utils/LSColors.dart';
-import '../utils/LSImages.dart';
-import '../utils/LSWidgets.dart';
-
-import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:nb_utils/nb_utils.dart';
+
+// Pastikan import ini sesuai dengan struktur project kamu
 import '../utils/LSColors.dart';
-import '../utils/LSImages.dart';
+import '../utils/LSImages.dart'; 
 import '../utils/LSWidgets.dart';
-// Ganti dengan halaman Login kamu
 import 'package:laundry_service_app/screens/SignInScreen.dart'; 
 
 class LSProfileFragment extends StatefulWidget {
@@ -34,8 +24,6 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
   String _alamat = "Belum diatur";
   String _noHp = "Belum diatur";
 
-  bool isNotification = true;
-
   @override
   void initState() {
     super.initState();
@@ -44,20 +32,18 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
   }
 
   init() async {
-    await 2.microseconds.delay;
+    // Mengatur warna status bar agar transparan/menyatu dengan header biru
     setStatusBarColor(Colors.transparent);
   }
 
-  // --- 1. FUNGSI LOAD DATA DARI FIREBASE ---
+  // --- 1. LOAD DATA FIREBASE (Sama seperti sebelumnya) ---
   void _loadUserData() async {
     if (currentUser != null) {
-      // Ambil data dasar dari Auth
       setState(() {
         _email = currentUser!.email ?? "No Email";
         _nama = currentUser!.displayName ?? "User Laundry";
       });
 
-      // Ambil data detail (Alamat & HP) dari Firestore
       try {
         DocumentSnapshot userDoc = await FirebaseFirestore.instance
             .collection('users')
@@ -69,45 +55,37 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
           setState(() {
             _alamat = data['alamat'] ?? "Belum diatur";
             _noHp = data['no_hp'] ?? "Belum diatur";
-            // Jika nama di firestore ada, pakai yang di firestore
             if (data['nama'] != null) _nama = data['nama']; 
           });
         }
       } catch (e) {
         print("Error load profile: $e");
       }
-    } else {
-      setState(() {
-        _nama = "Tamu (Belum Login)";
-        _email = "-";
-      });
     }
   }
 
-  // --- 2. FUNGSI UPDATE DATA ---
+  // --- 2. UPDATE DATA (Untuk Edit Nama) ---
   Future<void> _updateField(String field, String value) async {
     if (currentUser == null) return;
-
     try {
       await FirebaseFirestore.instance
           .collection('users')
           .doc(currentUser!.uid)
           .set({
         field: value,
-        'email': _email, // Pastikan email tersimpan juga
-      }, SetOptions(merge: true)); // Merge agar tidak menimpa field lain
+        'email': _email, 
+      }, SetOptions(merge: true)); 
       
       toast("Berhasil diperbarui!");
-      _loadUserData(); // Refresh tampilan
+      _loadUserData(); 
     } catch (e) {
       toast("Gagal update: $e");
     }
   }
 
   // --- 3. DIALOG EDIT ---
-  void _showEditDialog(String title, String fieldKey, String currentValue, {bool isAddress = false}) {
+  void _showEditDialog(String title, String fieldKey, String currentValue) {
     TextEditingController controller = TextEditingController(text: currentValue);
-    
     showDialog(
       context: context,
       builder: (context) {
@@ -115,17 +93,10 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
           title: Text("Ubah $title"),
           content: TextField(
             controller: controller,
-            maxLines: isAddress ? 3 : 1,
-            decoration: InputDecoration(
-              hintText: "Masukkan $title baru",
-              border: OutlineInputBorder(),
-            ),
+            decoration: InputDecoration(hintText: "Masukkan baru", border: OutlineInputBorder()),
           ),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text("Batal"),
-            ),
+            TextButton(onPressed: () => Navigator.pop(context), child: Text("Batal")),
             ElevatedButton(
               onPressed: () {
                 _updateField(fieldKey, controller.text);
@@ -139,189 +110,174 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
     );
   }
 
-  // --- 4. FUNGSI LOGOUT ---
-  void _handleLogout() async {
-    bool? confirm = await showConfirmDialog(
-      context, 
-      "Yakin ingin keluar?",
+ // --- 4. FUNGSI LOGOUT (VERSI FIX) ---
+  void _handleLogout() {
+    showConfirmDialogCustom(
+      context,
+      title: "Yakin ingin keluar?",
+      dialogType: DialogType.DELETE,
       positiveText: "Ya, Keluar",
-      negativeText: "Batal"
+      negativeText: "Batal",
+      primaryColor: Colors.red,
+      
+      // PERBAIKAN UTAMA DI SINI:
+      // Logika logout dimasukkan langsung ke dalam onAccept
+      onAccept: (c) async {
+        await FirebaseAuth.instance.signOut();
+        // Pindah ke Halaman Login & Hapus semua history
+        SignInScreen().launch(context, isNewTask: true);
+      },
     );
-
-    if (confirm ?? false) {
-      await FirebaseAuth.instance.signOut();
-      // Pindah ke Halaman Login & Hapus semua history
-      SignInScreen().launch(context, isNewTask: true); 
-    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: appBarWidget(
-        "Profil",               
-        color: LSColorPrimary,    
-        textColor: white,         
-        showBack: true,         
-        elevation: 0,             
-        center: true,            
-      ),
+      // Warna background cream muda seperti di gambar
+      backgroundColor: Color(0xFFFDF8F5), 
       body: SingleChildScrollView(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // --- HEADER PROFIL ---
-            Stack(
-              alignment: Alignment.centerLeft,
-              children: [
-                commonCacheImageWidget(LSProfileBg, 220,
-                    width: context.width(), fit: BoxFit.cover),
-                Container(
-                  height: 220,
-                  width: context.width(),
-                  color: black.withValues(alpha: 0.65),
+            // ================= HEADER BIRU MELENGKUNG =================
+            Container(
+              width: context.width(),
+              padding: EdgeInsets.only(top: context.statusBarHeight + 20, bottom: 40),
+              decoration: BoxDecoration(
+                color: Color.fromARGB(255, 9, 31, 91), // Warna Biru Tua (Sesuaikan dengan LSColorPrimary jika sama)
+                borderRadius: BorderRadius.only(
+                  bottomLeft: Radius.circular(30),
+                  bottomRight: Radius.circular(30),
                 ),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    // FOTO PROFIL
-                    Container(
-                      height: 80,
-                      width: 80,
-                      padding: EdgeInsets.all(3),
-                      decoration: boxDecorationWithRoundedCorners(
-                          borderRadius: BorderRadius.circular(50)),
-                      child: currentUser?.photoURL != null 
-                        ? Image.network(currentUser!.photoURL!, fit: BoxFit.cover).cornerRadiusWithClipRRect(50)
-                        : commonCacheImageWidget(LSProfile, 100, width: 100, fit: BoxFit.cover).cornerRadiusWithClipRRect(50),
-                    ),
-                    16.width,
-                    // NAMA & LOKASI
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(_nama,
-                              style: boldTextStyle(size: 18, color: white)),
-                          Text(_email, 
-                              style: secondaryTextStyle(color: Colors.white70)),
-                          8.height,
-                          RichText(
-                            text: TextSpan(
-                              children: [
-                                WidgetSpan(
-                                  child: Icon(Icons.phone,
-                                          color: white, size: 14)
-                                      .paddingRight(4),
-                                ),
-                                TextSpan(
-                                    text: _noHp.isEmpty ? "No HP Belum diatur" : _noHp,
-                                    style: primaryTextStyle(color: white, size: 14)),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ).paddingOnly(left: 16, right: 16).center()
-              ],
-            ),
-            
-            8.height,
-            
-            // --- MENU INFO AKUN ---
-            Container(
-              width: context.width(),
-              decoration: boxDecorationRoundedWithShadow(8,
-                  backgroundColor: context.cardColor),
-              margin: EdgeInsets.all(8),
-              child: Column(
-                children: [
-                  SettingItemWidget(
-                      title: 'Edit Nama & Info',
-                      subTitle: _nama, // Tampilkan nama saat ini
-                      leading: Icon(LineIcons.user),
-                      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      decoration: boxDecorationWithShadow(
-                          borderRadius: BorderRadius.circular(8),
-                          backgroundColor: context.cardColor),
-                      onTap: () {
-                        _showEditDialog("Nama Lengkap", "nama", _nama);
-                      }),
-                  SettingItemWidget(
-                      title: 'Nomor Telepon',
-                      subTitle: _noHp, // Tampilkan HP saat ini
-                      leading: Icon(LineIcons.phone),
-                      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      decoration: boxDecorationWithShadow(
-                          borderRadius: BorderRadius.circular(8),
-                          backgroundColor: context.cardColor),
-                      onTap: () {
-                        _showEditDialog("Nomor Telepon", "no_hp", _noHp);
-                      }),
-                  SettingItemWidget(
-                      title: 'Alamat Utama',
-                      subTitle: _alamat, // Tampilkan alamat saat ini
-                      leading: Icon(LineIcons.map_pin),
-                      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      decoration: boxDecorationWithShadow(
-                          borderRadius: BorderRadius.circular(8),
-                          backgroundColor: context.cardColor),
-                      onTap: () {
-                        _showEditDialog("Alamat Lengkap", "alamat", _alamat, isAddress: true);
-                      }),
-                ],
               ),
-            ),
-
-            Text('Pengaturan Aplikasi', style: secondaryTextStyle()).paddingAll(16),
-
-            // --- MENU PENGATURAN LAIN ---
-            Container(
-              width: context.width(),
-              decoration: boxDecorationRoundedWithShadow(8,
-                  backgroundColor: context.cardColor),
-              margin: EdgeInsets.all(8),
               child: Column(
                 children: [
-                  // Dark Mode Switch
+                  // Row untuk Tombol Back (Kiri Atas)
                   Row(
                     children: [
-                      appStore.isDarkModeOn
-                          ? Icon(Icons.brightness_2)
-                          : Icon(Icons.wb_sunny_rounded),
-                      16.width,
-                      Text('Tema Gelap / Terang', style: boldTextStyle()).expand(),
-                      Switch(
-                        value: appStore.isDarkModeOn,
-                        activeColor: LSColorPrimary,
-                        activeTrackColor: LSColorSecondary,
-                        onChanged: (val) async {
-                          appStore.toggleDarkMode(value: val);
-                          await setValue(isDarkModeOnPref, val);
-                        },
+                      Container(
+                        margin: EdgeInsets.only(left: 16),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white,
+                        ),
+                        child: IconButton(
+                          icon: Icon(Icons.arrow_back, color: Color(0xFF042478)),
+                          onPressed: () {
+                             Navigator.pop(context);
+                          },
+                        ),
                       ),
                     ],
-                  )
-                  .paddingOnly(left: 16, top: 8, right: 16, bottom: 8),
+                  ),
+                  
+                  // Foto Profil di Tengah
+                  Container(
+                    padding: EdgeInsets.all(4),
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white24),
+                    child: Container(
+                      padding: EdgeInsets.all(4),
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white),
+                      child: currentUser?.photoURL != null
+                          ? Image.network(currentUser!.photoURL!, height: 100, width: 100, fit: BoxFit.cover).cornerRadiusWithClipRRect(60)
+                          : Image.asset(
+                              'images/profile.png', // Langsung pakai string path
+                              height: 100,
+                              width: 100,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) {
+                                print("❌ Error loading image: $error");
+                                return CircleAvatar(
+                                  radius: 50,
+                                  backgroundColor: LSColorPrimary,
+                                  child: Icon(Icons.person, size: 40, color: Colors.white),
+                                );
+                              },
+                            ).cornerRadiusWithClipRRect(60)
+                    ),
+                  ),
+                  16.height,
 
-                  SettingItemWidget(
-                      title: 'Keluar (Log Out)',
-                      leading: Icon(Icons.logout, color: Colors.red),
-                      titleTextColor: Colors.red,
-                      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      decoration: boxDecorationWithShadow(
-                          borderRadius: BorderRadius.circular(8),
-                          backgroundColor: context.cardColor),
-                      onTap: () {
-                        _handleLogout();
-                      }),
+                  // Nama User & Icon Edit
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(_nama, style: boldTextStyle(color: white, size: 20)),
+                      8.width,
+                      Icon(Icons.edit, color: white, size: 18).onTap((){
+                        _showEditDialog("Nama Lengkap", "nama", _nama);
+                      })
+                    ],
+                  ),
+                  4.height,
+
+                  // Nomor HP
+                  Text(_noHp.isEmpty ? "+628xxxxxxxxxx" : _noHp, 
+                      style: primaryTextStyle(color: white.withOpacity(0.8), size: 16)),
                 ],
               ),
             ),
-            SizedBox(height: 50),
+
+            // ================= MENU LIST BODY =================
+            20.height,
+            
+            // Item 1: Alamat Tersimpan
+            SettingItemWidget(
+              title: "Alamat Tersimpan",
+              titleTextStyle: boldTextStyle(size: 16),
+              trailing: Icon(Icons.arrow_forward_ios, size: 16, color: black),
+              onTap: () {
+                // Tambahkan navigasi ke halaman alamat, atau edit alamat
+                _showEditDialog("Alamat", "alamat", _alamat);
+              },
+            ),
+            Divider(height: 0, thickness: 1, color: Colors.grey.withOpacity(0.2)),
+
+            // Item 2: Promo & Voucher Saya
+            SettingItemWidget(
+              title: "Promo & Voucher Saya",
+              titleTextStyle: boldTextStyle(size: 16),
+              trailing: Icon(Icons.arrow_forward_ios, size: 16, color: black),
+              onTap: () {
+                toast("Fitur Promo belum tersedia");
+              },
+            ),
+            Divider(height: 0, thickness: 1, color: Colors.grey.withOpacity(0.2)),
+
+            // Item 3: Pengaturan
+            SettingItemWidget(
+              title: "Pengaturan",
+              titleTextStyle: boldTextStyle(size: 16),
+              trailing: Icon(Icons.arrow_forward_ios, size: 16, color: black),
+              onTap: () {
+                 // Disini bisa navigasi ke halaman Setting untuk Dark Mode dll
+                 toast("Buka Pengaturan");
+              },
+            ),
+            Divider(height: 0, thickness: 1, color: Colors.grey.withOpacity(0.2)),
+
+            // Item 4: Pusat Bantuan
+            SettingItemWidget(
+              title: "Pusat Bantuan",
+              titleTextStyle: boldTextStyle(size: 16),
+              trailing: Icon(Icons.arrow_forward_ios, size: 16, color: black),
+              onTap: () {
+                toast("Hubungi CS");
+              },
+            ),
+            
+            // ================= TOMBOL KELUAR =================
+            50.height,
+            AppButton(
+              text: "Keluar",
+              color: Colors.red[700],
+              textColor: white,
+              width: context.width() * 0.85, // Lebar tombol 85% layar
+              shapeBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+              onTap: () {
+                _handleLogout();
+              },
+            ),
+            30.height, // Jarak bawah agar tidak mepet
           ],
         ),
       ),
