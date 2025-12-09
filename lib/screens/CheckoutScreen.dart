@@ -56,13 +56,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           Map<String, dynamic> data = userDoc.data() as Map<String, dynamic>;
           setState(() {
             // Masukkan data Database ke Variabel Lokal
-            _alamatUser = (data['alamat'] == null || data['alamat'] == "") 
-                ? "Alamat belum diatur (Klik Edit)" 
-                : data['alamat'];
+            _alamatUser = data['alamat'];
                 
-            _nomorTelpon = (data['no_hp'] == null || data['no_hp'] == "")
-                ? "Nomor HP belum diatur"
-                : data['no_hp'];
+            _nomorTelpon = data['no_hp'];
             
             _namaUser = data['nama'] ?? "User Tamu";
           });
@@ -261,7 +257,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             SizedBox(height: 8),
 
             GestureDetector(
-              onTap: () => _alamatUser == "Alamat belum diatur (Klik Edit)" ?_showEditDialog("Alamat", true):null,
+              onTap: () => _alamatUser == "" ?_showEditDialog("Alamat", true):null,
               child: Container(
                 width: double.infinity,
                 padding: EdgeInsets.all(16),
@@ -283,8 +279,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           SizedBox(height: 4),
                           // MENAMPILKAN VARIABEL LOKAL
                           Text(
-                            _alamatUser,
-                            style: TextStyle(fontSize: 15),
+                            _alamatUser=="" ? "Klik untuk mengatur alamat": _alamatUser,
+                            style: TextStyle(fontSize: 15, color: Colors.grey[700]),
                             textAlign: TextAlign.left,
                             softWrap: true,
                             maxLines: 3,
@@ -312,7 +308,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
             SizedBox(height: 4),
             GestureDetector(
-              onTap: () => _nomorTelpon == "Nomor HP belum diatur" ? _showEditDialog("Nomor Telepon", false):null,
+              onTap: () => _nomorTelpon == "" ? _showEditDialog("Nomor Telepon", false):null,
               child: Container(
                   width: double.infinity,
                   decoration: BoxDecoration(
@@ -330,9 +326,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       // MENAMPILKAN VARIABEL LOKAL
                       Expanded(
                           child: Text(
-                        _nomorTelpon,
+                        _nomorTelpon=="" ? "Klik untuk mengatur nomor telepon": _nomorTelpon,
                         style: TextStyle(
-                            fontSize: 15,
+                            fontSize: _nomorTelpon=="" ? 13 : 15,
                             color: Colors.grey[700],
                             letterSpacing: 1.8),
                       )),
