@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:laundry_service_app/utils/LSColors.dart';
 import 'package:nb_utils/nb_utils.dart';
 
 // IMPORT FILE-FILE PENTING
@@ -41,10 +42,12 @@ class _OrderFragmentState extends State<OrderFragment> {
     return SafeArea(
       child: Scaffold(
         appBar: appBarWidget(
-          'Order Laundry',
-          center: true,
-          showBack: true,
-          color: context.cardColor,
+          "Order Laundry",               
+          color: LSColorPrimary,    
+          textColor: white,         
+          showBack: true,         
+          elevation: 0,             
+          center: true,            
         ),
         backgroundColor: context.scaffoldBackgroundColor,
 

@@ -6,7 +6,6 @@ import '../components/LSOrderStatusComponent.dart';
 import '../components/LSSOfferPackageComponent.dart';
 import '../components/LSServiceNearByComponent.dart';
 import '../components/LSTopServiceComponent.dart';
-import '../components/LSAppBar.dart';
 import '../main.dart';
 import '../screens/LSNearByScreen.dart';
 import '../screens/LSNotificationScreen.dart';
@@ -57,22 +56,16 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
                 bottom: Radius.circular(30),
               ),
             ),
-            title: LSAppBar(
-              title: 'Halo Amanda',
-              showBack: true, // Explicitly show back button
-              onBackPressed: () {
-                // This will handle back navigation
-                if (Navigator.canPop(context)) {
-                  Navigator.pop(context);
-                }
-              },
-              actions: [
+            title: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('Halo Amanda', style: boldTextStyle(color: white, size: 20))
+                    .paddingOnly(top: 24, left: 16, right: 16, bottom: 8),
                 IconButton(
-                  onPressed: () {
-                    LSNotificationScreen().launch(context);
-                  },
-                  icon: Icon(Icons.notifications, color: white),
-                ),
+                    onPressed: () {
+                      LSNotificationScreen().launch(context);
+                    },
+                    icon: Icon(Icons.notifications, color: white)).paddingOnly(right: 16, top: 24)
               ],
             ),
             flexibleSpace: FlexibleSpaceBar(
@@ -111,7 +104,7 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
                             ),
                             WidgetSpan(
                               child: Padding(
-                                padding: EdgeInsets.only(right: 15),
+                                padding: EdgeInsets.only(right: 16),
                                 child: Text(
                                   'Ubah',
                                   style: primaryTextStyle(color: white),

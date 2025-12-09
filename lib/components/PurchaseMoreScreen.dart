@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:laundry_service_app/utils/LSColors.dart';
 import 'package:laundry_service_app/utils/LSContstants.dart';
 import 'package:nb_utils/nb_utils.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -38,7 +39,7 @@ class PurchaseMoreScreen extends StatelessWidget {
                   16.height,
                   AppButton(
                     text: 'Purchase for more screen',
-                    color: context.primaryColor,
+                    color: LSColorPrimary,
                     textStyle: boldTextStyle(color: Colors.white),
                     shapeBorder:
                         RoundedRectangleBorder(borderRadius: radius(10)),

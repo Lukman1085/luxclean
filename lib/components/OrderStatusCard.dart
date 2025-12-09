@@ -111,7 +111,7 @@ class _OrderStatusCardState extends State<OrderStatusCard> {
                     borderRadius: BorderRadius.circular(8)
                   ),
                   child: Text("ID: ...${widget.docId.substring(widget.docId.length - 5)}", 
-                    style: boldTextStyle(size: 12, color: Colors.blue)),
+                    style: boldTextStyle(size: 12, color: Color.fromARGB(255, 9, 31, 91))),
                 ),
                 Text(tgl, style: secondaryTextStyle(size: 12)),
               ],
@@ -125,7 +125,7 @@ class _OrderStatusCardState extends State<OrderStatusCard> {
                 Spacer(),
                 Text(
                   currentStatus, // "Sedang Dicuci", dll
-                  style: boldTextStyle(size: 18, color: Colors.blueAccent),
+                  style: boldTextStyle(size: 18, color: Color.fromARGB(255, 9, 31, 91)),
                 ),
               ],
             ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:laundry_service_app/components/PurchaseMoreScreen.dart';
-import 'package:nb_utils/nb_utils.dart';
+import 'package:laundry_service_app/utils/LSColors.dart';
+import 'package:nb_utils/nb_utils.dart'; // Pastikan import ini ada
 
 class NotificationsFragment extends StatefulWidget {
   static String tag = '/NotificationsFragment';
@@ -13,34 +13,54 @@ class NotificationsFragmentState extends State<NotificationsFragment> {
   @override
   void initState() {
     super.initState();
-    init();
-  }
-
-  init() async {
-    await 2.microseconds.delay;
-    setStatusBarColor(context.cardColor);
-  }
-
-  @override
-  void setState(fn) {
-    if (mounted) super.setState(fn);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: appBarWidget('Notifications',
-          center: true, showBack: true, color: context.cardColor),
+      appBar: appBarWidget(
+        "Notifikasi",               
+        color: LSColorPrimary,    
+        textColor: white,         
+        showBack: true,         
+        elevation: 0,             
+        center: true,            
+      ),
       body: ListView.builder(
-          itemBuilder: (_, index) {
-            return ListTile(
-              leading: Icon(Icons.notifications),
-              title: Text('Notification ${index + 1}'),
-              subtitle:
-                  Text('This is the detail of notification ${index + 1}.'),
-            );
-          },
-          itemCount: 10),
+        padding: EdgeInsets.all(8),
+        itemCount: 10,
+        itemBuilder: (context, index) {
+          return Card(
+            margin: EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+            elevation: 2,
+            shape: RoundedRectangleBorder(borderRadius: radius(10)),
+            child: ListTile(
+              contentPadding: EdgeInsets.all(12),
+              leading: Container(
+                padding: EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: LSColorPrimary.withOpacity(0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(Icons.notifications, color: LSColorPrimary),
+              ),
+              title: Text(
+                'Notification ${index + 1}',
+                style: boldTextStyle(),
+              ),
+              subtitle: Text(
+                'This is the detail of notification ${index + 1}. Status update regarding your laundry.',
+                style: secondaryTextStyle(),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              onTap: () {
+                // Aksi kalau notifikasi diklik
+              },
+            ),
+          );
+        },
+      ),
     );
   }
 }

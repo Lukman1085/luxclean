@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
+import 'package:laundry_service_app/utils/LSColors.dart';
 import 'package:nb_utils/nb_utils.dart';
 import 'package:laundry_service_app/components/OrderStatusCard.dart';
 // Sesuaikan import warna kamu
@@ -22,8 +23,14 @@ class _HistoryFragmentState extends State<HistoryFragment> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.scaffoldBackgroundColor,
-      appBar: appBarWidget('Riwayat',
-          center: true, showBack: true, color: context.cardColor),
+      appBar: appBarWidget(
+        "Riwayat",               
+        color: LSColorPrimary,    
+        textColor: white,         
+        showBack: true,         
+        elevation: 0,             
+        center: true,            
+      ),
       body: StreamBuilder<QuerySnapshot>(
         stream: _usersStream,
         builder: (BuildContext context, AsyncSnapshot<QuerySnapshot> snapshot) {

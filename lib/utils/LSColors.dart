@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-const LSColorPrimary = Color(0xFF007EE7);
+const LSColorPrimary = Color.fromARGB(255, 9, 31, 91);
 const LSColorSecondary = Color(0xFFF9FAFF);
 const LSShadowColor = Color(0x95E9EBF0);
 
