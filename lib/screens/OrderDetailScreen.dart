@@ -38,9 +38,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   @override
   void initState() {
     super.initState();
-    // Kita jalankan juga Robot Admin di sini agar saat user memantau detail,
-    // statusnya tetap berjalan otomatis.
-    _startAutoUpdate();
   }
 
   @override
@@ -49,36 +46,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     super.dispose();
   }
 
-  // LOGIKA ROBOT ADMIN (Sama seperti History, agar update tetap jalan)
-  void _startAutoUpdate() {
-    _timer = Timer.periodic(Duration(seconds: 10), (timer) async {
-      if (!mounted) return;
-
-      // Ambil data terbaru dulu untuk cek status sekarang
-      var doc = await FirebaseFirestore.instance.collection('orders').doc(widget.orderId).get();
-      if (!doc.exists) return;
-
-      String currentStatus = doc['status'] ?? "Menunggu Konfirmasi";
-      int currentIndex = statusFlow.indexOf(currentStatus);
-
-      // Jika belum selesai, update ke tahap berikutnya
-      if (currentIndex < statusFlow.length - 1 && currentIndex != -1) {
-        String nextStatus = statusFlow[currentIndex + 1];
-        print("🤖 Detail Screen: Update ke $nextStatus");
-        
-        FirebaseFirestore.instance
-            .collection('orders')
-            .doc(widget.orderId)
-            .update({'status': nextStatus});
-            
-        if (currentIndex + 1 == statusFlow.length - 1) {
-          timer.cancel();
-        }
-      } else {
-        timer.cancel(); // Stop jika sudah selesai
-      }
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -137,50 +104,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 ),
                 
                 Divider(height: 30),
-
-                // --- 2. STATUS TRACKER (Horizontal) ---
-                Text("Status Pesanan", style: boldTextStyle(size: 16)),
-                20.height,
-                SizedBox(
-                  height: 60,
-                  child: Row(
-                    children: List.generate(statusFlow.length, (index) {
-                      bool isCompleted = index < currentStep;
-                      bool isActive = index == currentStep;
-                      bool isLast = index == statusFlow.length - 1;
-
-                      return Expanded(
-                        child: Column(
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(child: Container(height: 2, color: index == 0 ? Colors.transparent : (index <= currentStep ? Colors.green : Colors.grey[300]))),
-                                Container(
-                                  width: 30, height: 30,
-                                  decoration: BoxDecoration(
-                                    color: isCompleted ? Colors.green : (isActive ? Colors.blue : Colors.grey[200]),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Icon(statusIcons[index], size: 16, color: isCompleted || isActive ? Colors.white : Colors.grey),
-                                ),
-                                Expanded(child: Container(height: 2, color: isLast ? Colors.transparent : (index < currentStep ? Colors.green : Colors.grey[300]))),
-                              ],
-                            ),
-                            4.height,
-                            // Teks status kecil di bawah icon (hanya muncul jika aktif/selesai agar tidak penuh)
-                            if (isActive || isCompleted)
-                              Text(statusFlow[index], 
-                                style: secondaryTextStyle(size: 8, color: isActive ? Colors.blue : Colors.green), 
-                                textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis)
-                          ],
-                        ),
-                      );
-                    }),
-                  ),
-                ),
-                
-
-
                 20.height,
 
                 // --- 3. INFORMASI PENGIRIMAN ---

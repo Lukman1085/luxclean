@@ -260,46 +260,49 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
             SizedBox(height: 8),
 
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: context.cardColor,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Icon(Icons.location_on, color: Colors.blue, size: 28),
-                  SizedBox(width: 10),
-
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(height: 4),
-                        // MENAMPILKAN VARIABEL LOKAL
-                        Text(
-                          _alamatUser,
-                          style: TextStyle(fontSize: 15),
-                          textAlign: TextAlign.left,
-                          softWrap: true,
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
+            GestureDetector(
+              onTap: () => _alamatUser == "Alamat belum diatur (Klik Edit)" ?_showEditDialog("Alamat", true):null,
+              child: Container(
+                width: double.infinity,
+                padding: EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: context.cardColor,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.grey.shade300),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Icon(Icons.location_on, color: Colors.blue, size: 28),
+                    SizedBox(width: 10),
+              
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(height: 4),
+                          // MENAMPILKAN VARIABEL LOKAL
+                          Text(
+                            _alamatUser,
+                            style: TextStyle(fontSize: 15),
+                            textAlign: TextAlign.left,
+                            softWrap: true,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-
-                  // TOMBOL EDIT ALAMAT
-                  IconButton(
-                      onPressed: () {
-                        // Panggil dialog edit alamat
-                        _showEditDialog("Alamat", true);
-                      },
-                      icon: Icon(Icons.edit, color: Colors.blueAccent)),
-                ],
+              
+                    // TOMBOL EDIT ALAMAT
+                    IconButton(
+                        onPressed: () {
+                          // Panggil dialog edit alamat
+                          _showEditDialog("Alamat", true);
+                        },
+                        icon: Icon(Icons.edit, color: Colors.blueAccent)),
+                  ],
+                ),
               ),
             ),
 
@@ -308,38 +311,41 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             Text("Nomor Telpon",
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
             SizedBox(height: 4),
-            Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: context.cardColor,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.grey.shade300),
-                ),
-                padding:
-                    EdgeInsets.only(left: 16, right: 16, top: 5, bottom: 5),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Icon(Icons.phone, color: Colors.blue, size: 28),
-                    SizedBox(width: 10),
-                    // MENAMPILKAN VARIABEL LOKAL
-                    Expanded(
-                        child: Text(
-                      _nomorTelpon,
-                      style: TextStyle(
-                          fontSize: 15,
-                          color: Colors.grey[700],
-                          letterSpacing: 1.8),
-                    )),
-                    // TOMBOL EDIT HP
-                    IconButton(
-                        onPressed: () {
-                           // Panggil dialog edit HP
-                           _showEditDialog("Nomor Telepon", false);
-                        },
-                        icon: Icon(Icons.edit, color: Colors.blueAccent)),
-                  ],
-                )),
+            GestureDetector(
+              onTap: () => _nomorTelpon == "Nomor HP belum diatur" ? _showEditDialog("Nomor Telepon", false):null,
+              child: Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: context.cardColor,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.grey.shade300),
+                  ),
+                  padding:
+                      EdgeInsets.only(left: 16, right: 16, top: 5, bottom: 5),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Icon(Icons.phone, color: Colors.blue, size: 28),
+                      SizedBox(width: 10),
+                      // MENAMPILKAN VARIABEL LOKAL
+                      Expanded(
+                          child: Text(
+                        _nomorTelpon,
+                        style: TextStyle(
+                            fontSize: 15,
+                            color: Colors.grey[700],
+                            letterSpacing: 1.8),
+                      )),
+                      // TOMBOL EDIT HP
+                      IconButton(
+                          onPressed: () {
+                             // Panggil dialog edit HP
+                             _showEditDialog("Nomor Telepon", false);
+                          },
+                          icon: Icon(Icons.edit, color: Colors.blueAccent)),
+                    ],
+                  )),
+            ),
 
             SizedBox(height: 15),
 
