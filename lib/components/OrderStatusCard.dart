@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 import 'package:nb_utils/nb_utils.dart';
 import 'package:laundry_service_app/screens/OrderDetailScreen.dart';
+import 'package:laundry_service_app/utils/LSColors.dart'; // Tambahkan import ini
 
 class OrderStatusCard extends StatefulWidget {
   final Map<String, dynamic> data;
@@ -91,106 +92,6 @@ class _OrderStatusCardState extends State<OrderStatusCard> {
         : "-";
     List items = widget.data['items'] ?? [];
 
-<<<<<<< HEAD
-    return Card(
-      margin: EdgeInsets.only(bottom: 16),
-      elevation: 3,
-      shadowColor: Colors.grey.withOpacity(0.2),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // --- HEADER: ID & TANGGAL ---
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.blue[50],
-                    borderRadius: BorderRadius.circular(8)
-                  ),
-                  child: Text("ID: ...${widget.docId.substring(widget.docId.length - 5)}", 
-                    style: boldTextStyle(size: 12, color: Color.fromARGB(255, 9, 31, 91))),
-                ),
-                Text(tgl, style: secondaryTextStyle(size: 12)),
-              ],
-            ),
-            
-            20.height, // Spacer
-            // --- TEKS STATUS SAAT INI (BESAR) ---
-            Row(
-              children: [
-                Text("Status Pesanan:", style: secondaryTextStyle(size: 16)),
-                Spacer(),
-                Text(
-                  currentStatus, // "Sedang Dicuci", dll
-                  style: boldTextStyle(size: 18, color: Color.fromARGB(255, 9, 31, 91)),
-                ),
-              ],
-            ),
-
-            10.height,
-
-            // --- HORIZONTAL STEPPER UI ---
-            SizedBox(
-              height: 40, // Tinggi area icon
-              child: Row(
-                children: List.generate(statusFlow.length, (index) {
-                  // Cek Logic State
-                  bool isCompleted = index < currentStep;
-                  bool isActive = index == currentStep;
-                  bool isLast = index == statusFlow.length - 1;
-
-                  return Expanded(
-                    child: Row(
-                     
-                      children: [
-                        // 1. BULATAN ICON
-                        Container(
-                          width: 32, height: 32,
-                          decoration: BoxDecoration(
-                            // Warna Warni sesuai state
-                            color: isCompleted ? Colors.green 
-                                 : (isActive ? Colors.blue : Colors.grey[200]),
-                            shape: BoxShape.circle,
-                            boxShadow: isActive ? [BoxShadow(color: Colors.blue.withOpacity(0.3), blurRadius: 8, spreadRadius: 2)] : null
-                          ),
-                          child: Icon(
-                            statusIcons[index], // Icon sesuai list di atas
-                            size: 16,
-                            color: isCompleted || isActive ? Colors.white : Colors.grey,
-                          ),
-                        ),
-                    
-                        // 2. GARIS PENGHUBUNG (Kecuali item terakhir)
-                        if (!isLast)
-                          Expanded(
-                            child: Container(
-                              height: 3,
-                              color: index < currentStep ? Colors.green : Colors.grey[200],
-                            ),
-                          ),
-                      ],
-                    ),
-                  );
-                }),
-              ),
-            ),
-
-            12.height,
-
-            
-
-            Divider(height: 30),
-
-            // --- LIST BARANG RINGKAS ---
-            ...items.take(2).map((item) => Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Row(
-=======
     return GestureDetector(
       onTap: () {
         // Navigasi ke Detail Screen sambil bawa ID Document
@@ -213,7 +114,6 @@ class _OrderStatusCardState extends State<OrderStatusCard> {
             children: [
               // --- HEADER: ID & TANGGAL ---
               Row(
->>>>>>> a5df9dab06f61f1f879665a94c523e9a523070c2
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
@@ -223,12 +123,12 @@ class _OrderStatusCardState extends State<OrderStatusCard> {
                       borderRadius: BorderRadius.circular(8)
                     ),
                     child: Text("ID: ...${widget.docId.substring(widget.docId.length - 5)}", 
-                      style: boldTextStyle(size: 12, color: Colors.blue)),
+                      style: boldTextStyle(size: 12, color: LSColorPrimary)), // GUNAKAN LSColorPrimary
                   ),
                   Text(tgl, style: secondaryTextStyle(size: 12)),
                 ],
               ),
-              
+            
               20.height, // Spacer
               // --- TEKS STATUS SAAT INI (BESAR) ---
               Row(
@@ -237,13 +137,13 @@ class _OrderStatusCardState extends State<OrderStatusCard> {
                   Spacer(),
                   Text(
                     currentStatus, // "Sedang Dicuci", dll
-                    style: boldTextStyle(size: 18, color: Colors.blueAccent),
+                    style: boldTextStyle(size: 18, color: LSColorPrimary), // GUNAKAN LSColorPrimary
                   ),
                 ],
               ),
-      
+    
               10.height,
-      
+    
               // --- HORIZONTAL STEPPER UI ---
               SizedBox(
                 height: 40, // Tinggi area icon
@@ -253,10 +153,9 @@ class _OrderStatusCardState extends State<OrderStatusCard> {
                     bool isCompleted = index < currentStep;
                     bool isActive = index == currentStep;
                     bool isLast = index == statusFlow.length - 1;
-      
+    
                     return Expanded(
                       child: Row(
-                       
                         children: [
                           // 1. BULATAN ICON
                           Container(
@@ -264,9 +163,9 @@ class _OrderStatusCardState extends State<OrderStatusCard> {
                             decoration: BoxDecoration(
                               // Warna Warni sesuai state
                               color: isCompleted ? Colors.green 
-                                   : (isActive ? Colors.blue : Colors.grey[200]),
+                                  : (isActive ? LSColorPrimary : Colors.grey[200]), // GUNAKAN LSColorPrimary
                               shape: BoxShape.circle,
-                              boxShadow: isActive ? [BoxShadow(color: Colors.blue.withOpacity(0.3), blurRadius: 8, spreadRadius: 2)] : null
+                              boxShadow: isActive ? [BoxShadow(color: LSColorPrimary.withOpacity(0.3), blurRadius: 8, spreadRadius: 2)] : null
                             ),
                             child: Icon(
                               statusIcons[index], // Icon sesuai list di atas
@@ -289,13 +188,11 @@ class _OrderStatusCardState extends State<OrderStatusCard> {
                   }),
                 ),
               ),
-      
+    
               12.height,
-      
-              
-      
+    
               Divider(height: 30),
-      
+    
               // --- LIST BARANG RINGKAS ---
               ...items.take(2).map((item) => Padding(
                 padding: const EdgeInsets.only(bottom: 4),
@@ -309,9 +206,9 @@ class _OrderStatusCardState extends State<OrderStatusCard> {
               
               if (items.length > 2)
                 Text("+ ${items.length - 2} item lainnya...", style: secondaryTextStyle(size: 11)),
-      
+    
               10.height,
-      
+    
               // --- TOTAL HARGA ---
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -323,7 +220,7 @@ class _OrderStatusCardState extends State<OrderStatusCard> {
                   ),
                 ],
               ),
-      
+    
               // Info Demo
               if (currentStatus != "Selesai")
                 Padding(
