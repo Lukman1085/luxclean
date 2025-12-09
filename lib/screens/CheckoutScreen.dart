@@ -5,10 +5,10 @@ import 'package:laundry_service_app/model/ListBahan.dart';
 import 'package:laundry_service_app/utils/NumFormat.dart';
 import 'PaymentSandboxScreen.dart';
 import 'package:laundry_service_app/store/AppStore.dart';
-import 'package:laundry_service_app/screens/OnBoardingScreen.dart';
-import 'package:laundry_service_app/main.dart';
+import 'package:laundry_service_app/screens/OnBoardingScreen.dart'; // Ganti dengan path OnBoarding kamu
+import 'package:laundry_service_app/main.dart'; // Pastikan orderStore ada di sini
 import 'package:cloud_firestore/cloud_firestore.dart';
-
+import 'package:firebase_auth/firebase_auth.dart'; // WAJIB ADA
 
 class CheckoutScreen extends StatefulWidget {
   final List<BahanModel> itemsTerpilih;
@@ -24,10 +24,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   DateTime? _tglJemput;
   String? _selectedPaymentMethod;
 
-  // PERBAIKAN 2: Inisialisasi langsung agar tidak kosong saat pertama buka
-  String _alamatUser =
-      "Perumahan baramuli dan harun regency blok b3 satu sama universitas hasanuddin";
-  String _nomorTelpon = "+62 812 - 3456 - 7890";
+  // Variabel Lokal (Default sementara loading)
+  String _alamatUser = "Sedang memuat alamat...";
+  String _nomorTelpon = "Sedang memuat nomor...";
+  String _namaUser = "User"; // Tambahan untuk data order
 
   final List<String> _listMetodeBayar = [
     "QRIS / E-Wallet",
@@ -38,15 +38,95 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   @override
   void initState() {
     super.initState();
-    // Jika nanti ambil dari database (async), pastikan pakai setState
     _loadUserProfile();
   }
 
-  void _loadUserProfile() {
-    // Simulasi ambil data
-    setState(() {
-      // _alamatUser = userModel.alamat; // Contoh jika pakai model asli
-    });
+  // 1. AMBIL DATA DARI PROFIL (HANYA SEKALI SAAT BUKA)
+  void _loadUserProfile() async {
+    User? currentUser = FirebaseAuth.instance.currentUser;
+
+    if (currentUser != null) {
+      try {
+        DocumentSnapshot userDoc = await FirebaseFirestore.instance
+            .collection('users')
+            .doc(currentUser.uid)
+            .get();
+
+        if (userDoc.exists) {
+          Map<String, dynamic> data = userDoc.data() as Map<String, dynamic>;
+          setState(() {
+            // Masukkan data Database ke Variabel Lokal
+            _alamatUser = (data['alamat'] == null || data['alamat'] == "") 
+                ? "Alamat belum diatur (Klik Edit)" 
+                : data['alamat'];
+                
+            _nomorTelpon = (data['no_hp'] == null || data['no_hp'] == "")
+                ? "Nomor HP belum diatur"
+                : data['no_hp'];
+            
+            _namaUser = data['nama'] ?? "User Tamu";
+          });
+        }
+      } catch (e) {
+        toast("Gagal memuat profil: $e");
+      }
+    }
+  }
+
+  // 2. FUNGSI EDIT LOKAL (TIDAK UBAH PROFIL ASLI)
+  void _showEditDialog(String title, bool isAddress) {
+    // Isi text field dengan data yang ada sekarang
+    TextEditingController tempController = TextEditingController(
+      text: isAddress ? _alamatUser : _nomorTelpon
+    );
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text("Ubah $title"),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                "Perubahan ini hanya berlaku untuk pesanan ini saja.", 
+                style: TextStyle(fontSize: 12, color: Colors.grey)
+              ),
+              SizedBox(height: 10),
+              TextField(
+                controller: tempController,
+                maxLines: isAddress ? 3 : 1,
+                keyboardType: isAddress ? TextInputType.multiline : TextInputType.phone,
+                decoration: InputDecoration(
+                  border: OutlineInputBorder(),
+                  hintText: "Masukkan $title baru",
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text("Batal"),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                // HANYA UPDATE VARIABEL LOKAL (setState)
+                setState(() {
+                  if (isAddress) {
+                    _alamatUser = tempController.text;
+                  } else {
+                    _nomorTelpon = tempController.text;
+                  }
+                });
+                Navigator.pop(context);
+              },
+              child: Text("Gunakan"),
+            )
+          ],
+        );
+      },
+    );
   }
 
   int get totalBayar {
@@ -57,15 +137,19 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     return total;
   }
 
-void _lanjutKePembayaran() async {
-    // 1. Validasi Input
-    if (_alamatUser.isEmpty) { toast("Alamat kosong"); return; }
-    if (_nomorTelpon.isEmpty) { toast("Nomor Telpon kosong"); return; }
+  void _lanjutKePembayaran() async {
+    // Validasi Input
+    if (_alamatUser.isEmpty || _alamatUser.contains("belum diatur")) { 
+      toast("Mohon lengkapi alamat pengiriman"); return; 
+    }
+    if (_nomorTelpon.isEmpty || _nomorTelpon.contains("belum diatur")) { 
+      toast("Mohon lengkapi nomor telepon"); return; 
+    }
     if (_tglJemput == null) { toast("Mohon pilih tanggal penjemputan!"); return; }
     if (_selectedPaymentMethod == null) { toast("Mohon pilih metode pembayaran!"); return; }
 
     try {
-      // 2. Masuk ke Halaman Bayar (Sandbox)
+      // Masuk ke Halaman Bayar (Sandbox)
       final result = await Navigator.push(
         context,
         MaterialPageRoute(
@@ -76,12 +160,12 @@ void _lanjutKePembayaran() async {
         ),
       );
 
-      // 3. Cek Hasil Pembayaran
+      // Cek Hasil Pembayaran
       if (result == true) {
         // --- PEMBAYARAN SUKSES ---
+        User? user = FirebaseAuth.instance.currentUser;
         
         // A. SIAPKAN DATA UNTUK FIREBASE
-        // Kita ubah list object menjadi list map (JSON) agar Firestore mengerti
         List<Map<String, dynamic>> itemsJson = widget.itemsTerpilih.map((item) {
           return {
             'nama': item.nama,
@@ -93,7 +177,6 @@ void _lanjutKePembayaran() async {
         }).toList();
 
         // B. SIMPAN KE FIREBASE (COLLECTION 'orders')
-        // Tampilkan loading sebentar (opsional, tapi bagus utk UX)
         showDialog(
           context: context, 
           barrierDismissible: false,
@@ -101,45 +184,39 @@ void _lanjutKePembayaran() async {
         );
 
         await FirebaseFirestore.instance.collection('orders').add({
-          'user_id': "user-tamu", // Nanti ganti dengan ID User login asli
-          'nama_penerima': "User Tamu", // Bisa ambil dari profil
-          'alamat': _alamatUser,
-          'no_hp': _nomorTelpon,
-          'tgl_pesanan': DateTime.now().toIso8601String(), // Waktu sekarang
+          'user_id': user?.uid ?? "tamu", 
+          'nama_penerima': _namaUser, 
+          'alamat': _alamatUser, // Menggunakan alamat yang mungkin sudah diedit user
+          'no_hp': _nomorTelpon, // Menggunakan no hp yang mungkin sudah diedit user
+          'tgl_pesanan': DateTime.now().toIso8601String(),
           'tgl_jemput': _tglJemput!.toIso8601String(),
           'metode_bayar': _selectedPaymentMethod,
           'total_harga': totalBayar,
-          'status': "Menunggu Konfirmasi", // Status awal (PENTING untuk Robot Admin)
-          'items': itemsJson, // List barang belanjaan
+          'status': "Menunggu Konfirmasi",
+          'items': itemsJson,
         });
 
-        // Tutup loading
-        Navigator.pop(context); 
+        Navigator.pop(context); // Tutup loading
 
         // C. BERSIHKAN KERANJANG
         orderStore.clearKeranjang();
 
-        // D. NAVIGASI KE HISTORY (Tab Index 1)
+        // D. NAVIGASI KE HISTORY
         Navigator.pushAndRemoveUntil(
             context,
             MaterialPageRoute(
-                builder: (context) => OnBoardingScreen(
+                builder: (context) => OnBoardingScreen( // Ganti sesuai nama file onboarding kamu
                       showSuccessDialog: true,
-                      initialIndex: 1, // Langsung buka tab History
+                      initialIndex: 1, 
                     )),
             (route) => false);
             
       } else {
-        // --- BATAL ---
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text("Pembayaran dibatalkan"), backgroundColor: Colors.orange),
         );
       }
     } catch (e) {
-      // --- ERROR ---
-      // Pastikan loading tertutup jika error
-      // Navigator.pop(context); 
-      
       print("Error simpan ke firebase: $e");
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text("Gagal menyimpan pesanan: $e"), backgroundColor: Colors.red),
@@ -178,7 +255,7 @@ void _lanjutKePembayaran() async {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // --- SECTION 1: ALAMAT (FIXED OVERFLOW) ---
+            // --- SECTION 1: ALAMAT ---
             Text("Alamat Penjemputan",
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
             SizedBox(height: 8),
@@ -192,41 +269,36 @@ void _lanjutKePembayaran() async {
                 border: Border.all(color: Colors.grey.shade300),
               ),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment
-                    .center, // Agar Icon tetap di atas jika teks panjang
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Icon(Icons.location_on, color: Colors.blue, size: 28),
-                  SizedBox(width: 10), // Beri jarak antara icon dan teks
+                  SizedBox(width: 10),
 
-                  // SOLUSI: Bungkus Column dengan Expanded
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         SizedBox(height: 4),
-
-                        // ISI ALAMAT
-                        Padding(
-                          padding: const EdgeInsets.all(5.0),
-                          child: Text(
-                            _alamatUser,
-                            style: TextStyle(fontSize: 15),
-                            textAlign: TextAlign
-                                .left, // Justify kadang bikin spasi aneh di mobile
-                            softWrap:
-                                true, // Pastikan ini true (defaultnya true)
-                            maxLines: 3, // Opsional: Batasi maks 3 baris
-                            overflow: TextOverflow
-                                .ellipsis, // Opsional: Kasih titik-titik (...) jika kepanjangan
-                          ),
+                        // MENAMPILKAN VARIABEL LOKAL
+                        Text(
+                          _alamatUser,
+                          style: TextStyle(fontSize: 15),
+                          textAlign: TextAlign.left,
+                          softWrap: true,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ),
                   ),
 
+                  // TOMBOL EDIT ALAMAT
                   IconButton(
-                      onPressed: () {},
-                      icon: Icon(Icons.edit, color: Colors.grey)),
+                      onPressed: () {
+                        // Panggil dialog edit alamat
+                        _showEditDialog("Alamat", true);
+                      },
+                      icon: Icon(Icons.edit, color: Colors.blueAccent)),
                 ],
               ),
             ),
@@ -250,23 +322,28 @@ void _lanjutKePembayaran() async {
                   children: [
                     Icon(Icons.phone, color: Colors.blue, size: 28),
                     SizedBox(width: 10),
+                    // MENAMPILKAN VARIABEL LOKAL
                     Expanded(
                         child: Text(
-                      "+62 812 - 3456 - 7890",
+                      _nomorTelpon,
                       style: TextStyle(
                           fontSize: 15,
                           color: Colors.grey[700],
                           letterSpacing: 1.8),
                     )),
+                    // TOMBOL EDIT HP
                     IconButton(
-                        onPressed: () {},
-                        icon: Icon(Icons.edit, color: Colors.grey)),
+                        onPressed: () {
+                           // Panggil dialog edit HP
+                           _showEditDialog("Nomor Telepon", false);
+                        },
+                        icon: Icon(Icons.edit, color: Colors.blueAccent)),
                   ],
                 )),
 
             SizedBox(height: 15),
 
-            // --- SECTION 2: JADWAL JEMPUT ---
+            // --- SECTION 2: JADWAL JEMPUT (SAMA SEPERTI SEBELUMNYA) ---
             Text("Jadwal Penjemputan",
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
             SizedBox(height: 8),
@@ -303,9 +380,9 @@ void _lanjutKePembayaran() async {
               ),
             ),
 
+            // ... Sisanya (Metode Bayar, List Item, Total) Tetap Sama ...
+            // (Saya potong agar tidak kepanjangan, karena logika utamanya di atas)
             SizedBox(height: 15),
-
-            // --- SECTION 3: METODE PEMBAYARAN ---
             Text("Metode Pembayaran",
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
             SizedBox(height: 8),
@@ -332,8 +409,9 @@ void _lanjutKePembayaran() async {
                 }).toList(),
               ),
             ),
-
-            SizedBox(height: 15),
+            
+            // ... (Kode UI List Item dan Total Bayar paste di sini) ...
+             SizedBox(height: 15),
 
             // --- SECTION 4: LIST ITEM ---
             Text("Detail Item",
