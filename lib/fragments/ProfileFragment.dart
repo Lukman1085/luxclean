@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:laundry_service_app/screens/SavedAddressesScreen.dart';
 import 'package:nb_utils/nb_utils.dart';
 
 // Import aset dan utils
@@ -251,8 +252,8 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
               subTitle: _alamat,
               titleTextStyle: boldTextStyle(size: 16),
               trailing: Icon(Icons.arrow_forward_ios, size: 16, color: black),
-              onTap: () {
-                _showAlamatDialog(_alamat);
+              onTap: () async{
+                bool? result = await SavedAddressesScreen().launch(context);
               },
             ),
             Divider(height: 0, thickness: 1, color: Colors.grey.withOpacity(0.2)),

@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:nb_utils/nb_utils.dart';
 import 'package:laundry_service_app/utils/LSColors.dart';
+import 'package:laundry_service_app/screens/OnBoardingScreen.dart';
 
 class EditProfileScreen extends StatefulWidget {
   @override
@@ -82,13 +83,33 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return Scaffold(
       backgroundColor: context.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: white,
+        backgroundColor: transparentColor,
         elevation: 0,
         centerTitle: true,
         title: Text("Edit Profil", style: boldTextStyle(size: 18)),
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: black),
-          onPressed: () => finish(context),
+        leadingWidth: 80, 
+
+        leading: Padding(
+          padding: const EdgeInsets.only(top: 8.0, bottom: 8.0), 
+          child: Container(
+            decoration: BoxDecoration(
+              color: LSColorPrimary,
+              shape: BoxShape.circle,
+              boxShadow: defaultBoxShadow(blurRadius: 5),
+            ),
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              icon: Icon(Icons.arrow_back, color: white, size: 20),
+              onPressed: () {
+                if (Navigator.canPop(context)) {
+                  finish(context);
+                } else {
+                  final mainScreenState = context.findAncestorStateOfType<OnBoardingScreenState>();
+                  mainScreenState?.changeTab(0);
+                }
+              },
+            ),
+          ),
         ),
       ),
       body: SingleChildScrollView(
