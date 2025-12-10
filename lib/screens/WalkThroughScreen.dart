@@ -87,7 +87,7 @@ class WalkThroughScreenState extends State<WalkThroughScreen> {
                             Text(data.title.validate(),
                                 style: boldTextStyle(size: 24)),
                             16.height,
-                            Text(lsWalkSubTitle,
+                            Text("lol",
                                     style: secondaryTextStyle(),
                                     textAlign: TextAlign.center)
                                 .paddingOnly(left: 8, right: 8),
