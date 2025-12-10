@@ -79,6 +79,7 @@ const LSIntro3 =  'images/intro/intro3.png';
 const LSIntro4 =  'images/intro/intro4.png';
 const LSIntro5 =  'images/intro/intro5.png';
 const LSIntro6 =  'images/intro/intro6.png';
+const LSPassword = 'images/intro/password.png';
 
 
 //list icon for pakaian

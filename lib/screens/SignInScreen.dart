@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:laundry_service_app/screens/OnBoardingScreen.dart';
 import 'package:nb_utils/nb_utils.dart';
 import 'package:laundry_service_app/screens/SignUpScreen.dart';
+import 'package:laundry_service_app/screens/ForgotPasswordScreen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class SignInScreen extends StatefulWidget {
@@ -206,7 +207,7 @@ class SignInScreenState extends State<SignInScreen> {
                 Align(
                   alignment: Alignment.centerRight,
                   child: Text("Lupa Password?", style: secondaryTextStyle(size: 14)).onTap((){
-                     toast("Fitur Reset Password belum dibuat");
+                    ForgotPasswordScreen().launch(context);
                   }),
                 ),
 
