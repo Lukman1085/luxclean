@@ -73,6 +73,13 @@ const LSKemeja = 'images/luxclean_service_assets/kemeja-flannel.png';
 const LSTshirt = 'images/luxclean_service_assets/tshirt-katun.png';
 const LSSepatu = 'images/luxclean_service_assets/sepatu-basiccleaning.png';
 const LSProfile = 'images/profile.png';
+const LSIntro1 =  'images/intro/intro1.png';
+const LSIntro2 =  'images/intro/intro2.png';
+const LSIntro3 =  'images/intro/intro3.png';
+const LSIntro4 =  'images/intro/intro4.png';
+const LSIntro5 =  'images/intro/intro5.png';
+const LSIntro6 =  'images/intro/intro6.png';
+
 
 //list icon for pakaian
 const tes = 'images/img_bahan_pakaian/tes.png';
