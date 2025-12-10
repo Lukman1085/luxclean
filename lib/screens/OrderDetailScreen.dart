@@ -2,9 +2,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
-import 'package:laundry_service_app/utils/LSColors.dart';
-import 'package:nb_utils/nb_utils.dart';
-import 'package:laundry_service_app/screens/OnBoardingScreen.dart';
+import 'package:nb_utils/nb_utils.dart'; // Pastikan nb_utils diupdate
+import 'package:laundry_service_app/screens/OnBoardingScreen.dart'; 
+import 'package:laundry_service_app/utils/LSColors.dart'; 
 
 class OrderDetailScreen extends StatefulWidget {
   final String orderId;
@@ -16,6 +16,11 @@ class OrderDetailScreen extends StatefulWidget {
 }
 
 class _OrderDetailScreenState extends State<OrderDetailScreen> {
+  // Variabel untuk Rating
+  double _rating = 5.0;
+  TextEditingController _reviewController = TextEditingController();
+  bool _isSubmittingReview = false;
+
   @override
   void initState() {
     super.initState();
@@ -23,8 +28,35 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   }
 
   init() async {
-    // Selaraskan status bar dengan AppBar Biru
     setStatusBarColor(context.primaryColor);
+  }
+
+  // --- FUNGSI KIRIM ULASAN ---
+  Future<void> _submitReview() async {
+    if (_reviewController.text.isEmpty) {
+      toast("Tuliskan ulasan singkat ya!");
+      return;
+    }
+
+    setState(() => _isSubmittingReview = true);
+
+    try {
+      await FirebaseFirestore.instance
+          .collection('orders')
+          .doc(widget.orderId)
+          .update({
+        'rating': _rating,
+        'review': _reviewController.text,
+        'hasReviewed': true, 
+        'reviewedAt': FieldValue.serverTimestamp(),
+      });
+
+      toast("Terima kasih atas ulasan Anda!");
+    } catch (e) {
+      toast("Gagal mengirim ulasan: $e");
+    } finally {
+      setState(() => _isSubmittingReview = false);
+    }
   }
 
   @override
@@ -37,28 +69,30 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         backgroundColor: transparentColor,
         elevation: 0,
         leadingWidth: 80, 
-
-          leading: Padding(
-            padding: const EdgeInsets.only(top: 8.0, bottom: 8.0), 
-            child: Container(
-              decoration: BoxDecoration(
-                color: LSColorPrimary,
-                shape: BoxShape.circle,
-                boxShadow: defaultBoxShadow(blurRadius: 5),
-              ),
-              child: IconButton(
-                padding: EdgeInsets.zero,
-                icon: Icon(Icons.arrow_back, color: white, size: 20),
-                onPressed: () {
-                  if (Navigator.canPop(context)) {
-                    finish(context);
-                  } else {
-                    final mainScreenState = context.findAncestorStateOfType<OnBoardingScreenState>();
-                    mainScreenState?.changeTab(0);
-                  }
-                },
-              ),),),
+        leading: Padding(
+          padding: const EdgeInsets.only(top: 8.0, bottom: 8.0), 
+          child: Container(
+            decoration: BoxDecoration(
+              color: LSColorPrimary,
+              shape: BoxShape.circle,
+              boxShadow: defaultBoxShadow(blurRadius: 5),
+            ),
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              icon: Icon(Icons.arrow_back, color: white, size: 20),
+              onPressed: () {
+                if (Navigator.canPop(context)) {
+                  finish(context);
+                } else {
+                  final mainScreenState = context.findAncestorStateOfType<OnBoardingScreenState>();
+                  mainScreenState?.changeTab(0);
+                }
+              },
+            ),
+          ),
+        ),
       ),
+      
       body: StreamBuilder<DocumentSnapshot>(
         stream: FirebaseFirestore.instance
             .collection('orders')
@@ -72,14 +106,12 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
           Map<String, dynamic> data = snapshot.data!.data() as Map<String, dynamic>;
 
-          // Format Waktu
-          var tglPesanan = data['tgl_pesanan'] != null
-              ? DateFormat('dd MMM yyyy, HH:mm').format(DateTime.parse(data['tgl_pesanan']))
-              : "-";
+          // Ambil Data
+          String status = data['status'] ?? "-";
+          bool hasReviewed = data['hasReviewed'] ?? false;
           var tglJemput = data['tgl_jemput'] != null
               ? DateFormat('dd MMM yyyy').format(DateTime.parse(data['tgl_jemput']))
               : "-";
-
           List items = data['items'] ?? [];
           int totalHarga = data['total_harga'] ?? 0;
 
@@ -88,7 +120,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // --- KARTU HEADER ID ---
+                // --- 1. KARTU HEADER ID (PALING ATAS) ---
                 Container(
                   padding: EdgeInsets.all(16),
                   decoration: boxDecorationRoundedWithShadow(12, backgroundColor: context.cardColor),
@@ -109,7 +141,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           Container(
                             padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                             decoration: BoxDecoration(color: context.primaryColor.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
-                            child: Text(data['status'] ?? "-", style: boldTextStyle(size: 12, color: context.primaryColor)),
+                            child: Text(status, style: boldTextStyle(size: 12, color: context.primaryColor)),
                           ),
                         ],
                       ),
@@ -118,7 +150,79 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 ),
                 20.height,
 
-                // --- KARTU INFORMASI PENGIRIMAN ---
+                // --- 2. FITUR RATING (PINDAH KE SINI: SETELAH HEADER) ---
+                // Hanya muncul jika status "Selesai"
+                if (status == "Selesai") ...[
+                  Text("Penilaian Pesanan", style: boldTextStyle(size: 16)).paddingLeft(4),
+                  12.height,
+                  Container(
+                    width: context.width(),
+                    padding: EdgeInsets.all(16),
+                    decoration: boxDecorationRoundedWithShadow(12, backgroundColor: context.cardColor),
+                    child: hasReviewed 
+                    // SUDAH REVIEW
+                    ? Column(
+                        children: [
+                          Icon(Icons.check_circle, color: Colors.green, size: 40),
+                          8.height,
+                          Text("Terima kasih atas penilaian Anda!", style: boldTextStyle()),
+                          16.height,
+                          RatingBarWidget(
+                            rating: (data['rating'] ?? 5.0).toDouble(),
+                            itemCount: 5,
+                            size: 24,
+                            disable: true,
+                            activeColor: Colors.amber,
+                            onRatingChanged: (val) {}, 
+                          ),
+                          12.height,
+                          Text(
+                            '"${data['review'] ?? "-"}"',
+                            style: secondaryTextStyle(color: Colors.grey, fontStyle: FontStyle.italic),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      )
+                    // BELUM REVIEW
+                    : Column(
+                        children: [
+                          Text("Bagaimana layanan kami?", style: secondaryTextStyle()),
+                          16.height,
+                          RatingBarWidget(
+                            rating: _rating,
+                            itemCount: 5,
+                            size: 32,
+                            activeColor: Colors.amber,
+                            onRatingChanged: (rating) {
+                              setState(() => _rating = rating);
+                            },
+                          ),
+                          24.height,
+                          AppTextField(
+                            controller: _reviewController,
+                            textFieldType: TextFieldType.MULTILINE,
+                            decoration: InputDecoration(
+                              hintText: "Tuliskan pengalaman Anda...",
+                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                              contentPadding: EdgeInsets.all(12),
+                            ),
+                            maxLines: 3,
+                          ),
+                          24.height,
+                          AppButton(
+                            text: _isSubmittingReview ? "Mengirim..." : "Kirim Penilaian",
+                            width: context.width(),
+                            color: LSColorPrimary,
+                            textColor: white,
+                            onTap: _isSubmittingReview ? null : _submitReview,
+                          )
+                        ],
+                      ),
+                  ),
+                  24.height,
+                ],
+
+                // --- 3. KARTU INFORMASI PENGIRIMAN ---
                 Text("Informasi Pengiriman", style: boldTextStyle(size: 16)).paddingLeft(4),
                 12.height,
                 Container(
@@ -138,7 +242,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 ),
                 24.height,
 
-                // --- KARTU RINCIAN ITEM ---
+                // --- 4. KARTU RINCIAN ITEM (DIKEMBALIKAN) ---
                 Text("Rincian Item", style: boldTextStyle(size: 16)).paddingLeft(4),
                 12.height,
                 Container(
@@ -151,6 +255,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                     separatorBuilder: (_, __) => Divider(height: 24),
                     itemBuilder: (context, index) {
                       var item = items[index];
+                      // Konversi tipe data aman (jaga-jaga integer/double)
+                      int hargaItem = (item['harga'] ?? 0).toInt();
+                      int jumlahItem = (item['jumlah'] ?? 0).toInt();
+
                       return Row(
                         children: [
                           Container(
@@ -162,12 +270,15 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(item['nama'], style: boldTextStyle(size: 14)),
-                              Text("${item['kategori']}", style: secondaryTextStyle(size: 12)),
+                              Text(item['nama'] ?? "-", style: boldTextStyle(size: 14)),
+                              Text("${item['kategori'] ?? "-"}", style: secondaryTextStyle(size: 12)),
                             ],
                           ).expand(),
-                          Text("${item['jumlah']} x ", style: secondaryTextStyle()),
-                          Text("Rp ${NumberFormat.decimalPattern('id').format(item['harga'])}", style: boldTextStyle(size: 14)),
+                          Text("$jumlahItem x ", style: secondaryTextStyle()),
+                          Text(
+                            "Rp ${NumberFormat.decimalPattern('id').format(hargaItem)}",
+                            style: boldTextStyle(size: 14),
+                          ),
                         ],
                       );
                     },
@@ -175,7 +286,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 ),
                 24.height,
 
-                // --- KARTU RINGKASAN PEMBAYARAN ---
+                // --- 5. KARTU RINGKASAN PEMBAYARAN (DIKEMBALIKAN) ---
                 Text("Ringkasan Pembayaran", style: boldTextStyle(size: 16)).paddingLeft(4),
                 12.height,
                 Container(
@@ -209,6 +320,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     );
   }
 
+  // --- HELPER WIDGETS ---
   Widget _buildInfoRow(IconData icon, String label, String value) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
