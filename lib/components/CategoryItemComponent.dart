@@ -12,8 +12,8 @@ class CategoryItemComponent extends StatelessWidget {
   Widget build(BuildContext context) {
     // 1. AMBIL GAMBAR DARI ITEM PERTAMA DI KATEGORI
     // Jika kategori punya isi, ambil gambar item pertama. Jika kosong, string kosong.
-    String imagePath = category.daftarBahan.isNotEmpty 
-        ? category.daftarBahan[0].imagePath 
+    String imagePath = category.daftarBahan.isNotEmpty
+        ? category.daftarBahan[0].imagePath
         : "";
 
     // 2. HITUNG LEBAR (Agar muat 4 item sejajar)
@@ -28,37 +28,39 @@ class CategoryItemComponent extends StatelessWidget {
           Container(
             height: itemWidth, // Tinggi sama dengan lebar (Kotak)
             width: itemWidth,
-            padding: EdgeInsets.all(8), // Padding agar gambar tidak mepet pinggir
+            padding:
+                EdgeInsets.all(8), // Padding agar gambar tidak mepet pinggir
             decoration: BoxDecoration(
               color: white,
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.grey.withOpacity(0.1),
-                  blurRadius: 10,
-                  spreadRadius: 1,
-                  offset: Offset(0, 5)
-                )
+                    color: Colors.grey.withOpacity(0.1),
+                    blurRadius: 10,
+                    spreadRadius: 1,
+                    offset: Offset(0, 5))
               ],
             ),
-            child: imagePath.isNotEmpty 
+            child: imagePath.isNotEmpty
                 ? Image.asset(
                     imagePath,
                     fit: BoxFit.contain,
                     errorBuilder: (context, error, stackTrace) {
                       // Fallback jika gambar error/tidak ketemu
-                      return Icon(Icons.broken_image, color: Colors.grey, size: 24);
+                      return Icon(Icons.broken_image,
+                          color: Colors.grey, size: 24);
                     },
                   )
-                : Icon(Icons.category, color: Colors.grey, size: 24), // Fallback jika list kosong
+                : Icon(Icons.category,
+                    color: Colors.grey, size: 24), // Fallback jika list kosong
           ),
-          
+
           8.height,
-          
+
           // --- NAMA KATEGORI ---
           Text(
-            category.namaKategori, 
-            style: boldTextStyle(size: 12), 
+            category.namaKategori,
+            style: boldTextStyle(size: 12),
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

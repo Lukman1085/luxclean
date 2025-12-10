@@ -19,7 +19,8 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
     return Scaffold(
       backgroundColor: Color(0xFFF8F9FA),
       appBar: AppBar(
-        title: Text(widget.category.namaKategori, style: boldTextStyle(size: 18)),
+        title:
+            Text(widget.category.namaKategori, style: boldTextStyle(size: 18)),
         centerTitle: true,
         backgroundColor: white,
         elevation: 0,
@@ -33,7 +34,8 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
 
           return Container(
             margin: EdgeInsets.only(bottom: 20),
-            decoration: boxDecorationRoundedWithShadow(16, backgroundColor: white),
+            decoration:
+                boxDecorationRoundedWithShadow(16, backgroundColor: white),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -53,8 +55,10 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.image_not_supported, size: 40, color: Colors.grey),
-                              Text("Gambar tidak ditemukan", style: secondaryTextStyle()),
+                              Icon(Icons.image_not_supported,
+                                  size: 40, color: Colors.grey),
+                              Text("Gambar tidak ditemukan",
+                                  style: secondaryTextStyle()),
                             ],
                           ),
                         ),
@@ -75,20 +79,23 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                           Text(item.nama, style: boldTextStyle(size: 18)),
                           Text(
                             "Rp ${NumberFormat.decimalPattern('id').format(item.harga)}",
-                            style: boldTextStyle(color: LSColorPrimary, size: 16),
+                            style:
+                                boldTextStyle(color: LSColorPrimary, size: 16),
                           ),
                         ],
                       ),
                       8.height,
-                    
-                      
+
                       12.height,
-                      
+
                       // Deskripsi
-                      Text("Deskripsi & Metode Cuci:", style: boldTextStyle(size: 14)),
+                      Text("Deskripsi & Metode Cuci:",
+                          style: boldTextStyle(size: 14)),
                       4.height,
                       Text(
-                        item.desc.isEmpty ? "Tidak ada deskripsi tersedia." : item.desc,
+                        item.desc.isEmpty
+                            ? "Tidak ada deskripsi tersedia."
+                            : item.desc,
                         style: secondaryTextStyle(height: 1.5, size: 14),
                         textAlign: TextAlign.justify,
                       ),

@@ -3,7 +3,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:nb_utils/nb_utils.dart';
 import 'package:intl/intl.dart';
-import 'package:laundry_service_app/screens/OrderDetailScreen.dart'; // <--- Tambahkan ini
+import 'package:laundry_service_app/screens/OrderDetailScreen.dart';
+import 'package:laundry_service_app/screens/OnBoardingScreen.dart';
 
 // Ganti nama class menjadi Fragment
 class NotificationsFragment extends StatefulWidget {
@@ -37,13 +38,23 @@ class NotificationsFragmentState extends State<NotificationsFragment> {
     return Scaffold(
       backgroundColor: context.scaffoldBackgroundColor,
       // AppBar tanpa tombol back karena ini adalah Tab Utama
-      appBar: appBarWidget(
-        'Notifikasi',
-        center: true,
-        showBack: false, // PENTING: Matikan tombol back
-        color: context.cardColor,
-        elevation: 0,
-      ),
+      appBar: AppBar(
+          title:
+              Text("Notifikasi", style: boldTextStyle(size: 18, color: white)),
+          elevation: 0,
+          backgroundColor: context.primaryColor,
+          centerTitle: true,
+          leading: IconButton(
+            icon: Icon(Icons.arrow_back, color: white),
+            onPressed: () {
+              // 1. Cari parent (OnBoardingScreen) di pohon widget
+              final mainScreenState =
+                  context.findAncestorStateOfType<OnBoardingScreenState>();
+
+              // 2. Perintahkan untuk pindah ke Tab 0 (Beranda)
+              mainScreenState?.changeTab(0);
+            },
+          )),
       body: user == null
           ? Center(child: Text("Silakan login untuk melihat notifikasi"))
           : StreamBuilder<QuerySnapshot>(
@@ -143,33 +154,34 @@ class NotificationsFragmentState extends State<NotificationsFragment> {
                           ],
                         ),
                         onTap: () async {
-  // 1. Tandai sudah dibaca di Firebase (Logika Lama)
-  if (!isRead) {
-    await FirebaseFirestore.instance
-        .collection('notifications')
-        .doc(doc.id)
-        .update({'isRead': true});
-  }
+                          // 1. Tandai sudah dibaca di Firebase (Logika Lama)
+                          if (!isRead) {
+                            await FirebaseFirestore.instance
+                                .collection('notifications')
+                                .doc(doc.id)
+                                .update({'isRead': true});
+                          }
 
-  // 2. LOGIKA BARU: Navigasi ke Detail Order
-  // Ambil orderId dari data firebase
-  String? orderId = data['orderId'];
+                          // 2. LOGIKA BARU: Navigasi ke Detail Order
+                          // Ambil orderId dari data firebase
+                          String? orderId = data['orderId'];
 
-  // Cek apakah orderId ada isinya?
-  if (orderId != null && orderId.isNotEmpty) {
-    // Navigasi ke halaman OrderDetailScreen
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => OrderDetailScreen(orderId: orderId),
-      ),
-    );
-  } else {
-    // Opsional: Jika tidak ada orderId (misal notifikasi promo umum), 
-    // kamu bisa menampilkan toast atau tidak melakukan apa-apa.
-    // print("Notifikasi ini tidak memiliki Order ID");
-  }
-},
+                          // Cek apakah orderId ada isinya?
+                          if (orderId != null && orderId.isNotEmpty) {
+                            // Navigasi ke halaman OrderDetailScreen
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    OrderDetailScreen(orderId: orderId),
+                              ),
+                            );
+                          } else {
+                            // Opsional: Jika tidak ada orderId (misal notifikasi promo umum),
+                            // kamu bisa menampilkan toast atau tidak melakukan apa-apa.
+                            // print("Notifikasi ini tidak memiliki Order ID");
+                          }
+                        },
                       ),
                     );
                   },

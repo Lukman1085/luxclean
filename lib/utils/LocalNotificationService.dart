@@ -1,7 +1,8 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 class LocalNotificationService {
-  static final LocalNotificationService _instance = LocalNotificationService._internal();
+  static final LocalNotificationService _instance =
+      LocalNotificationService._internal();
   factory LocalNotificationService() => _instance;
   LocalNotificationService._internal();
 
@@ -19,17 +20,16 @@ class LocalNotificationService {
       requestSoundPermission: true,
       requestBadgePermission: true,
       requestAlertPermission: true,
-      
+
       // --- KUNCI RAHASIANYA ADA DI SINI ---
       // Paksa iOS memunculkan notifikasi walau aplikasi sedang dibuka
       defaultPresentAlert: true, // Munculkan Banner
       defaultPresentSound: true, // Bunyikan Suara
       defaultPresentBadge: true, // Update Badge Icon
-      
-  
     );
 
-    final InitializationSettings initializationSettings = InitializationSettings(
+    final InitializationSettings initializationSettings =
+        InitializationSettings(
       android: initializationSettingsAndroid,
       iOS: initializationSettingsDarwin,
     );
@@ -60,18 +60,17 @@ class LocalNotificationService {
     );
 
     // Setting iOS (PERBAIKAN DISINI: TAMBAHKAN DETIL IOS)
-    const DarwinNotificationDetails iOSPlatformChannelSpecifics = 
+    const DarwinNotificationDetails iOSPlatformChannelSpecifics =
         DarwinNotificationDetails(
-          presentAlert: true, // Pastikan banner muncul
-          presentBadge: true,
-          presentSound: true,
-        );
+      presentAlert: true, // Pastikan banner muncul
+      presentBadge: true,
+      presentSound: true,
+    );
 
-    const NotificationDetails platformChannelSpecifics =
-        NotificationDetails(
-          android: androidPlatformChannelSpecifics,
-          iOS: iOSPlatformChannelSpecifics, // Masukkan setting iOS di sini
-        );
+    const NotificationDetails platformChannelSpecifics = NotificationDetails(
+      android: androidPlatformChannelSpecifics,
+      iOS: iOSPlatformChannelSpecifics, // Masukkan setting iOS di sini
+    );
 
     await flutterLocalNotificationsPlugin.show(
       id,

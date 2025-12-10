@@ -5,10 +5,10 @@ import 'package:laundry_service_app/fragments/NotificationsFragment.dart';
 import 'package:laundry_service_app/screens/OrderDetailScreen.dart';
 import 'package:laundry_service_app/utils/LSColors.dart';
 import 'package:nb_utils/nb_utils.dart';
-import 'package:laundry_service_app/model/ListBahan.dart'; 
+import 'package:laundry_service_app/model/ListBahan.dart';
 import 'package:laundry_service_app/screens/CategoryDetailScreen.dart';
 import 'package:laundry_service_app/components/CategoryItemComponent.dart';
-import 'package:laundry_service_app/screens/AllCategoriesScreen.dart'; 
+import 'package:laundry_service_app/screens/AllCategoriesScreen.dart';
 
 class LSHomeFragment extends StatefulWidget {
   static String tag = '/LSHomeFragment';
@@ -31,12 +31,17 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
   init() async {
     if (currentUser != null) {
       displayName = currentUser!.displayName ?? "User";
-      
-      FirebaseFirestore.instance.collection('users').doc(currentUser!.uid).get().then((doc) {
+
+      FirebaseFirestore.instance
+          .collection('users')
+          .doc(currentUser!.uid)
+          .get()
+          .then((doc) {
         if (doc.exists && mounted) {
           setState(() {
             location = doc['alamat'] ?? "Lokasi belum diatur";
-            if (location.length > 30) location = location.substring(0, 30) + "...";
+            if (location.length > 30)
+              location = location.substring(0, 30) + "...";
           });
         }
       });
@@ -52,15 +57,16 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
         headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
           return <Widget>[
             // ... copy kode SliverAppBar yang lama di sini ...
-             SliverAppBar(
-              expandedHeight: 180, 
+            SliverAppBar(
+              expandedHeight: 180,
               floating: false,
               pinned: true,
               automaticallyImplyLeading: false,
               backgroundColor: LSColorPrimary,
               elevation: innerBoxIsScrolled ? 4 : 0,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+                borderRadius:
+                    BorderRadius.vertical(bottom: Radius.circular(24)),
               ),
               title: Row(
                 children: [
@@ -74,14 +80,13 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text("Halo, $displayName", style: boldTextStyle(color: white, size: 16)),
+                      Text("Halo, $displayName",
+                          style: boldTextStyle(color: white, size: 16)),
                     ],
                   ),
                 ],
               ),
-              actions: [
-                _buildNotificationBadge(context)
-              ],
+              actions: [_buildNotificationBadge(context)],
               flexibleSpace: FlexibleSpaceBar(
                 background: Container(
                   decoration: BoxDecoration(
@@ -90,7 +95,8 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
-                    borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+                    borderRadius:
+                        BorderRadius.vertical(bottom: Radius.circular(24)),
                   ),
                   child: Padding(
                     padding: EdgeInsets.fromLTRB(20, 90, 20, 20),
@@ -99,29 +105,30 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         Container(
-                          padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          padding:
+                              EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.2),
-                            borderRadius: BorderRadius.circular(20)
-                          ),
+                              color: Colors.white.withOpacity(0.2),
+                              borderRadius: BorderRadius.circular(20)),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.location_on, color: Colors.white, size: 14),
+                              Icon(Icons.location_on,
+                                  color: Colors.white, size: 14),
                               4.width,
-                              Text(location, style: primaryTextStyle(color: Colors.white, size: 12)),
+                              Text(location,
+                                  style: primaryTextStyle(
+                                      color: Colors.white, size: 12)),
                             ],
                           ),
                         ),
                         12.height,
-                        Text(
-                          "Ahli Perawatan Bahan Khusus", 
-                          style: boldTextStyle(color: Colors.white, size: 20)
-                        ),
-                        Text(
-                          "Kulit, Sutra, Wol, & Sepatu Premium", 
-                          style: secondaryTextStyle(color: Colors.white70, size: 12)
-                        ),
+                        Text("Ahli Perawatan Bahan Khusus",
+                            style:
+                                boldTextStyle(color: Colors.white, size: 20)),
+                        Text("Kulit, Sutra, Wol, & Sepatu Premium",
+                            style: secondaryTextStyle(
+                                color: Colors.white70, size: 12)),
                       ],
                     ),
                   ),
@@ -130,13 +137,12 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
             )
           ];
         },
-        
+
         body: SingleChildScrollView(
           padding: EdgeInsets.only(top: 24, bottom: 80),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              
               _buildActiveOrderCard(),
 
               // --- KATEGORI ---
@@ -147,8 +153,12 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
                   children: [
                     Text("Kategori Bahan", style: boldTextStyle(size: 18)),
                     TextButton(
-                      onPressed: () { AllCategoriesScreen().launch(context); },
-                      child: Text("Lihat Semua", style: secondaryTextStyle(size: 12, color: LSColorPrimary)),
+                      onPressed: () {
+                        AllCategoriesScreen().launch(context);
+                      },
+                      child: Text("Lihat Semua",
+                          style: secondaryTextStyle(
+                              size: 12, color: LSColorPrimary)),
                     )
                   ],
                 ),
@@ -179,7 +189,8 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
               Container(
                 margin: EdgeInsets.symmetric(horizontal: 16),
                 padding: EdgeInsets.all(20),
-                decoration: boxDecorationRoundedWithShadow(12, backgroundColor: Colors.white),
+                decoration: boxDecorationRoundedWithShadow(12,
+                    backgroundColor: Colors.white),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -201,7 +212,8 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
               // ============================================
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16),
-                child: Text("Kenapa Memilih Kami?", style: boldTextStyle(size: 18)),
+                child: Text("Kenapa Memilih Kami?",
+                    style: boldTextStyle(size: 18)),
               ),
               16.height,
               // Menggunakan ListView horizontal untuk fitur unggulan
@@ -212,23 +224,26 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
                   padding: EdgeInsets.symmetric(horizontal: 16),
                   children: [
                     _buildFeatureCard(
-                      icon: Icons.verified_user,
-                      color: Colors.blue,
-                      title: "Spesialis Kulit",
-                      desc: "Conditioning khusus untuk mencegah jaket kulit retak." // [cite: 2, 49]
-                    ),
+                        icon: Icons.verified_user,
+                        color: Colors.blue,
+                        title: "Spesialis Kulit",
+                        desc:
+                            "Conditioning khusus untuk mencegah jaket kulit retak." // [cite: 2, 49]
+                        ),
                     _buildFeatureCard(
-                      icon: Icons.water_drop,
-                      color: Colors.teal,
-                      title: "Wet Cleaning",
-                      desc: "Metode basah yang aman untuk Denim & Parasut." // [cite: 3, 5]
-                    ),
+                        icon: Icons.water_drop,
+                        color: Colors.teal,
+                        title: "Wet Cleaning",
+                        desc:
+                            "Metode basah yang aman untuk Denim & Parasut." // [cite: 3, 5]
+                        ),
                     _buildFeatureCard(
-                      icon: Icons.dry_cleaning,
-                      color: Colors.purple,
-                      title: "Premium Dry Clean",
-                      desc: "Menjaga tekstur Sutra & Wol tetap sempurna." // [cite: 6, 29]
-                    ),
+                        icon: Icons.dry_cleaning,
+                        color: Colors.purple,
+                        title: "Premium Dry Clean",
+                        desc:
+                            "Menjaga tekstur Sutra & Wol tetap sempurna." // [cite: 6, 29]
+                        ),
                   ],
                 ),
               ),
@@ -247,8 +262,10 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
                   scrollDirection: Axis.horizontal,
                   padding: EdgeInsets.symmetric(horizontal: 16),
                   children: [
-                    _buildPromoCard(Color(0xFF2C3E50), "Leather Care", "Diskon 20% SPA Sepatu & Tas"),
-                    _buildPromoCard(Color(0xFFC0392B), "Premium Wash", "Gratis Pickup untuk Gaun"),
+                    _buildPromoCard(Color(0xFF2C3E50), "Leather Care",
+                        "Diskon 20% SPA Sepatu & Tas"),
+                    _buildPromoCard(Color(0xFFC0392B), "Premium Wash",
+                        "Gratis Pickup untuk Gaun"),
                   ],
                 ),
               ),
@@ -267,7 +284,8 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
       children: [
         Container(
           padding: EdgeInsets.all(10),
-          decoration: BoxDecoration(color: LSColorPrimary.withOpacity(0.1), shape: BoxShape.circle),
+          decoration: BoxDecoration(
+              color: LSColorPrimary.withOpacity(0.1), shape: BoxShape.circle),
           child: Icon(icon, color: LSColorPrimary, size: 24),
         ),
         8.height,
@@ -282,32 +300,43 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
   }
 
   // 3. Kartu Fitur (About Us)
-  Widget _buildFeatureCard({required IconData icon, required Color color, required String title, required String desc}) {
+  Widget _buildFeatureCard(
+      {required IconData icon,
+      required Color color,
+      required String title,
+      required String desc}) {
     return Container(
       width: 150, // Lebar kartu
       margin: EdgeInsets.only(right: 16),
       padding: EdgeInsets.all(16),
-      decoration: boxDecorationRoundedWithShadow(12, backgroundColor: Colors.white),
+      decoration:
+          boxDecorationRoundedWithShadow(12, backgroundColor: Colors.white),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
             padding: EdgeInsets.all(8),
-            decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
+            decoration: BoxDecoration(
+                color: color.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8)),
             child: Icon(icon, color: color, size: 24),
           ),
           12.height,
           Text(title, style: boldTextStyle(size: 14)),
           4.height,
-          Text(desc, style: secondaryTextStyle(size: 10), maxLines: 3, overflow: TextOverflow.ellipsis),
+          Text(desc,
+              style: secondaryTextStyle(size: 10),
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis),
         ],
       ),
     );
   }
 
   // ... (Sisa Widget Helper lama: _buildNotificationBadge, _buildActiveOrderCard, _buildPromoCard TETAP SAMA) ...
-   Widget _buildNotificationBadge(BuildContext context) {
-    if (currentUser == null) return IconButton(icon: Icon(Icons.notifications), onPressed: null);
+  Widget _buildNotificationBadge(BuildContext context) {
+    if (currentUser == null)
+      return IconButton(icon: Icon(Icons.notifications), onPressed: null);
 
     return StreamBuilder<QuerySnapshot>(
       stream: FirebaseFirestore.instance
@@ -334,10 +363,14 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
                 right: 10,
                 child: Container(
                   padding: EdgeInsets.all(4),
-                  decoration: BoxDecoration(color: Colors.red, shape: BoxShape.circle),
+                  decoration:
+                      BoxDecoration(color: Colors.red, shape: BoxShape.circle),
                   child: Text(
                     count > 9 ? "9+" : "$count",
-                    style: TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 8,
+                        fontWeight: FontWeight.bold),
                   ),
                 ),
               )
@@ -357,21 +390,26 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
           .snapshots(),
       builder: (context, snapshot) {
         if (!snapshot.hasData || snapshot.data!.docs.isEmpty) return SizedBox();
-        var activeDocs = snapshot.data!.docs.where((doc) => doc['status'] != 'Selesai').toList();
+        var activeDocs = snapshot.data!.docs
+            .where((doc) => doc['status'] != 'Selesai')
+            .toList();
         if (activeDocs.isEmpty) return SizedBox();
 
         var data = activeDocs.first.data() as Map<String, dynamic>;
         return Container(
           margin: EdgeInsets.fromLTRB(16, 0, 16, 24),
           padding: EdgeInsets.all(16),
-          decoration: boxDecorationRoundedWithShadow(12, backgroundColor: Colors.white),
+          decoration:
+              boxDecorationRoundedWithShadow(12, backgroundColor: Colors.white),
           child: Column(
             children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text("Status Pesanan Terkini", style: boldTextStyle(size: 14)),
-                  Text(data['status'] ?? "Proses", style: boldTextStyle(color: LSColorPrimary, size: 12)),
+                  Text("Status Pesanan Terkini",
+                      style: boldTextStyle(size: 14)),
+                  Text(data['status'] ?? "Proses",
+                      style: boldTextStyle(color: LSColorPrimary, size: 12)),
                 ],
               ),
               Divider(),
@@ -379,14 +417,18 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
                 children: [
                   Icon(Icons.local_laundry_service, color: Colors.grey),
                   10.width,
-                  Text("Estimasi: 2-3 Hari Kerja", style: secondaryTextStyle()).expand(),
+                  Text("Estimasi: 2-3 Hari Kerja", style: secondaryTextStyle())
+                      .expand(),
                   ElevatedButton(
-                    style: ElevatedButton.styleFrom(backgroundColor: LSColorPrimary, minimumSize: Size(0, 30)),
-                    onPressed: () {
-                      OrderDetailScreen(orderId: activeDocs.first.id).launch(context);
-                    }, 
-                    child: Text("Lacak", style: TextStyle(fontSize: 12, color: white))
-                  )
+                      style: ElevatedButton.styleFrom(
+                          backgroundColor: LSColorPrimary,
+                          minimumSize: Size(0, 30)),
+                      onPressed: () {
+                        OrderDetailScreen(orderId: activeDocs.first.id)
+                            .launch(context);
+                      },
+                      child: Text("Lacak",
+                          style: TextStyle(fontSize: 12, color: white)))
                 ],
               )
             ],
@@ -402,10 +444,14 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
       margin: EdgeInsets.only(right: 16),
       padding: EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: color.withOpacity(0.3), blurRadius: 10, offset: Offset(0, 5))]
-      ),
+          color: color,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+                color: color.withOpacity(0.3),
+                blurRadius: 10,
+                offset: Offset(0, 5))
+          ]),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
@@ -414,7 +460,8 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
           Spacer(),
           Text(title, style: boldTextStyle(color: white, size: 20)),
           4.height,
-          Text(subtitle, style: primaryTextStyle(color: white.withOpacity(0.9), size: 14)),
+          Text(subtitle,
+              style: primaryTextStyle(color: white.withOpacity(0.9), size: 14)),
         ],
       ),
     );

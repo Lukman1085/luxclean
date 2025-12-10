@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:laundry_service_app/utils/LSColors.dart';
 import 'package:nb_utils/nb_utils.dart';
 import 'package:laundry_service_app/components/OrderStatusCard.dart';
+import 'package:laundry_service_app/screens/OnBoardingScreen.dart';
 // Pastikan import OrderStatusCard.dart sudah benar
 
 class HistoryFragment extends StatefulWidget {
@@ -35,7 +36,14 @@ class _HistoryFragmentState extends State<HistoryFragment> {
           leading: IconButton(
             icon:
                 Icon(Icons.arrow_back, color: white), // Pastikan warnanya putih
-            onPressed: () {},
+            onPressed: () {
+              // 1. Cari parent (OnBoardingScreen) di pohon widget
+              final mainScreenState =
+                  context.findAncestorStateOfType<OnBoardingScreenState>();
+
+              // 2. Perintahkan untuk pindah ke Tab 0 (Beranda)
+              mainScreenState?.changeTab(0);
+            },
           ),
 
           // --- TAB BAR CONFIG ---

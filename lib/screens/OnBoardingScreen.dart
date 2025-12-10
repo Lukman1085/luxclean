@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:laundry_service_app/fragments/HistoryFragment.dart';
 import 'package:laundry_service_app/fragments/HomeFragment.dart';
 import 'package:laundry_service_app/fragments/NotificationsFragment.dart';
 import 'package:laundry_service_app/fragments/ProfileFragment.dart';
 import 'package:laundry_service_app/fragments/OrderFragment.dart';
 import 'package:laundry_service_app/utils/LSColors.dart';
-import 'package:laundry_service_app/utils/LSImages.dart';
-import 'package:nb_utils/nb_utils.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -15,9 +12,8 @@ class OnBoardingScreen extends StatefulWidget {
   static String tag = '/OnBoardingScreen';
 
   final bool showSuccessDialog;
-  final int initialIndex; // 1. Tambahkan variabel ini
+  final int initialIndex;
 
-  // 2. Default index 0 (Home), tapi bisa diubah jadi 1 (History)
   OnBoardingScreen({this.showSuccessDialog = false, this.initialIndex = 0});
 
   @override
@@ -25,32 +21,34 @@ class OnBoardingScreen extends StatefulWidget {
 }
 
 class OnBoardingScreenState extends State<OnBoardingScreen> {
-  int selectedIndex = 0;
+  void changeTab(int index) {
+    setState(() {
+      selectedIndex = index;
+    });
+  }
 
+  int selectedIndex = 0;
   List<Widget> viewContainer = [];
 
   LSHomeFragment homeFragment = LSHomeFragment();
   HistoryFragment historyFragment = HistoryFragment();
+  OrderFragment orderFragment = OrderFragment();
   NotificationsFragment notificationFragment = NotificationsFragment();
   LSProfileFragment profileFragment = LSProfileFragment();
-  OrderFragment orderFragment = OrderFragment();
 
   @override
   void initState() {
     super.initState();
     init();
-
-    // 3. SET INDEX AWAL DARI PARAMETER
     selectedIndex = widget.initialIndex;
 
-    // 4. LOGIKA DIALOG (Tetap sama)
     if (widget.showSuccessDialog) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         showDialog(
           context: context,
           builder: (ctx) => AlertDialog(
             title: Text("Pesanan Diterima!"),
-            content: Text("Cek status pesanan Anda di sini."),
+            content: Text("Cek status pesanan Anda di Riwayat."),
             actions: [
               TextButton(onPressed: () => Navigator.pop(ctx), child: Text("OK"))
             ],
@@ -70,139 +68,188 @@ class OnBoardingScreenState extends State<OnBoardingScreen> {
     ];
   }
 
-  @override
-  void setState(fn) {
-    if (mounted) super.setState(fn);
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
+  void _onItemTapped(int index) {
+    setState(() {
+      selectedIndex = index;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    Color navBackgroundColor = Color(0xFF091F5B);
+
     return Scaffold(
-      backgroundColor: context.scaffoldBackgroundColor,
       body: viewContainer[selectedIndex],
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          boxShadow: [
-            BoxShadow(
-                color: context.scaffoldBackgroundColor,
-                offset: Offset.fromDirection(3, 1),
-                spreadRadius: 1,
-                blurRadius: 5),
+
+      // FAB
+      floatingActionButton: Container(
+        height: 65,
+        width: 65,
+        child: FloatingActionButton(
+          shape: CircleBorder(), // Bulat Sempurna
+          backgroundColor: Colors.white,
+          elevation: 5,
+          onPressed: () {
+            _onItemTapped(2);
+          },
+          child: Icon(Icons.add, size: 35, color: navBackgroundColor),
+        ),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+
+      // BOTTOM NAVIGATION BAR
+      bottomNavigationBar: BottomAppBar(
+        // PERUBAHAN 1: Ganti CircularNotchedRectangle dengan Custom Shape
+        shape: CircularNotchedRectangle(),
+        notchMargin: 10.0, // Jarak lengkungan
+        color: navBackgroundColor,
+        elevation: 10,
+        child: Container(
+          height: 70,
+          padding: EdgeInsets.symmetric(horizontal: 10),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              // KIRI
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // PERUBAHAN 2: Masukkan Icon Outline & Filled
+                  _buildNavItem(
+                      iconActive: Icons.home_rounded,
+                      iconInactive: Icons.home_outlined,
+                      index: 0),
+                  SizedBox(width: 30),
+                  _buildNavItem(
+                      iconActive: Icons.receipt_long_rounded,
+                      iconInactive: Icons.receipt_long_outlined,
+                      index: 1),
+                ],
+              ),
+
+              // KANAN
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildNotificationItem(3),
+                  SizedBox(width: 30),
+                  _buildNavItem(
+                      iconActive: Icons.person_rounded,
+                      iconInactive: Icons.person_outline_rounded,
+                      index: 4),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // --- WIDGET HELPER: ICON BIASA ---
+  // Sekarang menerima 2 icon: Active & Inactive
+  Widget _buildNavItem(
+      {required IconData iconActive,
+      required IconData iconInactive,
+      required int index}) {
+    bool isActive = selectedIndex == index;
+
+    return InkWell(
+      onTap: () => _onItemTapped(index),
+      borderRadius: BorderRadius.circular(30),
+      child: Container(
+        padding: EdgeInsets.all(10),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              decoration: isActive
+                  ? BoxDecoration(boxShadow: [
+                      BoxShadow(
+                        color: Colors.white.withOpacity(0.6),
+                        blurRadius: 15,
+                        spreadRadius: 1,
+                      )
+                    ])
+                  : null,
+              child: Icon(
+                // LOGIKA GANTI ICON
+                isActive ? iconActive : iconInactive,
+                color: Colors.white,
+                size: 28,
+              ),
+            ),
           ],
         ),
-        child: BottomNavigationBar(
-          items: [
-            BottomNavigationBarItem(
-              icon: SvgPicture.asset(LSHome,
-                  fit: BoxFit.fitHeight,
-                  color: lightGrey,
-                  height: 24,
-                  width: 24),
-              activeIcon: SvgPicture.asset(LSHome,
-                  color: LSColorPrimary, height: 24, width: 24),
-              label: 'Beranda',
-            ),
-            BottomNavigationBarItem(
-              icon: SvgPicture.asset(LSPin,
-                  fit: BoxFit.fitHeight,
-                  color: lightGrey,
-                  height: 24,
-                  width: 24),
-              activeIcon: SvgPicture.asset(LSPin,
-                  color: LSColorPrimary, height: 24, width: 24),
-              label: 'Riwayat',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(
-                Icons.add,
-                color: lightGrey,
-                size: 24,
-              ),
-              activeIcon: Icon(
-                Icons.add,
-                color: LSColorPrimary,
-                size: 24,
-              ),
-              label: 'Pesan',
-            ),
-            BottomNavigationBarItem(
-              // HAPUS activeIcon, kita atur semuanya di sini
-              icon: StreamBuilder<QuerySnapshot>(
-                stream: FirebaseFirestore.instance
-                    .collection('notifications')
-                    .where('userId',
-                        isEqualTo: FirebaseAuth.instance.currentUser?.uid)
-                    .where('isRead', isEqualTo: false)
-                    .snapshots(),
-                builder: (context, snapshot) {
-                  int unreadCount = 0;
-                  if (snapshot.hasData) {
-                    unreadCount = snapshot.data!.docs.length;
-                  }
+      ),
+    );
+  }
 
-                  // Tentukan Status Aktif (Index 3)
-                  bool isActive = selectedIndex == 3;
+  // --- WIDGET HELPER: NOTIFIKASI ---
+  Widget _buildNotificationItem(int index) {
+    bool isActive = selectedIndex == index;
 
-                  return Stack(
-                    clipBehavior: Clip.none, // Agar badge tidak terpotong
-                    children: [
-                      // ICON UTAMA (Berubah Warna & Bentuk sesuai status aktif)
-                      Icon(
-                        isActive ? Icons.notifications : Icons.notifications_none,
-                        size: 24,
-                        color: isActive ? LSColorPrimary : lightGrey, // <--- LOGIKA YANG BENAR
+    return InkWell(
+      onTap: () => _onItemTapped(index),
+      borderRadius: BorderRadius.circular(30),
+      child: Container(
+        padding: EdgeInsets.all(10),
+        child: StreamBuilder<QuerySnapshot>(
+          stream: FirebaseFirestore.instance
+              .collection('notifications')
+              .where('userId',
+                  isEqualTo: FirebaseAuth.instance.currentUser?.uid)
+              .where('isRead', isEqualTo: false)
+              .snapshots(),
+          builder: (context, snapshot) {
+            int unreadCount = 0;
+            if (snapshot.hasData) {
+              unreadCount = snapshot.data!.docs.length;
+            }
+
+            return Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  decoration: isActive
+                      ? BoxDecoration(boxShadow: [
+                          BoxShadow(
+                            color: Colors.white.withOpacity(0.6),
+                            blurRadius: 15,
+                            spreadRadius: 1,
+                          )
+                        ])
+                      : null,
+                  child: Icon(
+                    // LOGIKA GANTI ICON NOTIFIKASI
+                    isActive
+                        ? Icons.notifications
+                        : Icons.notifications_none_outlined,
+                    color: Colors.white,
+                    size: 28,
+                  ),
+                ),
+                if (unreadCount > 0)
+                  Positioned(
+                    top: -2,
+                    right: -2,
+                    child: Container(
+                      padding: EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                          color: Colors.red, shape: BoxShape.circle),
+                      child: Text(
+                        unreadCount > 9 ? "9+" : "$unreadCount",
+                        style: TextStyle(
+                            fontSize: 8,
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold),
                       ),
-
-                      // TITIK MERAH (BADGE)
-                      if (unreadCount > 0)
-                        Positioned(
-                          right: 0,
-                          top: 0,
-                          child: Container(
-                            padding: EdgeInsets.all(4),
-                            decoration: BoxDecoration(
-                              color: Colors.red,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Text(unreadCount > 9 ? "9+" : "$unreadCount",
-                                style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 7,
-                                    fontWeight: FontWeight.bold)),
-                          ),
-                        )
-                    ],
-                  );
-                },
-              ),
-              label: 'Notifikasi',
-            ),
-            BottomNavigationBarItem(
-              icon: SvgPicture.asset(LSUser,
-                  fit: BoxFit.fitHeight,
-                  color: lightGrey,
-                  height: 24,
-                  width: 24),
-              activeIcon: SvgPicture.asset(LSUser,
-                  color: LSColorPrimary, height: 24, width: 24),
-              label: 'Profil',
-            ),
-          ],
-          currentIndex: selectedIndex,
-          unselectedIconTheme: IconThemeData(color: lightGrey, size: 24),
-          selectedIconTheme: IconThemeData(color: LSColorPrimary, size: 24),
-          selectedLabelStyle: TextStyle(color: LSColorPrimary),
-          onTap: (int index) {
-            setState(() {
-              selectedIndex = index;
-            });
+                    ),
+                  )
+              ],
+            );
           },
-          type: BottomNavigationBarType.fixed,
         ),
       ),
     );

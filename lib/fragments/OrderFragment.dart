@@ -8,6 +8,7 @@ import 'package:laundry_service_app/main.dart'; // <--- PENTING: Agar 'orderStor
 import 'package:laundry_service_app/model/ListBahan.dart';
 import 'package:laundry_service_app/screens/CheckoutScreen.dart';
 import '../services/LaundryRepository.dart';
+import 'package:laundry_service_app/screens/OnBoardingScreen.dart';
 
 class OrderFragment extends StatefulWidget {
   final bool? enableAppbar;
@@ -41,14 +42,23 @@ class _OrderFragmentState extends State<OrderFragment> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
-        appBar: appBarWidget(
-          "Order Laundry",
-          color: LSColorPrimary,
-          textColor: white,
-          showBack: true,
-          elevation: 0,
-          center: true,
-        ),
+        appBar: AppBar(
+            title: Text("Order Laundry",
+                style: boldTextStyle(size: 18, color: white)),
+            elevation: 0,
+            backgroundColor: LSColorPrimary,
+            centerTitle: true,
+            leading: IconButton(
+              icon: Icon(Icons.arrow_back, color: white),
+              onPressed: () {
+                // 1. Cari parent (OnBoardingScreen) di pohon widget
+                final mainScreenState =
+                    context.findAncestorStateOfType<OnBoardingScreenState>();
+
+                // 2. Perintahkan untuk pindah ke Tab 0 (Beranda)
+                mainScreenState?.changeTab(0);
+              },
+            )),
         backgroundColor: context.scaffoldBackgroundColor,
 
         // STREAM BUILDER (Mengambil Data Menu dari Firebase)

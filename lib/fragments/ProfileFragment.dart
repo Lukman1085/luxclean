@@ -8,7 +8,7 @@ import '../utils/LSColors.dart';
 
 // Import Screen
 import 'package:laundry_service_app/screens/SignInScreen.dart';
-import 'package:laundry_service_app/screens/OnBoardingScreen.dart'; 
+import 'package:laundry_service_app/screens/OnBoardingScreen.dart';
 
 class LSProfileFragment extends StatefulWidget {
   static String tag = '/LSProfileFragment';
@@ -54,7 +54,7 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
           Map<String, dynamic> data = userDoc.data() as Map<String, dynamic>;
           setState(() {
             _alamat = data['alamat'] ?? "Belum diatur";
-            _noHp = data['no_hp'] ?? ""; 
+            _noHp = data['no_hp'] ?? "";
             if (data['nama'] != null) _nama = data['nama'];
           });
         }
@@ -94,7 +94,8 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
           title: Text("Ubah $title"),
           content: TextField(
             controller: controller,
-            keyboardType: fieldKey == "no_hp" ? TextInputType.phone : TextInputType.text,
+            keyboardType:
+                fieldKey == "no_hp" ? TextInputType.phone : TextInputType.text,
             decoration: InputDecoration(
                 hintText: "Masukkan baru", border: OutlineInputBorder()),
           ),
@@ -143,7 +144,7 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
               padding: EdgeInsets.only(
                   top: context.statusBarHeight + 20, bottom: 40),
               decoration: BoxDecoration(
-                color: Color.fromARGB(255, 9, 31, 91), 
+                color: Color.fromARGB(255, 9, 31, 91),
                 borderRadius: BorderRadius.only(
                   bottomLeft: Radius.circular(30),
                   bottomRight: Radius.circular(30),
@@ -161,9 +162,16 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
                           color: Colors.white,
                         ),
                         child: IconButton(
-                          icon: Icon(Icons.arrow_back, color: Color(0xFF042478)),
+                          icon:
+                              Icon(Icons.arrow_back, color: Color(0xFF042478)),
                           onPressed: () {
-                            OnBoardingScreen().launch(context, isNewTask: true);
+                            // 1. Cari parent (OnBoardingScreen) di pohon widget
+                            final mainScreenState =
+                                context.findAncestorStateOfType<
+                                    OnBoardingScreenState>();
+
+                            // 2. Perintahkan untuk pindah ke Tab 0 (Beranda)
+                            mainScreenState?.changeTab(0);
                           },
                         ),
                       ),
@@ -184,7 +192,7 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
                                     height: 100, width: 100, fit: BoxFit.cover)
                                 .cornerRadiusWithClipRRect(60)
                             : Image.asset(
-                                'images/profile.png', 
+                                'images/profile.png',
                                 height: 100,
                                 width: 100,
                                 fit: BoxFit.cover,
@@ -218,14 +226,15 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                          _noHp.isEmpty || _noHp == "Belum diatur" 
-                              ? "+628xxxxxxxxxx" 
+                          _noHp.isEmpty || _noHp == "Belum diatur"
+                              ? "Belum ada nomor telepon"
                               : _noHp,
                           style: primaryTextStyle(
                               color: white.withOpacity(0.8), size: 16)),
                       8.width,
                       // Ikon Edit untuk Nomor HP
-                      Icon(Icons.edit, color: white.withOpacity(0.8), size: 16).onTap(() {
+                      Icon(Icons.edit, color: white.withOpacity(0.8), size: 16)
+                          .onTap(() {
                         _showEditDialog("Nomor Telepon", "no_hp", _noHp);
                       })
                     ],
@@ -241,7 +250,7 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
             SettingItemWidget(
               title: "Alamat Tersimpan",
               titleTextStyle: boldTextStyle(size: 16),
-              subTitle: _alamat, 
+              subTitle: _alamat,
               trailing: Icon(Icons.arrow_forward_ios, size: 16, color: black),
               onTap: () {
                 _showEditDialog("Alamat", "alamat", _alamat);
@@ -297,7 +306,7 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
                 _handleLogout();
               },
             ),
-            30.height, 
+            30.height,
           ],
         ),
       ),
