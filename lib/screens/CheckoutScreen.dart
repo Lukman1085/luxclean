@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:nb_utils/nb_utils.dart';
-import 'package:laundry_service_app/model/ListBahan.dart';
-import 'package:laundry_service_app/utils/NumFormat.dart'; // Pastikan path benar
+import 'package:laundry_service_app/model/ListBahan.dart';// Pastikan path benar
 import 'PaymentSandboxScreen.dart';
-import 'package:laundry_service_app/store/AppStore.dart';
 import 'package:laundry_service_app/screens/OnBoardingScreen.dart'; // Ganti path sesuai strukturmu
 import 'package:laundry_service_app/main.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import 'package:laundry_service_app/model/VoucherModel.dart';
+
+import 'package:laundry_service_app/screens/FakePaymentsScreen/CODScreen.dart';
+import 'package:laundry_service_app/screens/FakePaymentsScreen/QRISScreen.dart';
+import 'package:laundry_service_app/screens/FakePaymentsScreen/VirtualAccountScreen.dart';
 
 class CheckoutScreen extends StatefulWidget {
   final List<BahanModel> itemsTerpilih;
@@ -265,16 +267,23 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       return;
     }
 
+    Widget targetScreen;
+
+    // CEK METODE PEMBAYARAN
+    if (_selectedPaymentMethod == "QRIS / E-Wallet") {
+      targetScreen = PaymentQRISScreen(totalTagihan: grandTotal);
+    } else if (_selectedPaymentMethod == "Transfer Bank (Virtual Account)") {
+      targetScreen = PaymentVAScreen(totalTagihan: grandTotal);
+    } else {
+      // Tunai (COD)
+      targetScreen = PaymentCODScreen(totalTagihan: grandTotal);
+    }
+
     try {
-      // Masuk ke Sandbox dengan GRAND TOTAL
+      // NAVIGASI KE LAYAR YANG SESUAI
       final result = await Navigator.push(
         context,
-        MaterialPageRoute(
-          builder: (context) => PaymentSandboxScreen(
-            totalTagihan: grandTotal,
-            orderId: "ORD-${DateTime.now().millisecondsSinceEpoch}",
-          ),
-        ),
+        MaterialPageRoute(builder: (context) => targetScreen),
       );
 
       if (result == true) {
@@ -294,6 +303,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             .toList();
 
         await FirebaseFirestore.instance.collection('orders').add({
+          // ... (Isi data order sama seperti sebelumnya)
           'user_id': FirebaseAuth.instance.currentUser?.uid ?? "tamu",
           'nama_penerima': _namaUser,
           'alamat': _alamatUser,
@@ -301,14 +311,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           'tgl_pesanan': DateTime.now().toIso8601String(),
           'tgl_jemput': _tglJemput!.toIso8601String(),
           'metode_bayar': _selectedPaymentMethod,
-
-          // DETAIL BIAYA DISIMPAN
           'subtotal': subTotalBarang,
           'biaya_antar': biayaAntar,
           'diskon': hitungDiskon,
           'voucher_name': _selectedVoucher?.title ?? "-",
           'total_harga': grandTotal,
-
           'status': "Menunggu Konfirmasi",
           'items': itemsJson,
         });
