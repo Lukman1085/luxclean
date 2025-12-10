@@ -32,7 +32,7 @@ List lsWalkThroughList = [
       title: 'Telusuri History Pesanan Anda',
       subTitle: lsWalkSubTitle5),
   LSWalkThroughModel(
-      img:  LSBgWalk1,
+      img:  LSIntro6,
       title: 'Siap Memulai?',
       subTitle: lsWalkSubTitle6),
 ];

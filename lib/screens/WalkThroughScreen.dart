@@ -61,12 +61,6 @@ class WalkThroughScreenState extends State<WalkThroughScreen> {
 
                   return Stack(
                     children: [
-                      //commonCacheImageWidget(
-                        //data.backgroundImg.validate(),
-                        //context.height() * 0.82,
-                        //width: context.width(),
-                        //fit: BoxFit.cover,
-                      //),
                       Container(
                         color: appStore.isDarkModeOn
                             ? Colors.transparent
@@ -75,22 +69,36 @@ class WalkThroughScreenState extends State<WalkThroughScreen> {
                         width: context.width(),
                       ),
                       Positioned(
-                        top: context.height() * 0.14,
+                        top: context.height() * 0.2, // Sedikit lebih ke atas
                         right: 0,
                         left: 0,
                         child: Column(
                           children: [
-                            commonCacheImageWidget(data.img.validate(), 350,
-                                fit: BoxFit.cover),
-                            20.height,
-                            Text(data.title.validate(),
-                                style: boldTextStyle(size: 24)),
+                            // Gambar dibuat responsif (30% dari tinggi layar)
+                            commonCacheImageWidget(
+                              data.img.validate(),
+                              context.height() * 0.3, 
+                              fit: BoxFit.contain, // Contain menjaga rasio gambar asli
+                            ),
+                            40.height, // Beri jarak lebih luas antara gambar dan teks
+                            
+                            // Judul Rata Tengah & Padding
+                            Text(
+                              data.title.validate(),
+                              style: boldTextStyle(size: 22),
+                              textAlign: TextAlign.center, // Membuat teks rata tengah
+                            ).paddingSymmetric(horizontal: 32), // Padding kiri-kanan lebih lebar
+                            
                             16.height,
-                            Text(data.subTitle.validate(), // Ini yang baru (dinamis)
-                                style: secondaryTextStyle(),
-                                textAlign: TextAlign.center),
+                            
+                            // Subjudul Rata Tengah & Padding
+                            Text(
+                              data.subTitle.validate(),
+                              style: secondaryTextStyle(),
+                              textAlign: TextAlign.center, // Membuat teks rata tengah
+                            ).paddingSymmetric(horizontal: 32),
                           ],
-                        ).paddingOnly(left: 8, right: 8),
+                        ),
                       )
                     ],
                   );
