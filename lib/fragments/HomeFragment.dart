@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:laundry_service_app/fragments/NotificationsFragment.dart'; // Pastikan path benar
+import 'package:laundry_service_app/fragments/NotificationsFragment.dart';
 import 'package:laundry_service_app/screens/OrderDetailScreen.dart';
 import 'package:laundry_service_app/utils/LSColors.dart';
 import 'package:nb_utils/nb_utils.dart';
+import 'package:laundry_service_app/model/ListBahan.dart'; 
+import 'package:laundry_service_app/screens/CategoryDetailScreen.dart';
+import 'package:laundry_service_app/components/CategoryItemComponent.dart';
+import 'package:laundry_service_app/screens/AllCategoriesScreen.dart'; 
 
 class LSHomeFragment extends StatefulWidget {
   static String tag = '/LSHomeFragment';
@@ -28,7 +32,6 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
     if (currentUser != null) {
       displayName = currentUser!.displayName ?? "User";
       
-      // Ambil lokasi dari Firestore
       FirebaseFirestore.instance.collection('users').doc(currentUser!.uid).get().then((doc) {
         if (doc.exists && mounted) {
           setState(() {
@@ -43,22 +46,20 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFFF8F9FA), // Background bersih premium
+      backgroundColor: Color(0xFFF8F9FA),
       body: NestedScrollView(
         headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
           return <Widget>[
             SliverAppBar(
               expandedHeight: 180, 
               floating: false,
-              pinned: true, // Agar Nama tetap nempel di atas saat scroll
+              pinned: true,
               automaticallyImplyLeading: false,
               backgroundColor: LSColorPrimary,
               elevation: innerBoxIsScrolled ? 4 : 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
               ),
-              
-              // --- 1. TITLE (NAMA USER - TETAP MUNCUL SAAT SCROLL) ---
               title: Row(
                 children: [
                   CircleAvatar(
@@ -76,13 +77,9 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
                   ),
                 ],
               ),
-              
-              // --- 2. ACTIONS (BADGE NOTIFIKASI) ---
               actions: [
                 _buildNotificationBadge(context)
               ],
-
-              // --- 3. BACKGROUND HEADER (LOKASI & TAGLINE) ---
               flexibleSpace: FlexibleSpaceBar(
                 background: Container(
                   decoration: BoxDecoration(
@@ -94,7 +91,7 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
                     borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
                   ),
                   child: Padding(
-                    padding: EdgeInsets.fromLTRB(20, 90, 20, 20), // Padding agar tidak tertutup Title
+                    padding: EdgeInsets.fromLTRB(20, 90, 20, 20),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.end,
@@ -137,60 +134,47 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               
-              // --- 4. ACTIVE ORDER CARD ---
               _buildActiveOrderCard(),
 
-              // --- 5. GRID BAHAN & PENANGANAN (PENGGANTI LAYANAN) ---
+              // --- TITLE KATEGORI ---
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text("Spesialisasi Bahan", style: boldTextStyle(size: 18)),
-                    Text("Info Detail", style: secondaryTextStyle(size: 12)),
+                    Text("Kategori Bahan", style: boldTextStyle(size: 18)),
+                    
+                    // --- TOMBOL LIHAT SEMUA ---
+                    TextButton(
+                      onPressed: () {
+                        // Navigasi ke Halaman Semua Kategori
+                        AllCategoriesScreen().launch(context);
+                      },
+                      child: Text("Lihat Semua", style: secondaryTextStyle(size: 12, color: LSColorPrimary)),
+                    )
                   ],
                 ),
               ),
               16.height,
               
-              // Grid Manual
+              // --- GRID KATEGORI (DIBATASI 4) ---
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
                 child: Wrap(
-                  alignment: WrapAlignment.spaceEvenly,
+                  alignment: WrapAlignment.start,
                   runSpacing: 16,
                   spacing: 16,
-                  children: [
-                    _buildMaterialItem(Icons.accessibility_new, "Kulit", Colors.brown, 
-                      "Perawatan Kulit (Leather)", 
-                      "Menggunakan pembersih khusus (surface clean) lalu conditioning untuk mencegah retak[cite: 2]."),
-                    
-                    _buildMaterialItem(Icons.style, "Sutra", Colors.purple, 
-                      "Perawatan Sutra (Silk)", 
-                      "Pencucian menggunakan metode dry cleaning untuk menjaga kilau dan tekstur kain[cite: 6]."),
-                    
-                    _buildMaterialItem(Icons.all_inclusive, "Wol", Colors.grey, 
-                      "Perawatan Wol", 
-                      "Dry cleaning khusus untuk mencegah penyusutan dan menjaga bentuk serat[cite: 29]."),
-                    
-                    _buildMaterialItem(Icons.checkroom, "Gaun", Colors.pink, 
-                      "Perawatan Gaun/Chiffon", 
-                      "Metode dry cleaning untuk mempertahankan bentuk dan mencegah kusut parah[cite: 7]."),
-                      
-                    _buildMaterialItem(Icons.shopping_bag, "Denim", Colors.blue, 
-                      "Perawatan Denim", 
-                      "Wet cleaning dengan air dingin, dibalik saat dicuci untuk menjaga warna asli[cite: 3, 22]."),
-                    
-                    _buildMaterialItem(Icons.roller_skating, "Sepatu", Colors.teal, 
-                      "Perawatan Sepatu", 
-                      "Deep cleaning, unyellowing, hingga repaint untuk bahan kulit, kanvas, dan suede[cite: 46, 47]."),
-                  ],
+                  
+                  // PERUBAHAN DI SINI: gunakan .take(4)
+                  children: dataLaundry.take(4).map((kategori) {
+                    return CategoryItemComponent(category: kategori);
+                  }).toList(),
+                  
                 ),
               ),
 
               30.height,
 
-              // --- 6. PROMO BANNER (Tetap ada biar cantik) ---
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16),
                 child: Text("Promo Eksklusif", style: boldTextStyle(size: 18)),
@@ -214,7 +198,6 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
     );
   }
 
-  // --- WIDGET HELPER: NOTIFIKASI BADGE ---
   Widget _buildNotificationBadge(BuildContext context) {
     if (currentUser == null) return IconButton(icon: Icon(Icons.notifications), onPressed: null);
 
@@ -222,7 +205,7 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
       stream: FirebaseFirestore.instance
           .collection('notifications')
           .where('userId', isEqualTo: currentUser!.uid)
-          .where('isRead', isEqualTo: false) // Hitung yang belum dibaca
+          .where('isRead', isEqualTo: false)
           .snapshots(),
       builder: (context, snapshot) {
         int count = 0;
@@ -234,7 +217,6 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
             IconButton(
               icon: Icon(Icons.notifications_outlined, color: white),
               onPressed: () {
-                // Buka halaman notifikasi (Import filenya dulu di atas)
                 NotificationsFragment().launch(context);
               },
             ),
@@ -257,47 +239,6 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
     );
   }
 
-  // --- WIDGET HELPER: MATERIAL ITEM (POPUP DESKRIPSI) ---
-  Widget _buildMaterialItem(IconData icon, String label, Color color, String titleDesc, String bodyDesc) {
-    return Container(
-      width: (context.width() - 60) / 3, // 3 kolom
-      child: Column(
-        children: [
-          Container(
-            padding: EdgeInsets.all(16),
-            decoration: boxDecorationRoundedWithShadow(16, backgroundColor: Colors.white),
-            child: Icon(icon, color: color, size: 30),
-          ),
-          8.height,
-          Text(label, style: boldTextStyle(size: 12)),
-        ],
-      ).onTap(() {
-        // TAMPILKAN POPUP DESKRIPSI
-        showDialog(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            title: Row(
-              children: [
-                Icon(icon, color: color, size: 24),
-                10.width,
-                Expanded(child: Text(titleDesc, style: boldTextStyle(size: 16))),
-              ],
-            ),
-            content: Text(bodyDesc, style: primaryTextStyle(size: 14, height: 1.5)),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: Text("Mengerti", style: boldTextStyle(color: LSColorPrimary)),
-              )
-            ],
-          ),
-        );
-      }),
-    );
-  }
-
-  // --- WIDGET HELPER: ORDER AKTIF (Sama seperti sebelumnya) ---
   Widget _buildActiveOrderCard() {
     if (currentUser == null) return SizedBox();
     return StreamBuilder<QuerySnapshot>(
@@ -347,7 +288,6 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
     );
   }
 
-  // --- WIDGET HELPER: PROMO ---
   Widget _buildPromoCard(Color color, String title, String subtitle) {
     return Container(
       width: 260,
