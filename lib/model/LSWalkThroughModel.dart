@@ -3,24 +3,21 @@ import '../utils/LSImages.dart';
 class LSWalkThroughModel {
   String? img;
   String? title;
-  String? backgroundImg;
 
-  LSWalkThroughModel({this.img, this.title, this.backgroundImg});
+  LSWalkThroughModel({this.img, this.title});
 }
 
 List lsWalkThroughList = [
   LSWalkThroughModel(
-      img: LSWalk1, title: 'Choose Your Clothes', backgroundImg: LSBgWalk1),
+      img: LSIntro1, title: 'Choose Your Clothes'),
   LSWalkThroughModel(
-      img: LSWalk2, title: 'Schedule Pickup', backgroundImg: LSBgWalk2),
+      img: LSIntro2, title: 'Schedule Pickup'),
   LSWalkThroughModel(
-      img: LSWalk4,
-      title: 'Get Top Washing Facilities',
-      backgroundImg: LSBgWalk3),
+      img: LSIntro3, title: 'Get Top Washing Facilities'),
   LSWalkThroughModel(
-      img: LSWalk3, title: 'Get On-Time Delivery', backgroundImg: LSBgWalk4),
+      img: LSIntro4, title: 'Get On-Time Delivery'),
   LSWalkThroughModel(
-      img: LSWalk5,
-      title: 'Pay Later & Feel satisfied',
-      backgroundImg: LSBgWalk5),
+      img: LSIntro5, title: 'Pay Later & Feel satisfied'),
+  LSWalkThroughModel(
+      img: LSIntro6, title: 'Pay Later & Feel satisfied'),
 ];
