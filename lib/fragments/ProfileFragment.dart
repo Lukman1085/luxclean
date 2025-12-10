@@ -9,6 +9,7 @@ import '../utils/LSColors.dart';
 // Import Screen
 import 'package:laundry_service_app/screens/SignInScreen.dart';
 import 'package:laundry_service_app/screens/OnBoardingScreen.dart';
+import 'package:laundry_service_app/screens/MyVoucherScreen.dart';
 
 class LSProfileFragment extends StatefulWidget {
   static String tag = '/LSProfileFragment';
@@ -265,7 +266,8 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
               titleTextStyle: boldTextStyle(size: 16),
               trailing: Icon(Icons.arrow_forward_ios, size: 16, color: black),
               onTap: () {
-                toast("Fitur Promo belum tersedia");
+                // 2. NAVIGASI KE SCREEN VOUCHER
+                MyVoucherScreen().launch(context);
               },
             ),
             Divider(
