@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_mobx/flutter_mobx.dart'; // Opsional, tapi bagus untuk reaktivitas
 import 'package:laundry_service_app/fragments/HistoryFragment.dart';
 import 'package:laundry_service_app/fragments/HomeFragment.dart';
 import 'package:laundry_service_app/fragments/NotificationsFragment.dart';
@@ -7,6 +8,8 @@ import 'package:laundry_service_app/fragments/OrderFragment.dart';
 import 'package:laundry_service_app/utils/LSColors.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:nb_utils/nb_utils.dart'; // Import nb_utils
+import 'package:laundry_service_app/main.dart'; // PENTING: Import main untuk akses 'orderStore'
 
 class OnBoardingScreen extends StatefulWidget {
   static String tag = '/OnBoardingScreen';
@@ -21,12 +24,6 @@ class OnBoardingScreen extends StatefulWidget {
 }
 
 class OnBoardingScreenState extends State<OnBoardingScreen> {
-  void changeTab(int index) {
-    setState(() {
-      selectedIndex = index;
-    });
-  }
-
   int selectedIndex = 0;
   List<Widget> viewContainer = [];
 
@@ -68,78 +65,149 @@ class OnBoardingScreenState extends State<OnBoardingScreen> {
     ];
   }
 
+  // --- LOGIKA UTAMA PINDAH TAB (MODIFIKASI DI SINI) ---
+  void changeTab(int index) {
+    _onItemTapped(index);
+  }
+
   void _onItemTapped(int index) {
+    // Cek 1: Apakah user sedang di tab Order (Index 2)?
+    // Cek 2: Apakah Keranjang ada isinya?
+    // Cek 3: Apakah user mau pindah ke tab lain?
+    if (selectedIndex == 2 && orderStore.keranjang.isNotEmpty && index != 2) {
+      showConfirmDialogCustom(
+        context,
+        title: "Batalkan Pesanan?",
+        subTitle: "Item di keranjang akan dihapus jika Anda pindah menu.",
+        positiveText: "Ya, Pindah",
+        negativeText: "Batal",
+        dialogType: DialogType.DELETE,
+        primaryColor: Colors.red,
+        onAccept: (c) {
+          // A. Bersihkan keranjang
+          orderStore.keranjang.clear();
+          
+          // B. Pindah Tab
+          setState(() {
+            selectedIndex = index;
+          });
+        },
+      );
+    } else {
+      // Jika tidak ada masalah, pindah langsung
+      setState(() {
+        selectedIndex = index;
+      });
+    }
+  }
+
+  void resetToHome() {
+    // 1. Bersihkan keranjang
+    orderStore.keranjang.clear();
+    
+    // 2. Paksa pindah ke index 0 (Home)
     setState(() {
-      selectedIndex = index;
+      selectedIndex = 0;
     });
+  }
+
+  // --- MODIFIKASI _handleBackPress (Back Button Fisik) ---
+  Future<void> _handleBackPress() async {
+    if (selectedIndex == 2 && orderStore.keranjang.isNotEmpty) {
+      showConfirmDialogCustom(
+        context,
+        title: "Batalkan Pesanan?",
+        subTitle: "Item di keranjang akan dihapus jika Anda kembali.",
+        positiveText: "Ya, Keluar",
+        negativeText: "Batal",
+        dialogType: DialogType.DELETE,
+        primaryColor: Colors.red,
+        onAccept: (c) {
+          resetToHome(); // Panggil fungsi baru
+        },
+      );
+    } else if (selectedIndex != 0) {
+      setState(() {
+        selectedIndex = 0;
+      });
+    } else {
+      finish(context);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     Color navBackgroundColor = Color(0xFF091F5B);
 
-    return Scaffold(
-      body: viewContainer[selectedIndex],
+    // 1. Bungkus Scaffold dengan PopScope untuk menangkap Back Button
+    return PopScope(
+      canPop: false, // Matikan pop otomatis
+      onPopInvoked: (didPop) async {
+        if (didPop) return;
+        await _handleBackPress();
+      },
+      child: Scaffold(
+        body: viewContainer[selectedIndex],
 
-      // FAB
-      floatingActionButton: Container(
-        height: 65,
-        width: 65,
-        child: FloatingActionButton(
-          shape: CircleBorder(), // Bulat Sempurna
-          backgroundColor: Colors.white,
-          elevation: 5,
-          onPressed: () {
-            _onItemTapped(2);
-          },
-          child: Icon(Icons.add, size: 35, color: navBackgroundColor),
+        // FAB
+        floatingActionButton: Container(
+          height: 65,
+          width: 65,
+          child: FloatingActionButton(
+            shape: CircleBorder(),
+            backgroundColor: Colors.white,
+            elevation: 5,
+            onPressed: () {
+              // Panggil fungsi tapped yang sudah dimodifikasi
+              _onItemTapped(2); 
+            },
+            child: Icon(Icons.add, size: 35, color: navBackgroundColor),
+          ),
         ),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
 
-      // BOTTOM NAVIGATION BAR
-      bottomNavigationBar: BottomAppBar(
-        // PERUBAHAN 1: Ganti CircularNotchedRectangle dengan Custom Shape
-        shape: CircularNotchedRectangle(),
-        notchMargin: 10.0, // Jarak lengkungan
-        color: navBackgroundColor,
-        elevation: 10,
-        child: Container(
-          height: 70,
-          padding: EdgeInsets.symmetric(horizontal: 10),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              // KIRI
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // PERUBAHAN 2: Masukkan Icon Outline & Filled
-                  _buildNavItem(
-                      iconActive: Icons.home_rounded,
-                      iconInactive: Icons.home_outlined,
-                      index: 0),
-                  SizedBox(width: 30),
-                  _buildNavItem(
-                      iconActive: Icons.receipt_long_rounded,
-                      iconInactive: Icons.receipt_long_outlined,
-                      index: 1),
-                ],
-              ),
+        // BOTTOM NAVIGATION BAR
+        bottomNavigationBar: BottomAppBar(
+          shape: CircularNotchedRectangle(),
+          notchMargin: 10.0,
+          color: navBackgroundColor,
+          elevation: 10,
+          child: Container(
+            height: 70,
+            padding: EdgeInsets.symmetric(horizontal: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: <Widget>[
+                // KIRI
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildNavItem(
+                        iconActive: Icons.home_rounded,
+                        iconInactive: Icons.home_outlined,
+                        index: 0),
+                    SizedBox(width: 30),
+                    _buildNavItem(
+                        iconActive: Icons.receipt_long_rounded,
+                        iconInactive: Icons.receipt_long_outlined,
+                        index: 1),
+                  ],
+                ),
 
-              // KANAN
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildNotificationItem(3),
-                  SizedBox(width: 30),
-                  _buildNavItem(
-                      iconActive: Icons.person_rounded,
-                      iconInactive: Icons.person_outline_rounded,
-                      index: 4),
-                ],
-              ),
-            ],
+                // KANAN
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildNotificationItem(3),
+                    SizedBox(width: 30),
+                    _buildNavItem(
+                        iconActive: Icons.person_rounded,
+                        iconInactive: Icons.person_outline_rounded,
+                        index: 4),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -147,7 +215,6 @@ class OnBoardingScreenState extends State<OnBoardingScreen> {
   }
 
   // --- WIDGET HELPER: ICON BIASA ---
-  // Sekarang menerima 2 icon: Active & Inactive
   Widget _buildNavItem(
       {required IconData iconActive,
       required IconData iconInactive,
@@ -155,7 +222,7 @@ class OnBoardingScreenState extends State<OnBoardingScreen> {
     bool isActive = selectedIndex == index;
 
     return InkWell(
-      onTap: () => _onItemTapped(index),
+      onTap: () => _onItemTapped(index), // Panggil _onItemTapped
       borderRadius: BorderRadius.circular(30),
       child: Container(
         padding: EdgeInsets.all(10),
@@ -174,7 +241,6 @@ class OnBoardingScreenState extends State<OnBoardingScreen> {
                     ])
                   : null,
               child: Icon(
-                // LOGIKA GANTI ICON
                 isActive ? iconActive : iconInactive,
                 color: Colors.white,
                 size: 28,
@@ -191,7 +257,7 @@ class OnBoardingScreenState extends State<OnBoardingScreen> {
     bool isActive = selectedIndex == index;
 
     return InkWell(
-      onTap: () => _onItemTapped(index),
+      onTap: () => _onItemTapped(index), // Panggil _onItemTapped
       borderRadius: BorderRadius.circular(30),
       child: Container(
         padding: EdgeInsets.all(10),
@@ -222,7 +288,6 @@ class OnBoardingScreenState extends State<OnBoardingScreen> {
                         ])
                       : null,
                   child: Icon(
-                    // LOGIKA GANTI ICON NOTIFIKASI
                     isActive
                         ? Icons.notifications
                         : Icons.notifications_none_outlined,

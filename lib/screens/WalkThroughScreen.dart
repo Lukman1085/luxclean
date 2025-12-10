@@ -3,7 +3,6 @@ import 'package:nb_utils/nb_utils.dart';
 import 'package:laundry_service_app/main.dart';
 import 'package:laundry_service_app/model/LSWalkThroughModel.dart';
 
-// UBAH IMPORT INI SESUAI FILE LOGIN YANG KITA BUAT TADI
 import 'package:laundry_service_app/screens/SignInScreen.dart';
 
 import 'package:laundry_service_app/utils/LSColors.dart';
@@ -62,12 +61,6 @@ class WalkThroughScreenState extends State<WalkThroughScreen> {
 
                   return Stack(
                     children: [
-                      commonCacheImageWidget(
-                        data.backgroundImg.validate(),
-                        context.height() * 0.82,
-                        width: context.width(),
-                        fit: BoxFit.cover,
-                      ),
                       Container(
                         color: appStore.isDarkModeOn
                             ? Colors.transparent
@@ -76,23 +69,36 @@ class WalkThroughScreenState extends State<WalkThroughScreen> {
                         width: context.width(),
                       ),
                       Positioned(
-                        top: context.height() * 0.14,
+                        top: context.height() * 0.2, // Sedikit lebih ke atas
                         right: 0,
                         left: 0,
                         child: Column(
                           children: [
-                            commonCacheImageWidget(data.img.validate(), 120,
-                                fit: BoxFit.cover),
-                            20.height,
-                            Text(data.title.validate(),
-                                style: boldTextStyle(size: 24)),
+                            // Gambar dibuat responsif (30% dari tinggi layar)
+                            commonCacheImageWidget(
+                              data.img.validate(),
+                              context.height() * 0.3, 
+                              fit: BoxFit.contain, // Contain menjaga rasio gambar asli
+                            ),
+                            40.height, // Beri jarak lebih luas antara gambar dan teks
+                            
+                            // Judul Rata Tengah & Padding
+                            Text(
+                              data.title.validate(),
+                              style: boldTextStyle(size: 22),
+                              textAlign: TextAlign.center, // Membuat teks rata tengah
+                            ).paddingSymmetric(horizontal: 32), // Padding kiri-kanan lebih lebar
+                            
                             16.height,
-                            Text(lsWalkSubTitle,
-                                    style: secondaryTextStyle(),
-                                    textAlign: TextAlign.center)
-                                .paddingOnly(left: 8, right: 8),
+                            
+                            // Subjudul Rata Tengah & Padding
+                            Text(
+                              data.subTitle.validate(),
+                              style: secondaryTextStyle(),
+                              textAlign: TextAlign.center, // Membuat teks rata tengah
+                            ).paddingSymmetric(horizontal: 32),
                           ],
-                        ).paddingOnly(left: 8, right: 8),
+                        ),
                       )
                     ],
                   );
@@ -123,16 +129,16 @@ class WalkThroughScreenState extends State<WalkThroughScreen> {
           ),
           Container(
             height: 50,
-            width: currentIndex == 4 ? 90 : 50,
+            width: currentIndex == 5 ? 90 : 50,
             color: LSColorPrimary,
-            child: currentIndex == 4
+            child: currentIndex == 5
                 ? Text('Start'.toUpperCase(),
                         style: boldTextStyle(color: white))
                     .center()
                 : Icon(Icons.arrow_right_alt_rounded, color: white),
           ).cornerRadiusWithClipRRect(25).onTap(
             () {
-              if (currentIndex == 4) {
+              if (currentIndex == 5) {
                 // Panggil fungsi ke Login jika sudah halaman terakhir
                 goToSignIn();
               } else {

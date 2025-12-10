@@ -5,6 +5,7 @@ import 'package:nb_utils/nb_utils.dart';
 import 'package:intl/intl.dart';
 import 'package:laundry_service_app/screens/OrderDetailScreen.dart';
 import 'package:laundry_service_app/screens/OnBoardingScreen.dart';
+import 'package:laundry_service_app/utils/LSColors.dart';
 
 // Ganti nama class menjadi Fragment
 class NotificationsFragment extends StatefulWidget {
@@ -37,24 +38,40 @@ class NotificationsFragmentState extends State<NotificationsFragment> {
 
     return Scaffold(
       backgroundColor: context.scaffoldBackgroundColor,
-      // AppBar tanpa tombol back karena ini adalah Tab Utama
       appBar: AppBar(
-          title:
-              Text("Notifikasi", style: boldTextStyle(size: 18, color: white)),
-          elevation: 0,
-          backgroundColor: context.primaryColor,
-          centerTitle: true,
-          leading: IconButton(
-            icon: Icon(Icons.arrow_back, color: white),
-            onPressed: () {
-              // 1. Cari parent (OnBoardingScreen) di pohon widget
-              final mainScreenState =
-                  context.findAncestorStateOfType<OnBoardingScreenState>();
+            title: Text("Notifikasi",
+                style: boldTextStyle(size: 18, color: LSColorPrimary)), 
+            centerTitle: true,
+            
+            backgroundColor: Colors.transparent, 
+            elevation: 0,
+            automaticallyImplyLeading: false, 
 
-              // 2. Perintahkan untuk pindah ke Tab 0 (Beranda)
-              mainScreenState?.changeTab(0);
-            },
-          )),
+            leadingWidth: 80, 
+
+            leading: Padding(
+              padding: const EdgeInsets.only(top: 8.0, bottom: 8.0), 
+              child: Container(
+                decoration: BoxDecoration(
+                  color: LSColorPrimary,
+                  shape: BoxShape.circle,
+                  boxShadow: defaultBoxShadow(blurRadius: 5),
+                ),
+                child: IconButton(
+                  padding: EdgeInsets.zero,
+                  icon: Icon(Icons.arrow_back, color: white, size: 20),
+                  onPressed: () {
+                    if (Navigator.canPop(context)) {
+                      finish(context);
+                    } else {
+                      final mainScreenState = context.findAncestorStateOfType<OnBoardingScreenState>();
+                      mainScreenState?.changeTab(0);
+                    }
+                  },
+                ),
+              ),
+            ),
+          ),
       body: user == null
           ? Center(child: Text("Silakan login untuk melihat notifikasi"))
           : StreamBuilder<QuerySnapshot>(
@@ -176,10 +193,6 @@ class NotificationsFragmentState extends State<NotificationsFragment> {
                                     OrderDetailScreen(orderId: orderId),
                               ),
                             );
-                          } else {
-                            // Opsional: Jika tidak ada orderId (misal notifikasi promo umum),
-                            // kamu bisa menampilkan toast atau tidak melakukan apa-apa.
-                            // print("Notifikasi ini tidak memiliki Order ID");
                           }
                         },
                       ),
