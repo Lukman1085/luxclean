@@ -131,12 +131,13 @@ class OnBoardingScreenState extends State<OnBoardingScreen> {
               label: 'Pesan',
             ),
             BottomNavigationBarItem(
+              // HAPUS activeIcon, kita atur semuanya di sini
               icon: StreamBuilder<QuerySnapshot>(
                 stream: FirebaseFirestore.instance
                     .collection('notifications')
                     .where('userId',
                         isEqualTo: FirebaseAuth.instance.currentUser?.uid)
-                    .where('isRead', isEqualTo: false) // Cari yang BELUM dibaca
+                    .where('isRead', isEqualTo: false)
                     .snapshots(),
                 builder: (context, snapshot) {
                   int unreadCount = 0;
@@ -144,13 +145,18 @@ class OnBoardingScreenState extends State<OnBoardingScreen> {
                     unreadCount = snapshot.data!.docs.length;
                   }
 
+                  // Tentukan Status Aktif (Index 3)
+                  bool isActive = selectedIndex == 3;
+
                   return Stack(
+                    clipBehavior: Clip.none, // Agar badge tidak terpotong
                     children: [
-                      // ICON UTAMA
-                      Icon(Icons.notifications_none,
-                          size: 24,
-                          color:
-                              selectedIndex == 2 ? LSColorPrimary : lightGrey),
+                      // ICON UTAMA (Berubah Warna & Bentuk sesuai status aktif)
+                      Icon(
+                        isActive ? Icons.notifications : Icons.notifications_none,
+                        size: 24,
+                        color: isActive ? LSColorPrimary : lightGrey, // <--- LOGIKA YANG BENAR
+                      ),
 
                       // TITIK MERAH (BADGE)
                       if (unreadCount > 0)
@@ -158,16 +164,15 @@ class OnBoardingScreenState extends State<OnBoardingScreen> {
                           right: 0,
                           top: 0,
                           child: Container(
-                            padding: EdgeInsets.all(4), // Ukuran bulatan
+                            padding: EdgeInsets.all(4),
                             decoration: BoxDecoration(
                               color: Colors.red,
                               shape: BoxShape.circle,
                             ),
-                            // Opsional: Tampilkan angka
                             child: Text(unreadCount > 9 ? "9+" : "$unreadCount",
                                 style: TextStyle(
                                     color: Colors.white,
-                                    fontSize: 8,
+                                    fontSize: 7,
                                     fontWeight: FontWeight.bold)),
                           ),
                         )
@@ -175,8 +180,6 @@ class OnBoardingScreenState extends State<OnBoardingScreen> {
                   );
                 },
               ),
-              activeIcon: SvgPicture.asset(LSSale,
-                  color: LSColorPrimary, height: 24, width: 24),
               label: 'Notifikasi',
             ),
             BottomNavigationBarItem(

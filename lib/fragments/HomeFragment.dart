@@ -48,9 +48,11 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
     return Scaffold(
       backgroundColor: Color(0xFFF8F9FA),
       body: NestedScrollView(
+        // ... (Header SliverAppBar TETAP SAMA) ...
         headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
           return <Widget>[
-            SliverAppBar(
+            // ... copy kode SliverAppBar yang lama di sini ...
+             SliverAppBar(
               expandedHeight: 180, 
               floating: false,
               pinned: true,
@@ -128,6 +130,7 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
             )
           ];
         },
+        
         body: SingleChildScrollView(
           padding: EdgeInsets.only(top: 24, bottom: 80),
           child: Column(
@@ -136,45 +139,103 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
               
               _buildActiveOrderCard(),
 
-              // --- TITLE KATEGORI ---
+              // --- KATEGORI ---
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text("Kategori Bahan", style: boldTextStyle(size: 18)),
-                    
-                    // --- TOMBOL LIHAT SEMUA ---
                     TextButton(
-                      onPressed: () {
-                        // Navigasi ke Halaman Semua Kategori
-                        AllCategoriesScreen().launch(context);
-                      },
+                      onPressed: () { AllCategoriesScreen().launch(context); },
                       child: Text("Lihat Semua", style: secondaryTextStyle(size: 12, color: LSColorPrimary)),
                     )
                   ],
                 ),
               ),
               16.height,
-              
-              // --- GRID KATEGORI (DIBATASI 4) ---
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16.0),
                 child: Wrap(
                   alignment: WrapAlignment.start,
                   runSpacing: 16,
                   spacing: 16,
-                  
-                  // PERUBAHAN DI SINI: gunakan .take(4)
                   children: dataLaundry.take(4).map((kategori) {
                     return CategoryItemComponent(category: kategori);
                   }).toList(),
-                  
                 ),
               ),
 
               30.height,
 
+              // ============================================
+              // TAMBAHAN 1: CARA KERJA (HOW IT WORKS)
+              // ============================================
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: Text("Cara Kerja Kami", style: boldTextStyle(size: 18)),
+              ),
+              16.height,
+              Container(
+                margin: EdgeInsets.symmetric(horizontal: 16),
+                padding: EdgeInsets.all(20),
+                decoration: boxDecorationRoundedWithShadow(12, backgroundColor: Colors.white),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _buildStepItem("1", "Pesan", Icons.touch_app),
+                    _buildArrow(),
+                    _buildStepItem("2", "Jemput", Icons.directions_bike),
+                    _buildArrow(),
+                    _buildStepItem("3", "Proses", Icons.local_laundry_service),
+                    _buildArrow(),
+                    _buildStepItem("4", "Antar", Icons.home),
+                  ],
+                ),
+              ),
+
+              30.height,
+
+              // ============================================
+              // TAMBAHAN 2: KENAPA KAMI (ABOUT US)
+              // ============================================
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: Text("Kenapa Memilih Kami?", style: boldTextStyle(size: 18)),
+              ),
+              16.height,
+              // Menggunakan ListView horizontal untuk fitur unggulan
+              Container(
+                height: 160,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  children: [
+                    _buildFeatureCard(
+                      icon: Icons.verified_user,
+                      color: Colors.blue,
+                      title: "Spesialis Kulit",
+                      desc: "Conditioning khusus untuk mencegah jaket kulit retak." // [cite: 2, 49]
+                    ),
+                    _buildFeatureCard(
+                      icon: Icons.water_drop,
+                      color: Colors.teal,
+                      title: "Wet Cleaning",
+                      desc: "Metode basah yang aman untuk Denim & Parasut." // [cite: 3, 5]
+                    ),
+                    _buildFeatureCard(
+                      icon: Icons.dry_cleaning,
+                      color: Colors.purple,
+                      title: "Premium Dry Clean",
+                      desc: "Menjaga tekstur Sutra & Wol tetap sempurna." // [cite: 6, 29]
+                    ),
+                  ],
+                ),
+              ),
+
+              30.height,
+
+              // --- PROMO (Yang Lama) ---
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16),
                 child: Text("Promo Eksklusif", style: boldTextStyle(size: 18)),
@@ -198,7 +259,54 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
     );
   }
 
-  Widget _buildNotificationBadge(BuildContext context) {
+  // --- WIDGET HELPER BARU ---
+
+  // 1. Item Langkah (Cara Kerja)
+  Widget _buildStepItem(String number, String label, IconData icon) {
+    return Column(
+      children: [
+        Container(
+          padding: EdgeInsets.all(10),
+          decoration: BoxDecoration(color: LSColorPrimary.withOpacity(0.1), shape: BoxShape.circle),
+          child: Icon(icon, color: LSColorPrimary, size: 24),
+        ),
+        8.height,
+        Text(label, style: boldTextStyle(size: 12)),
+      ],
+    );
+  }
+
+  // 2. Panah Penghubung
+  Widget _buildArrow() {
+    return Icon(Icons.arrow_right_alt, color: Colors.grey[300]);
+  }
+
+  // 3. Kartu Fitur (About Us)
+  Widget _buildFeatureCard({required IconData icon, required Color color, required String title, required String desc}) {
+    return Container(
+      width: 150, // Lebar kartu
+      margin: EdgeInsets.only(right: 16),
+      padding: EdgeInsets.all(16),
+      decoration: boxDecorationRoundedWithShadow(12, backgroundColor: Colors.white),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: EdgeInsets.all(8),
+            decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
+            child: Icon(icon, color: color, size: 24),
+          ),
+          12.height,
+          Text(title, style: boldTextStyle(size: 14)),
+          4.height,
+          Text(desc, style: secondaryTextStyle(size: 10), maxLines: 3, overflow: TextOverflow.ellipsis),
+        ],
+      ),
+    );
+  }
+
+  // ... (Sisa Widget Helper lama: _buildNotificationBadge, _buildActiveOrderCard, _buildPromoCard TETAP SAMA) ...
+   Widget _buildNotificationBadge(BuildContext context) {
     if (currentUser == null) return IconButton(icon: Icon(Icons.notifications), onPressed: null);
 
     return StreamBuilder<QuerySnapshot>(
@@ -288,31 +396,22 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
     );
   }
 
-  // WIDGET: PROMO CARD
   Widget _buildPromoCard(Color color, String title, String subtitle) {
     return Container(
       width: 260,
       margin: EdgeInsets.only(right: 16),
-      padding: EdgeInsets.all(16),
+      padding: EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(16),
-        image: DecorationImage(
-          image: AssetImage("images/bg_pattern.png"), // Opsional: kasih pattern
-          fit: BoxFit.cover,
-          opacity: 0.1
-        )
+        boxShadow: [BoxShadow(color: color.withOpacity(0.3), blurRadius: 10, offset: Offset(0, 5))]
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(4)),
-            child: Text("Limited Offer", style: TextStyle(color: white, fontSize: 10)),
-          ),
-          8.height,
+          Icon(Icons.verified, color: Colors.white54, size: 30),
+          Spacer(),
           Text(title, style: boldTextStyle(color: white, size: 20)),
           4.height,
           Text(subtitle, style: primaryTextStyle(color: white.withOpacity(0.9), size: 14)),

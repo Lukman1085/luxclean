@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:laundry_service_app/main.dart';
-import 'package:laundry_service_app/screens/LSForgotPasswordScreen.dart';
 import 'package:laundry_service_app/screens/OnBoardingScreen.dart';
 import 'package:laundry_service_app/utils/LSColors.dart';
 import 'package:laundry_service_app/utils/LSImages.dart';

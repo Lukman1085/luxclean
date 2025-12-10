@@ -80,24 +80,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                         ],
                       ),
                       8.height,
-                      
-                      // Label Penanganan
-                      Container(
-                        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: Colors.orange.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Colors.orange.withOpacity(0.5))
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.info_outline, size: 14, color: Colors.orange),
-                            6.width,
-                            Text("Penanganan Khusus", style: secondaryTextStyle(color: Colors.orange, size: 12)),
-                          ],
-                        ),
-                      ),
+                    
                       
                       12.height,
                       
