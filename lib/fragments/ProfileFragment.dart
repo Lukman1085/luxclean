@@ -3,11 +3,12 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:nb_utils/nb_utils.dart';
 
-// Pastikan import ini sesuai dengan struktur project kamu
+// Import aset dan utils
 import '../utils/LSColors.dart';
-import '../utils/LSImages.dart';
-import '../utils/LSWidgets.dart';
+
+// Import Screen
 import 'package:laundry_service_app/screens/SignInScreen.dart';
+import 'package:laundry_service_app/screens/OnBoardingScreen.dart'; 
 
 class LSProfileFragment extends StatefulWidget {
   static String tag = '/LSProfileFragment';
@@ -32,11 +33,10 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
   }
 
   init() async {
-    // Mengatur warna status bar agar transparan/menyatu dengan header biru
     setStatusBarColor(Colors.transparent);
   }
 
-  // --- 1. LOAD DATA FIREBASE (Sama seperti sebelumnya) ---
+  // --- 1. LOAD DATA FIREBASE ---
   void _loadUserData() async {
     if (currentUser != null) {
       setState(() {
@@ -54,7 +54,7 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
           Map<String, dynamic> data = userDoc.data() as Map<String, dynamic>;
           setState(() {
             _alamat = data['alamat'] ?? "Belum diatur";
-            _noHp = data['no_hp'] ?? "Belum diatur";
+            _noHp = data['no_hp'] ?? ""; 
             if (data['nama'] != null) _nama = data['nama'];
           });
         }
@@ -64,7 +64,7 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
     }
   }
 
-  // --- 2. UPDATE DATA (Untuk Edit Nama) ---
+  // --- 2. UPDATE DATA ---
   Future<void> _updateField(String field, String value) async {
     if (currentUser == null) return;
     try {
@@ -94,6 +94,7 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
           title: Text("Ubah $title"),
           content: TextField(
             controller: controller,
+            keyboardType: fieldKey == "no_hp" ? TextInputType.phone : TextInputType.text,
             decoration: InputDecoration(
                 hintText: "Masukkan baru", border: OutlineInputBorder()),
           ),
@@ -113,7 +114,7 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
     );
   }
 
-  // --- 4. FUNGSI LOGOUT (VERSI FIX) ---
+  // --- 4. FUNGSI LOGOUT ---
   void _handleLogout() {
     showConfirmDialogCustom(
       context,
@@ -122,12 +123,8 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
       positiveText: "Ya, Keluar",
       negativeText: "Batal",
       primaryColor: Colors.red,
-
-      // PERBAIKAN UTAMA DI SINI:
-      // Logika logout dimasukkan langsung ke dalam onAccept
       onAccept: (c) async {
         await FirebaseAuth.instance.signOut();
-        // Pindah ke Halaman Login & Hapus semua history
         SignInScreen().launch(context, isNewTask: true);
       },
     );
@@ -136,7 +133,6 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // Warna background cream muda seperti di gambar
       backgroundColor: Color(0xFFFDF8F5),
       body: SingleChildScrollView(
         child: Column(
@@ -147,8 +143,7 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
               padding: EdgeInsets.only(
                   top: context.statusBarHeight + 20, bottom: 40),
               decoration: BoxDecoration(
-                color: Color.fromARGB(255, 9, 31,
-                    91), // Warna Biru Tua (Sesuaikan dengan LSColorPrimary jika sama)
+                color: Color.fromARGB(255, 9, 31, 91), 
                 borderRadius: BorderRadius.only(
                   bottomLeft: Radius.circular(30),
                   bottomRight: Radius.circular(30),
@@ -156,7 +151,7 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
               ),
               child: Column(
                 children: [
-                  // Row untuk Tombol Back (Kiri Atas)
+                  // Row untuk Tombol Back
                   Row(
                     children: [
                       Container(
@@ -166,17 +161,16 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
                           color: Colors.white,
                         ),
                         child: IconButton(
-                          icon:
-                              Icon(Icons.arrow_back, color: Color(0xFF042478)),
+                          icon: Icon(Icons.arrow_back, color: Color(0xFF042478)),
                           onPressed: () {
-                            Navigator.pop(context);
+                            OnBoardingScreen().launch(context, isNewTask: true);
                           },
                         ),
                       ),
                     ],
                   ),
 
-                  // Foto Profil di Tengah
+                  // Foto Profil
                   Container(
                     padding: EdgeInsets.all(4),
                     decoration: BoxDecoration(
@@ -190,12 +184,11 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
                                     height: 100, width: 100, fit: BoxFit.cover)
                                 .cornerRadiusWithClipRRect(60)
                             : Image.asset(
-                                'images/profile.png', // Langsung pakai string path
+                                'images/profile.png', 
                                 height: 100,
                                 width: 100,
                                 fit: BoxFit.cover,
                                 errorBuilder: (context, error, stackTrace) {
-                                  print("❌ Error loading image: $error");
                                   return CircleAvatar(
                                     radius: 50,
                                     backgroundColor: LSColorPrimary,
@@ -220,10 +213,23 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
                   ),
                   4.height,
 
-                  // Nomor HP
-                  Text(_noHp.isEmpty ? "+628xxxxxxxxxx" : _noHp,
-                      style: primaryTextStyle(
-                          color: white.withOpacity(0.8), size: 16)),
+                  // --- PERBAIKAN: Nomor HP KINI BISA DIEDIT ---
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                          _noHp.isEmpty || _noHp == "Belum diatur" 
+                              ? "+628xxxxxxxxxx" 
+                              : _noHp,
+                          style: primaryTextStyle(
+                              color: white.withOpacity(0.8), size: 16)),
+                      8.width,
+                      // Ikon Edit untuk Nomor HP
+                      Icon(Icons.edit, color: white.withOpacity(0.8), size: 16).onTap(() {
+                        _showEditDialog("Nomor Telepon", "no_hp", _noHp);
+                      })
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -235,9 +241,9 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
             SettingItemWidget(
               title: "Alamat Tersimpan",
               titleTextStyle: boldTextStyle(size: 16),
+              subTitle: _alamat, 
               trailing: Icon(Icons.arrow_forward_ios, size: 16, color: black),
               onTap: () {
-                // Tambahkan navigasi ke halaman alamat, atau edit alamat
                 _showEditDialog("Alamat", "alamat", _alamat);
               },
             ),
@@ -262,7 +268,6 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
               titleTextStyle: boldTextStyle(size: 16),
               trailing: Icon(Icons.arrow_forward_ios, size: 16, color: black),
               onTap: () {
-                // Disini bisa navigasi ke halaman Setting untuk Dark Mode dll
                 toast("Buka Pengaturan");
               },
             ),
@@ -285,14 +290,14 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
               text: "Keluar",
               color: Colors.red[700],
               textColor: white,
-              width: context.width() * 0.85, // Lebar tombol 85% layar
+              width: context.width() * 0.85,
               shapeBorder: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(15)),
               onTap: () {
                 _handleLogout();
               },
             ),
-            30.height, // Jarak bawah agar tidak mepet
+            30.height, 
           ],
         ),
       ),
