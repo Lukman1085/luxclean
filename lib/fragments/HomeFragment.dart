@@ -56,17 +56,15 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
         // ... (Header SliverAppBar TETAP SAMA) ...
         headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
           return <Widget>[
-            // ... copy kode SliverAppBar yang lama di sini ...
             SliverAppBar(
-              expandedHeight: 180,
+              expandedHeight: 220, 
               floating: false,
               pinned: true,
               automaticallyImplyLeading: false,
               backgroundColor: LSColorPrimary,
               elevation: innerBoxIsScrolled ? 4 : 0,
               shape: RoundedRectangleBorder(
-                borderRadius:
-                    BorderRadius.vertical(bottom: Radius.circular(24)),
+                borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
               ),
               title: Row(
                 children: [
@@ -76,17 +74,10 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
                     radius: 18,
                   ),
                   10.width,
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text("Halo, $displayName",
-                          style: boldTextStyle(color: white, size: 16)),
-                    ],
-                  ),
+                  Text("Halo, $displayName",
+                      style: boldTextStyle(color: white, size: 16)),
                 ],
               ),
-              actions: [_buildNotificationBadge(context)],
               flexibleSpace: FlexibleSpaceBar(
                 background: Container(
                   decoration: BoxDecoration(
@@ -95,26 +86,26 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
-                    borderRadius:
-                        BorderRadius.vertical(bottom: Radius.circular(24)),
+                    borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
                   ),
                   child: Padding(
-                    padding: EdgeInsets.fromLTRB(20, 90, 20, 20),
+                    padding: EdgeInsets.symmetric(horizontal: 20),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.end,
+                      mainAxisAlignment: MainAxisAlignment.start, 
                       children: [
+                        100.height, 
+                        
+                        // LOKASI (Sekarang jaraknya bisa kamu atur manual lewat angka di atas)
                         Container(
-                          padding:
-                              EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                           decoration: BoxDecoration(
                               color: Colors.white.withOpacity(0.2),
                               borderRadius: BorderRadius.circular(20)),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.location_on,
-                                  color: Colors.white, size: 14),
+                              Icon(Icons.location_on, color: Colors.white, size: 14),
                               4.width,
                               Text(location,
                                   style: primaryTextStyle(
@@ -122,10 +113,9 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
                             ],
                           ),
                         ),
-                        12.height,
+                        14.height,
                         Text("Ahli Perawatan Bahan Khusus",
-                            style:
-                                boldTextStyle(color: Colors.white, size: 20)),
+                            style: boldTextStyle(color: Colors.white, size: 20)),
                         Text("Kulit, Sutra, Wol, & Sepatu Premium",
                             style: secondaryTextStyle(
                                 color: Colors.white70, size: 12)),
