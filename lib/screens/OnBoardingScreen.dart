@@ -169,7 +169,7 @@ class OnBoardingScreenState extends State<OnBoardingScreen> {
         // BOTTOM NAVIGATION BAR
         bottomNavigationBar: BottomAppBar(
           shape: CircularNotchedRectangle(),
-          notchMargin: 10.0,
+          notchMargin: 15.0,
           color: navBackgroundColor,
           elevation: 10,
           child: Container(

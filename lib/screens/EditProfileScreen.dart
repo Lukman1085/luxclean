@@ -1,6 +1,9 @@
+import 'dart:io'; // Import IO untuk File
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart'; // Import Storage
+import 'package:image_picker/image_picker.dart'; // Import Image Picker
 import 'package:nb_utils/nb_utils.dart';
 import 'package:laundry_service_app/utils/LSColors.dart';
 import 'package:laundry_service_app/screens/OnBoardingScreen.dart';
@@ -13,11 +16,11 @@ class EditProfileScreen extends StatefulWidget {
 class _EditProfileScreenState extends State<EditProfileScreen> {
   User? currentUser = FirebaseAuth.instance.currentUser;
   
-  // Controller untuk input teks
   TextEditingController nameCont = TextEditingController();
   TextEditingController phoneCont = TextEditingController();
   
   bool isLoading = false;
+  File? _imageFile; // Variabel untuk menyimpan file gambar yang dipilih
 
   @override
   void initState() {
@@ -30,11 +33,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _loadCurrentData();
   }
 
-  // Ambil data lama untuk diisi ke text field
   void _loadCurrentData() async {
     if (currentUser != null) {
       nameCont.text = currentUser!.displayName ?? "";
-      
       var doc = await FirebaseFirestore.instance.collection('users').doc(currentUser!.uid).get();
       if (doc.exists) {
         setState(() {
@@ -45,36 +46,95 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     }
   }
 
-  // Fungsi Simpan Perubahan
+  // --- FUNGSI AMBIL GAMBAR DARI GALERI ---
+  Future<void> _pickImage() async {
+    final ImagePicker _picker = ImagePicker();
+    
+    // Tampilkan Dialog Pilihan (Kamera / Galeri)
+    showModalBottomSheet(
+      context: context,
+      builder: (BuildContext context) {
+        return SafeArea(
+          child: Wrap(
+            children: <Widget>[
+              ListTile(
+                leading: Icon(Icons.photo_library),
+                title: Text('Ambil dari Galeri'),
+                onTap: () async {
+                  final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
+                  if (image != null) {
+                    setState(() {
+                      _imageFile = File(image.path);
+                    });
+                  }
+                  Navigator.of(context).pop();
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.photo_camera),
+                title: Text('Ambil dari Kamera'),
+                onTap: () async {
+                  final XFile? image = await _picker.pickImage(source: ImageSource.camera);
+                  if (image != null) {
+                    setState(() {
+                      _imageFile = File(image.path);
+                    });
+                  }
+                  Navigator.of(context).pop();
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   Future<void> _saveProfile() async {
-    setState(() {
-      isLoading = true;
-    });
+    if (nameCont.text.isEmpty) { toast("Nama tidak boleh kosong"); return; }
+    
+    setState(() => isLoading = true);
 
     try {
       if (currentUser != null) {
-        // 1. Update Display Name di Auth (Login Data)
-        await currentUser!.updateDisplayName(nameCont.text);
+        String? photoUrl = currentUser!.photoURL;
 
-        // 2. Update Data di Firestore (Database)
+        // 1. JIKA ADA GAMBAR BARU, UPLOAD KE FIREBASE STORAGE
+        if (_imageFile != null) {
+          // Buat referensi path: profile_photos/UID.jpg
+          final storageRef = FirebaseStorage.instance
+              .ref()
+              .child('profile_photos')
+              .child('${currentUser!.uid}.jpg');
+
+          // Upload File
+          await storageRef.putFile(_imageFile!);
+          
+          // Ambil Link Download URL
+          photoUrl = await storageRef.getDownloadURL();
+        }
+
+        // 2. UPDATE DISPLAY NAME & PHOTO URL DI AUTH
+        await currentUser!.updateDisplayName(nameCont.text);
+        if (photoUrl != null) {
+          await currentUser!.updatePhotoURL(photoUrl);
+        }
+
+        // 3. UPDATE DATA DI FIRESTORE
         await FirebaseFirestore.instance.collection('users').doc(currentUser!.uid).set({
           'nama': nameCont.text,
           'no_hp': phoneCont.text,
+          'photo_url': photoUrl, // Simpan link foto juga di database
           'updatedAt': DateTime.now().toString(),
         }, SetOptions(merge: true));
 
-        // 3. Update Foto (LOGIKA UPLOAD FOTO DISINI)
-        // Jika kamu pakai image_picker & firebase_storage, masukkan kodenya di sini.
-
         toast("Profil berhasil diperbarui!");
-        finish(context, true); // Kembali ke halaman sebelumnya dengan sinyal 'true'
+        finish(context, true); 
       }
     } catch (e) {
       toast("Gagal menyimpan: $e");
     } finally {
-      setState(() {
-        isLoading = false;
-      });
+      setState(() => isLoading = false);
     }
   }
 
@@ -88,7 +148,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         centerTitle: true,
         title: Text("Edit Profil", style: boldTextStyle(size: 18)),
         leadingWidth: 80, 
-
         leading: Padding(
           padding: const EdgeInsets.only(top: 8.0, bottom: 8.0), 
           child: Container(
@@ -105,7 +164,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   finish(context);
                 } else {
                   final mainScreenState = context.findAncestorStateOfType<OnBoardingScreenState>();
-                  mainScreenState?.changeTab(0);
+                  mainScreenState?.changeTab(0); // Ganti tab di OnBoardingScreen jika perlu
                 }
               },
             ),
@@ -117,6 +176,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         child: Column(
           children: [
             20.height,
+            
             // --- BAGIAN EDIT FOTO ---
             Stack(
               alignment: Alignment.bottomRight,
@@ -126,24 +186,30 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   child: CircleAvatar(
                     radius: 60,
                     backgroundColor: Colors.grey[100],
-                    backgroundImage: currentUser?.photoURL != null
-                        ? NetworkImage(currentUser!.photoURL!)
-                        : null,
-                    child: currentUser?.photoURL == null
+                    // Logika Tampilan:
+                    // 1. Jika User baru ambil foto (_imageFile ada) -> Tampilkan File Lokal
+                    // 2. Jika tidak, Tampilkan Foto dari Firebase (currentUser.photoURL)
+                    // 3. Jika tidak ada semua -> Tampilkan Icon Person
+                    backgroundImage: _imageFile != null
+                        ? FileImage(_imageFile!) as ImageProvider
+                        : (currentUser?.photoURL != null
+                            ? NetworkImage(currentUser!.photoURL!)
+                            : null),
+                    child: (_imageFile == null && currentUser?.photoURL == null)
                         ? Icon(Icons.person, size: 60, color: Colors.grey)
                         : null,
                   ),
                 ),
                 // Tombol Kamera Kecil
-                Container(
-                  margin: EdgeInsets.only(right: 4, bottom: 4),
-                  padding: EdgeInsets.all(8),
-                  decoration: BoxDecoration(color: LSColorPrimary, shape: BoxShape.circle, border: Border.all(color: white, width: 2)),
-                  child: Icon(Icons.camera_alt, color: white, size: 16),
-                ).onTap(() {
-                  toast("Fitur ganti foto butuh package image_picker");
-                  // Disini panggil fungsi _pickImage();
-                }),
+                GestureDetector(
+                  onTap: _pickImage, // Panggil fungsi ambil gambar
+                  child: Container(
+                    margin: EdgeInsets.only(right: 4, bottom: 4),
+                    padding: EdgeInsets.all(8),
+                    decoration: BoxDecoration(color: LSColorPrimary, shape: BoxShape.circle, border: Border.all(color: white, width: 2)),
+                    child: Icon(Icons.camera_alt, color: white, size: 16),
+                  ),
+                ),
               ],
             ),
             30.height,
@@ -173,7 +239,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
             // --- TOMBOL SIMPAN ---
             AppButton(
-              text: isLoading ? "Menyimpan..." : "Simpan Perubahan",
+              text: isLoading ? "Mengunggah..." : "Simpan Perubahan",
               color: LSColorPrimary,
               textColor: white,
               width: context.width(),
