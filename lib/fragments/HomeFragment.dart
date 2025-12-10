@@ -68,10 +68,18 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
               ),
               title: Row(
                 children: [
+                  // Ganti CircleAvatar di title SliverAppBar dengan ini:
                   CircleAvatar(
-                    backgroundColor: Colors.white24,
-                    child: Icon(Icons.person, color: white, size: 20),
                     radius: 18,
+                    backgroundColor: Colors.white24,
+                    // Mengambil foto dari Firebase Auth
+                    backgroundImage: currentUser?.photoURL != null 
+                        ? NetworkImage(currentUser!.photoURL!) 
+                        : null,
+                    // Jika foto null, tampilkan ikon default
+                    child: currentUser?.photoURL == null 
+                        ? Icon(Icons.person, color: white, size: 20) 
+                        : null,
                   ),
                   10.width,
                   Text("Halo, $displayName",
@@ -240,7 +248,6 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
 
               30.height,
 
-              // --- PROMO (Yang Lama) ---
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16),
                 child: Text("Promo Eksklusif", style: boldTextStyle(size: 18)),

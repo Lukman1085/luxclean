@@ -135,7 +135,7 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFFFDF8F5),
+      backgroundColor: Color(0xFFF8F9FA),
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -180,32 +180,21 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
                   ),
 
                   // Foto Profil
+                  // Ganti Container Foto Profil dengan kode yang lebih bersih ini:
                   Container(
                     padding: EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                        shape: BoxShape.circle, color: Colors.white24),
-                    child: Container(
-                        padding: EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                            shape: BoxShape.circle, color: Colors.white),
-                        child: currentUser?.photoURL != null
-                            ? Image.network(currentUser!.photoURL!,
-                                    height: 100, width: 100, fit: BoxFit.cover)
-                                .cornerRadiusWithClipRRect(60)
-                            : Image.asset(
-                                'images/profile.png',
-                                height: 100,
-                                width: 100,
-                                fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) {
-                                  return CircleAvatar(
-                                    radius: 50,
-                                    backgroundColor: LSColorPrimary,
-                                    child: Icon(Icons.person,
-                                        size: 40, color: Colors.white),
-                                  );
-                                },
-                              ).cornerRadiusWithClipRRect(60)),
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white24),
+                    child: CircleAvatar(
+                      radius: 50,
+                      backgroundColor: white,
+                      // Sumber data yang sama (Firebase Auth)
+                      backgroundImage: currentUser?.photoURL != null 
+                          ? NetworkImage(currentUser!.photoURL!) 
+                          : null,
+                      child: currentUser?.photoURL == null 
+                          ? Icon(Icons.person, size: 40, color: LSColorPrimary) 
+                          : null,
+                    ),
                   ),
                   16.height,
 
@@ -215,9 +204,6 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
                     children: [
                       Text(_nama, style: boldTextStyle(color: white, size: 20)),
                       8.width,
-                      Icon(Icons.edit, color: white, size: 18).onTap(() {
-                        _showEditDialog("Nama Lengkap", "nama", _nama);
-                      })
                     ],
                   ),
                   4.height,
@@ -233,11 +219,6 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
                           style: primaryTextStyle(
                               color: white.withOpacity(0.8), size: 16)),
                       8.width,
-                      // Ikon Edit untuk Nomor HP
-                      Icon(Icons.edit, color: white.withOpacity(0.8), size: 16)
-                          .onTap(() {
-                        _showEditDialog("Nomor Telepon", "no_hp", _noHp);
-                      })
                     ],
                   ),
                 ],
@@ -247,27 +228,26 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
             // ================= MENU LIST BODY =================
             20.height,
 
-            // Item 1: Alamat Tersimpan
+            // Item 1: Edit Profil
             SettingItemWidget(
-              title: "Alamat Tersimpan",
+              title: "Edit Profil",
               titleTextStyle: boldTextStyle(size: 16),
-              subTitle: _alamat,
               trailing: Icon(Icons.arrow_forward_ios, size: 16, color: black),
               onTap: () {
-                _showEditDialog("Alamat", "alamat", _alamat);
+                toast("Buka Pengaturan");
               },
             ),
             Divider(
                 height: 0, thickness: 1, color: Colors.grey.withOpacity(0.2)),
 
-            // Item 2: Promo & Voucher Saya
+            // Item 2: Alamat Tersimpan
             SettingItemWidget(
-              title: "Promo & Voucher Saya",
+              title: "Alamat Saya",
               titleTextStyle: boldTextStyle(size: 16),
+              subTitle: _alamat,
               trailing: Icon(Icons.arrow_forward_ios, size: 16, color: black),
               onTap: () {
-                // 2. NAVIGASI KE SCREEN VOUCHER
-                MyVoucherScreen().launch(context);
+                _showEditDialog("Alamat", "alamat", _alamat);
               },
             ),
             Divider(
