@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:laundry_service_app/main.dart';
-import 'package:laundry_service_app/screens/OnBoardingScreen.dart';
 import 'package:laundry_service_app/utils/LSColors.dart';
-import 'package:laundry_service_app/utils/LSImages.dart';
 import 'package:laundry_service_app/utils/LSWidgets.dart';
 import 'package:nb_utils/nb_utils.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:laundry_service_app/model/VoucherModel.dart';
 
 class SignUpScreen extends StatefulWidget {
   @override
@@ -59,7 +57,28 @@ class SignUpScreenState extends State<SignUpScreen> {
       });
       print("✅ [5] Data berhasil masuk Firestore!");
 
-      toast("Akun Berhasil Dibuat!");
+// --- 3. BERIKAN VOUCHER GRATIS (LOGIKA BARU) ---
+      // Kita pakai 'Batch' agar proses simpan 4 voucher terjadi sekaligus (Cepat)
+      WriteBatch batch = FirebaseFirestore.instance.batch();
+
+      // Referensi koleksi 'vouchers' milik user ini
+      CollectionReference voucherRef = FirebaseFirestore.instance
+          .collection('users')
+          .doc(userCredential.user!.uid)
+          .collection('vouchers');
+
+      // Loop semua voucher default dan masukkan ke batch
+      for (var voucher in defaultVouchers) {
+        // Kita buat Dokumen baru dengan ID voucher (V1, V2, dst)
+        DocumentReference docRef = voucherRef.doc(voucher.id);
+        batch.set(docRef, voucher.toMap());
+      }
+
+      // Jalankan simpan batch
+      await batch.commit();
+      // ------------------------------------------------
+
+      toast("Akun Berhasil Dibuat! Voucher telah ditambahkan.");
       finish(context);
     } on FirebaseAuthException catch (e) {
       // INI AKAN MENANGKAP ERROR FIREBASE
