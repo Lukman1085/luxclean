@@ -9,15 +9,18 @@ class LSWalkThroughModel {
 
 List lsWalkThroughList = [
   LSWalkThroughModel(
-      img: LSIntro1, title: 'Choose Your Clothes'),
+      img: LSIntro1, title: 'Selamat Datang di Luxclean'),
   LSWalkThroughModel(
-      img: LSIntro2, title: 'Schedule Pickup'),
+      img: LSIntro2, title: 'Perawatan Ekslusif Untuk Pakaian Anda'),
   LSWalkThroughModel(
-      img: LSIntro3, title: 'Get Top Washing Facilities'),
+      img: LSIntro3,
+      title: 'Atur Pesanan Laundry dalam Genggaman'),
   LSWalkThroughModel(
-      img: LSIntro4, title: 'Get On-Time Delivery'),
+      img: LSIntro4, title: 'Pantau status Laundry Kapan Saja'),
   LSWalkThroughModel(
-      img: LSIntro5, title: 'Pay Later & Feel satisfied'),
+      img: LSIntro5,
+      title: 'Telusuri History Pesanan Anda'),
   LSWalkThroughModel(
-      img: LSIntro6, title: 'Pay Later & Feel satisfied'),
+      img:  LSBgWalk1,
+      title: 'Siap Memulai?'),
 ];
