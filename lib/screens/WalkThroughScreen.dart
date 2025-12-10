@@ -80,7 +80,7 @@ class WalkThroughScreenState extends State<WalkThroughScreen> {
                         left: 0,
                         child: Column(
                           children: [
-                            commonCacheImageWidget(data.img.validate(), 120,
+                            commonCacheImageWidget(data.img.validate(), 350,
                                 fit: BoxFit.cover),
                             20.height,
                             Text(data.title.validate(),
