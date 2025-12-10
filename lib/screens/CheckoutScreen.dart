@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:nb_utils/nb_utils.dart';
 import 'package:laundry_service_app/model/ListBahan.dart';
-import 'package:laundry_service_app/utils/NumFormat.dart';
+import 'package:laundry_service_app/utils/NumFormat.dart'; // Pastikan path benar
 import 'PaymentSandboxScreen.dart';
 import 'package:laundry_service_app/store/AppStore.dart';
-import 'package:laundry_service_app/screens/OnBoardingScreen.dart'; // Ganti dengan path OnBoarding kamu
-import 'package:laundry_service_app/main.dart'; // Pastikan orderStore ada di sini
+import 'package:laundry_service_app/screens/OnBoardingScreen.dart'; // Ganti path sesuai strukturmu
+import 'package:laundry_service_app/main.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart'; // WAJIB ADA
+import 'package:firebase_auth/firebase_auth.dart';
+
+import 'package:laundry_service_app/model/VoucherModel.dart';
 
 class CheckoutScreen extends StatefulWidget {
   final List<BahanModel> itemsTerpilih;
@@ -20,14 +22,17 @@ class CheckoutScreen extends StatefulWidget {
 }
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
-  // Variabel State
   DateTime? _tglJemput;
   String? _selectedPaymentMethod;
 
-  // Variabel Lokal (Default sementara loading)
-  String _alamatUser = "Sedang memuat alamat...";
-  String _nomorTelpon = "Sedang memuat nomor...";
-  String _namaUser = "User"; // Tambahan untuk data order
+  // Data User
+  String _alamatUser = "Sedang memuat...";
+  String _nomorTelpon = "Sedang memuat...";
+  String _namaUser = "User";
+
+  // --- LOGIKA BIAYA ---
+  final int biayaAntar = 10000; // Biaya Kurir Wajib
+  VoucherModel? _selectedVoucher; // Voucher yang sedang dipakai
 
   final List<String> _listMetodeBayar = [
     "QRIS / E-Wallet",
@@ -41,81 +46,62 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     _loadUserProfile();
   }
 
-  // 1. AMBIL DATA DARI PROFIL (HANYA SEKALI SAAT BUKA)
   void _loadUserProfile() async {
     User? currentUser = FirebaseAuth.instance.currentUser;
-
     if (currentUser != null) {
       try {
         DocumentSnapshot userDoc = await FirebaseFirestore.instance
             .collection('users')
             .doc(currentUser.uid)
             .get();
-
         if (userDoc.exists) {
           Map<String, dynamic> data = userDoc.data() as Map<String, dynamic>;
           setState(() {
-            // Masukkan data Database ke Variabel Lokal
-            _alamatUser = data['alamat'];
-
-            _nomorTelpon = data['no_hp'];
-
+            _alamatUser = data['alamat'] ?? "";
+            _nomorTelpon = data['no_hp'] ?? "";
             _namaUser = data['nama'] ?? "User Tamu";
           });
         }
       } catch (e) {
-        toast("Gagal memuat profil: $e");
+        toast("Gagal load profil: $e");
       }
     }
   }
 
-  // 2. FUNGSI EDIT LOKAL (TIDAK UBAH PROFIL ASLI)
+  // --- 2. EDIT ALAMAT/HP VIA DIALOG ---
   void _showEditDialog(String title, bool isAddress) {
-    // Isi text field dengan data yang ada sekarang
-    TextEditingController tempController =
-        TextEditingController(text: isAddress ? _alamatUser : _nomorTelpon);
+    TextEditingController tempController = TextEditingController(
+        text: (isAddress ? _alamatUser : _nomorTelpon) == "Sedang memuat..."
+            ? ""
+            : (isAddress ? _alamatUser : _nomorTelpon));
 
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
           title: Text("Ubah $title"),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text("Perubahan ini hanya berlaku untuk pesanan ini saja.",
-                  style: TextStyle(fontSize: 12, color: Colors.grey)),
-              SizedBox(height: 10),
-              TextField(
-                controller: tempController,
-                maxLines: isAddress ? 3 : 1,
-                keyboardType:
-                    isAddress ? TextInputType.multiline : TextInputType.phone,
-                decoration: InputDecoration(
-                  border: OutlineInputBorder(),
-                  hintText: "Masukkan $title baru",
-                ),
-              ),
-            ],
+          content: TextField(
+            controller: tempController,
+            maxLines: isAddress ? 3 : 1,
+            keyboardType:
+                isAddress ? TextInputType.multiline : TextInputType.phone,
+            decoration: InputDecoration(
+                hintText: "Masukkan baru", border: OutlineInputBorder()),
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text("Batal"),
-            ),
+                onPressed: () => Navigator.pop(context), child: Text("Batal")),
             ElevatedButton(
               onPressed: () {
-                // HANYA UPDATE VARIABEL LOKAL (setState)
                 setState(() {
-                  if (isAddress) {
+                  if (isAddress)
                     _alamatUser = tempController.text;
-                  } else {
+                  else
                     _nomorTelpon = tempController.text;
-                  }
                 });
                 Navigator.pop(context);
               },
-              child: Text("Gunakan"),
+              child: Text("Simpan"),
             )
           ],
         );
@@ -123,7 +109,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     );
   }
 
-  int get totalBayar {
+  // --- 3. LOGIKA HITUNG HARGA ---
+
+  // A. Total Harga Barang Saja
+  int get subTotalBarang {
     int total = 0;
     for (var item in widget.itemsTerpilih) {
       total += (item.harga * item.jumlah);
@@ -131,103 +120,221 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     return total;
   }
 
+  // B. Hitung Diskon
+  int get hitungDiskon {
+    if (_selectedVoucher == null) return 0;
+
+    switch (_selectedVoucher!.type) {
+      case VoucherType.persen:
+        // Hitung % dari harga barang
+        return (subTotalBarang * _selectedVoucher!.value / 100).round();
+      case VoucherType.nominal:
+        // Potongan langsung 5000
+        return _selectedVoucher!.value;
+      case VoucherType.gratisOngkir:
+        // Potong biaya antar
+        return biayaAntar;
+      default:
+        return 0;
+    }
+  }
+
+  // C. Grand Total (Barang + Ongkir - Diskon)
+  int get grandTotal {
+    int total = subTotalBarang + biayaAntar - hitungDiskon;
+    return total < 0 ? 0 : total; // Mencegah minus
+  }
+
+  // --- 4. DIALOG PILIH VOUCHER ---
+  // DIALOG PILIH VOUCHER (VERSI FIREBASE)
+  void _showVoucherDialog() {
+    User? user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    showModalBottomSheet(
+      context: context,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (context) {
+        return Container(
+          padding: EdgeInsets.all(16),
+          // Gunakan StreamBuilder untuk ambil voucher user real-time
+          child: StreamBuilder<QuerySnapshot>(
+            stream: FirebaseFirestore.instance
+                .collection('users')
+                .doc(user.uid)
+                .collection('vouchers')
+                .snapshots(),
+            builder: (context, snapshot) {
+              // 1. Loading
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return Center(child: CircularProgressIndicator());
+              }
+              
+              // 2. Data Kosong (Sudah terpakai semua)
+              if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                return Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.sentiment_dissatisfied, size: 50, color: Colors.grey),
+                      Text("Wah, voucher kamu sudah habis!", style: secondaryTextStyle()),
+                    ],
+                  ),
+                );
+              }
+
+              // 3. Ada Data -> Convert jadi List<VoucherModel>
+              List<VoucherModel> myVouchers = snapshot.data!.docs.map((doc) {
+                return VoucherModel.fromMap(doc.data() as Map<String, dynamic>);
+              }).toList();
+
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text("Pilih Voucher Kamu (${myVouchers.length})", style: boldTextStyle(size: 18)),
+                  16.height,
+                  Expanded(
+                    child: ListView.builder(
+                      itemCount: myVouchers.length,
+                      itemBuilder: (ctx, index) {
+                        VoucherModel voucher = myVouchers[index];
+                        return Card(
+                          elevation: 0,
+                          color: Colors.blue.withOpacity(0.05),
+                          margin: EdgeInsets.only(bottom: 10),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12), 
+                            side: BorderSide(color: Colors.blue.withOpacity(0.3))
+                          ),
+                          child: ListTile(
+                            leading: Icon(Icons.confirmation_number_outlined, color: Colors.blue),
+                            title: Text(voucher.title, style: boldTextStyle(size: 14)),
+                            subtitle: Text(voucher.desc, style: secondaryTextStyle(size: 12)),
+                            trailing: Radio<String>( // Pakai ID sebagai value agar unik
+                              value: voucher.id,
+                              groupValue: _selectedVoucher?.id,
+                              onChanged: (val) {
+                                setState(() => _selectedVoucher = voucher);
+                                Navigator.pop(context);
+                                toast("Voucher diterapkan!");
+                              },
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  if (_selectedVoucher != null)
+                    SizedBox(
+                      width: double.infinity,
+                      child: TextButton(
+                        onPressed: () {
+                          setState(() => _selectedVoucher = null);
+                          Navigator.pop(context);
+                          toast("Voucher dilepas");
+                        },
+                        child: Text("Hapus Voucher", style: boldTextStyle(color: Colors.red)),
+                      ),
+                    )
+                ],
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+
+  // --- 5. PROSES BAYAR ---
   void _lanjutKePembayaran() async {
-    // Validasi Input
-    if (_alamatUser.isEmpty || _alamatUser.contains("belum diatur")) {
-      toast("Mohon lengkapi alamat pengiriman");
+    if (_alamatUser.isEmpty || _alamatUser.contains("memuat")) {
+      toast("Isi alamat dulu");
       return;
     }
-    if (_nomorTelpon.isEmpty || _nomorTelpon.contains("belum diatur")) {
-      toast("Mohon lengkapi nomor telepon");
+    if (_nomorTelpon.isEmpty || _nomorTelpon.contains("memuat")) {
+      toast("Isi no telpon dulu");
       return;
     }
     if (_tglJemput == null) {
-      toast("Mohon pilih tanggal penjemputan!");
+      toast("Pilih tanggal jemput");
       return;
     }
     if (_selectedPaymentMethod == null) {
-      toast("Mohon pilih metode pembayaran!");
+      toast("Pilih metode bayar");
       return;
     }
 
     try {
-      // Masuk ke Halaman Bayar (Sandbox)
+      // Masuk ke Sandbox dengan GRAND TOTAL
       final result = await Navigator.push(
         context,
         MaterialPageRoute(
           builder: (context) => PaymentSandboxScreen(
-            totalTagihan: totalBayar,
+            totalTagihan: grandTotal,
             orderId: "ORD-${DateTime.now().millisecondsSinceEpoch}",
           ),
         ),
       );
 
-      // Cek Hasil Pembayaran
       if (result == true) {
-        // --- PEMBAYARAN SUKSES ---
-        User? user = FirebaseAuth.instance.currentUser;
-
-        // A. SIAPKAN DATA UNTUK FIREBASE
-        List<Map<String, dynamic>> itemsJson = widget.itemsTerpilih.map((item) {
-          return {
-            'nama': item.nama,
-            'harga': item.harga,
-            'jumlah': item.jumlah,
-            'kategori': item.kategori,
-            'imagePath': item.imagePath,
-          };
-        }).toList();
-
-        // B. SIMPAN KE FIREBASE (COLLECTION 'orders')
         showDialog(
             context: context,
             barrierDismissible: false,
             builder: (c) => Center(child: CircularProgressIndicator()));
 
+        List<Map<String, dynamic>> itemsJson = widget.itemsTerpilih
+            .map((item) => {
+                  'nama': item.nama,
+                  'harga': item.harga,
+                  'jumlah': item.jumlah,
+                  'kategori': item.kategori,
+                  'imagePath': item.imagePath
+                })
+            .toList();
+
         await FirebaseFirestore.instance.collection('orders').add({
-          'user_id': user?.uid ?? "tamu",
+          'user_id': FirebaseAuth.instance.currentUser?.uid ?? "tamu",
           'nama_penerima': _namaUser,
-          'alamat':
-              _alamatUser, // Menggunakan alamat yang mungkin sudah diedit user
-          'no_hp':
-              _nomorTelpon, // Menggunakan no hp yang mungkin sudah diedit user
+          'alamat': _alamatUser,
+          'no_hp': _nomorTelpon,
           'tgl_pesanan': DateTime.now().toIso8601String(),
           'tgl_jemput': _tglJemput!.toIso8601String(),
           'metode_bayar': _selectedPaymentMethod,
-          'total_harga': totalBayar,
+
+          // DETAIL BIAYA DISIMPAN
+          'subtotal': subTotalBarang,
+          'biaya_antar': biayaAntar,
+          'diskon': hitungDiskon,
+          'voucher_name': _selectedVoucher?.title ?? "-",
+          'total_harga': grandTotal,
+
           'status': "Menunggu Konfirmasi",
           'items': itemsJson,
         });
 
+        if (_selectedVoucher != null) {
+           await FirebaseFirestore.instance
+               .collection('users')
+               .doc(FirebaseAuth.instance.currentUser!.uid)
+               .collection('vouchers')
+               .doc(_selectedVoucher!.id) // Hapus berdasarkan ID Voucher (V1, V2...)
+               .delete();
+        }
+
         Navigator.pop(context); // Tutup loading
-
-        // C. BERSIHKAN KERANJANG
         orderStore.clearKeranjang();
-
-        // D. NAVIGASI KE HISTORY
         Navigator.pushAndRemoveUntil(
             context,
             MaterialPageRoute(
-                builder: (context) => OnBoardingScreen(
-                      // Ganti sesuai nama file onboarding kamu
-                      showSuccessDialog: true,
-                      initialIndex: 1,
-                    )),
+                builder: (context) =>
+                    OnBoardingScreen(showSuccessDialog: true, initialIndex: 1)),
             (route) => false);
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content: Text("Pembayaran dibatalkan"),
-              backgroundColor: Colors.orange),
-        );
+        toast("Pembayaran dibatalkan");
       }
     } catch (e) {
-      print("Error simpan ke firebase: $e");
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-            content: Text("Gagal menyimpan pesanan: $e"),
-            backgroundColor: Colors.red),
-      );
+      toast("Error: $e");
     }
   }
 
@@ -239,12 +346,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       firstDate: now,
       lastDate: now.add(Duration(days: 14)),
     );
-
-    if (picked != null && picked != _tglJemput) {
-      setState(() {
-        _tglJemput = picked;
-      });
-    }
+    if (picked != null) setState(() => _tglJemput = picked);
   }
 
   @override
@@ -252,199 +354,145 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     return Scaffold(
       backgroundColor: context.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: Text("Ringkasan Pesanan"),
-        backgroundColor: context.cardColor,
-        elevation: 1,
-        iconTheme: IconThemeData(),
-      ),
+          title: Text("Ringkasan Pesanan"),
+          backgroundColor: context.cardColor,
+          elevation: 1),
       body: SingleChildScrollView(
         padding: EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // --- SECTION 1: ALAMAT ---
-            Text("Alamat Penjemputan",
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-            SizedBox(height: 8),
-
-            GestureDetector(
-              onTap: () =>
-                  _alamatUser == "" ? _showEditDialog("Alamat", true) : null,
-              child: Container(
-                width: double.infinity,
-                padding: EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: context.cardColor,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.grey.shade300),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Icon(Icons.location_on, color: Colors.blue, size: 28),
-                    SizedBox(width: 10),
-
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(height: 4),
-                          // MENAMPILKAN VARIABEL LOKAL
-                          Text(
-                            _alamatUser == ""
-                                ? "Klik untuk mengatur alamat"
-                                : _alamatUser,
-                            style: TextStyle(
-                                fontSize: 15, color: Colors.grey[700]),
-                            textAlign: TextAlign.left,
-                            softWrap: true,
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    // TOMBOL EDIT ALAMAT
-                    IconButton(
-                        onPressed: () {
-                          // Panggil dialog edit alamat
-                          _showEditDialog("Alamat", true);
-                        },
-                        icon: Icon(Icons.edit, color: Colors.blueAccent)),
-                  ],
-                ),
+            // --- ALAMAT ---
+            Text("Alamat Penjemputan", style: boldTextStyle(size: 16)),
+            8.height,
+            Container(
+              padding: EdgeInsets.all(12),
+              decoration: boxDecorationRoundedWithShadow(8,
+                  backgroundColor: context.cardColor),
+              child: Row(
+                children: [
+                  Icon(Icons.location_on, color: Colors.blue),
+                  10.width,
+                  Expanded(
+                      child: Text(
+                          _alamatUser.isEmpty
+                              ? "Klik untuk isi alamat"
+                              : _alamatUser,
+                          style: primaryTextStyle(),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis)),
+                  IconButton(
+                      icon: Icon(Icons.edit, color: Colors.blue),
+                      onPressed: () => _showEditDialog("Alamat", true))
+                ],
               ),
-            ),
+            ).onTap(() => _showEditDialog("Alamat", true)),
 
-            SizedBox(height: 15),
+            16.height,
 
-            Text("Nomor Telpon",
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-            SizedBox(height: 4),
-            GestureDetector(
-              onTap: () => _nomorTelpon == ""
-                  ? _showEditDialog("Nomor Telepon", false)
-                  : null,
-              child: Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: context.cardColor,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.grey.shade300),
-                  ),
-                  padding:
-                      EdgeInsets.only(left: 16, right: 16, top: 5, bottom: 5),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Icon(Icons.phone, color: Colors.blue, size: 28),
-                      SizedBox(width: 10),
-                      // MENAMPILKAN VARIABEL LOKAL
-                      Expanded(
-                          child: Text(
-                        _nomorTelpon == ""
-                            ? "Klik untuk mengatur nomor telepon"
-                            : _nomorTelpon,
-                        style: TextStyle(
-                            fontSize: _nomorTelpon == "" ? 13 : 15,
-                            color: Colors.grey[700],
-                            letterSpacing: 1.8),
-                      )),
-                      // TOMBOL EDIT HP
-                      IconButton(
-                          onPressed: () {
-                            // Panggil dialog edit HP
-                            _showEditDialog("Nomor Telepon", false);
-                          },
-                          icon: Icon(Icons.edit, color: Colors.blueAccent)),
-                    ],
-                  )),
-            ),
+            // --- NO HP ---
+            Text("Nomor Telepon", style: boldTextStyle(size: 16)),
+            8.height,
+            Container(
+              padding: EdgeInsets.all(12),
+              decoration: boxDecorationRoundedWithShadow(8,
+                  backgroundColor: context.cardColor),
+              child: Row(
+                children: [
+                  Icon(Icons.phone, color: Colors.blue),
+                  10.width,
+                  Expanded(
+                      child: Text(
+                          _nomorTelpon.isEmpty
+                              ? "Klik untuk isi nomor"
+                              : _nomorTelpon,
+                          style: primaryTextStyle())),
+                  IconButton(
+                      icon: Icon(Icons.edit, color: Colors.blue),
+                      onPressed: () => _showEditDialog("Nomor HP", false))
+                ],
+              ),
+            ).onTap(() => _showEditDialog("Nomor HP", false)),
 
-            SizedBox(height: 15),
+            16.height,
 
-            // --- SECTION 2: JADWAL JEMPUT (SAMA SEPERTI SEBELUMNYA) ---
-            Text("Jadwal Penjemputan",
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-            SizedBox(height: 8),
-            InkWell(
-              onTap: _pilihTanggal,
-              child: Container(
-                padding: EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  border: Border.all(
-                      color: _tglJemput == null
-                          ? Colors.red
-                          : Colors.grey.shade300),
-                  borderRadius: BorderRadius.circular(8),
-                  color: context.cardColor,
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.calendar_today, color: Colors.blue),
-                    SizedBox(width: 12),
-                    Text(
+            // --- JADWAL ---
+            Text("Jadwal Penjemputan", style: boldTextStyle(size: 16)),
+            8.height,
+            Container(
+              padding: EdgeInsets.all(12),
+              decoration: boxDecorationRoundedWithShadow(8,
+                  backgroundColor: context.cardColor),
+              child: Row(
+                children: [
+                  Icon(Icons.calendar_today, color: Colors.blue),
+                  10.width,
+                  Text(
                       _tglJemput == null
-                          ? "Pilih Tanggal (Wajib Diisi)"
-                          : DateFormat('EEEE, d MMMM yyyy', 'id_ID')
-                              .format(_tglJemput!),
-                      style: TextStyle(
-                          fontWeight: _tglJemput == null
-                              ? FontWeight.normal
-                              : FontWeight.bold),
-                    ),
-                    Spacer(),
-                    Icon(Icons.arrow_drop_down),
-                  ],
-                ),
+                          ? "Pilih Tanggal"
+                          : DateFormat('dd MMMM yyyy').format(_tglJemput!),
+                      style: boldTextStyle()),
+                  Spacer(),
+                  Icon(Icons.arrow_drop_down)
+                ],
               ),
-            ),
+            ).onTap(_pilihTanggal),
 
-            // ... Sisanya (Metode Bayar, List Item, Total) Tetap Sama ...
-            // (Saya potong agar tidak kepanjangan, karena logika utamanya di atas)
-            SizedBox(height: 15),
-            Text("Metode Pembayaran",
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-            SizedBox(height: 8),
+            16.height,
+
+            // --- METODE BAYAR ---
+            Text("Metode Pembayaran", style: boldTextStyle(size: 16)),
+            8.height,
             Container(
               decoration: BoxDecoration(
-                color: context.cardColor,
-                border: Border.all(color: Colors.grey.shade300),
-                borderRadius: BorderRadius.circular(8),
-              ),
+                  color: context.cardColor,
+                  border: Border.all(color: Colors.grey.shade300),
+                  borderRadius: BorderRadius.circular(8)),
               child: Column(
-                children: _listMetodeBayar.map((metode) {
-                  return RadioListTile<String>(
-                    title: Text(metode, style: TextStyle(fontSize: 14)),
-                    value: metode,
-                    groupValue: _selectedPaymentMethod,
-                    activeColor: Colors.blue,
-                    dense: true,
-                    onChanged: (value) {
-                      setState(() {
-                        _selectedPaymentMethod = value;
-                      });
-                    },
-                  );
-                }).toList(),
+                  children: _listMetodeBayar
+                      .map((m) => RadioListTile(
+                          title: Text(m, style: primaryTextStyle(size: 14)),
+                          value: m,
+                          groupValue: _selectedPaymentMethod,
+                          onChanged: (v) => setState(
+                              () => _selectedPaymentMethod = v.toString())))
+                      .toList()),
+            ),
+
+            16.height,
+
+            // --- VOUCHER ---
+            Text("Voucher & Diskon", style: boldTextStyle(size: 16)),
+            8.height,
+            Container(
+              decoration: boxDecorationRoundedWithShadow(8,
+                  backgroundColor: context.cardColor),
+              child: ListTile(
+                leading: Icon(Icons.confirmation_number,
+                    color: context.primaryColor),
+                title: Text(
+                    _selectedVoucher != null
+                        ? _selectedVoucher!.title
+                        : "Pakai Voucher",
+                    style: boldTextStyle(size: 14)),
+                subtitle: Text(
+                    _selectedVoucher != null
+                        ? "Berhasil diterapkan"
+                        : "Klik untuk pilih diskon",
+                    style: secondaryTextStyle(size: 12)),
+                trailing: Icon(Icons.arrow_forward_ios, size: 14),
+                onTap: _showVoucherDialog,
               ),
             ),
 
-            // ... (Kode UI List Item dan Total Bayar paste di sini) ...
-            SizedBox(height: 15),
+            16.height,
 
-            // --- SECTION 4: LIST ITEM ---
-            Text("Detail Item",
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-
-            SizedBox(height: 8),
+            // --- DETAIL ITEM ---
+            Text("Detail Item", style: boldTextStyle(size: 16)),
+            8.height,
             Container(
-              decoration: BoxDecoration(
-                color: context.cardColor,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
+              decoration: boxDecorationRoundedWithShadow(8,
+                  backgroundColor: context.cardColor),
               child: ListView.builder(
                 padding: EdgeInsets.all(16),
                 shrinkWrap: true,
@@ -453,24 +501,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 itemBuilder: (ctx, i) {
                   final item = widget.itemsTerpilih[i];
                   return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8.0),
+                    padding: const EdgeInsets.symmetric(vertical: 4.0),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text("${item.kategori} ${item.nama}",
-                                style: TextStyle(fontWeight: FontWeight.w600)),
-                            Text(
-                                "${item.jumlah} x ${NumberFormat.decimalPattern('id').format(item.harga)}",
-                                style: TextStyle(
-                                    color: Colors.grey, fontSize: 12)),
-                          ],
-                        ),
+                        Text("${item.jumlah}x ${item.nama}",
+                            style: primaryTextStyle()),
                         Text(
                             "Rp ${NumberFormat.decimalPattern('id').format(item.harga * item.jumlah)}",
-                            style: TextStyle(fontWeight: FontWeight.bold)),
+                            style: boldTextStyle(size: 14)),
                       ],
                     ),
                   );
@@ -478,86 +517,71 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ),
             ),
 
-            SizedBox(height: 15),
+            16.height,
 
-            Text("Ringkasan Pesanan",
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-            SizedBox(height: 8),
+            // --- RINCIAN BIAYA ---
+            Text("Rincian Biaya", style: boldTextStyle(size: 16)),
+            8.height,
             Container(
-              decoration: BoxDecoration(
-                color: context.cardColor,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
               padding: EdgeInsets.all(16),
+              decoration: boxDecorationRoundedWithShadow(8,
+                  backgroundColor: context.cardColor),
               child: Column(
-                spacing: 18,
                 children: [
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text("Total Harga Layanan",
-                          style: TextStyle(fontWeight: FontWeight.w600)),
-                      Text(
-                          "Rp ${NumberFormat.decimalPattern('id').format(totalBayar)}",
-                          style: TextStyle(fontWeight: FontWeight.bold)),
-                    ],
-                  ),
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text("Subtotal Layanan", style: secondaryTextStyle()),
+                        Text(
+                            "Rp ${NumberFormat.decimalPattern('id').format(subTotalBarang)}",
+                            style: boldTextStyle(size: 14)),
+                      ]),
+                  8.height,
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text("Biaya Antar & Jemput",
-                          style: TextStyle(fontWeight: FontWeight.w600)),
-                      Text("Rp 0",
-                          style: TextStyle(fontWeight: FontWeight.bold)),
-                    ],
-                  ),
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text("Biaya Antar (Kurir)",
+                            style: secondaryTextStyle()),
+                        Text(
+                            "Rp ${NumberFormat.decimalPattern('id').format(biayaAntar)}",
+                            style: boldTextStyle(size: 14)),
+                      ]),
+                  if (hitungDiskon > 0)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8.0),
+                      child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text("Diskon (${_selectedVoucher?.title})",
+                                style: primaryTextStyle(color: Colors.green)),
+                            Text(
+                                "- Rp ${NumberFormat.decimalPattern('id').format(hitungDiskon)}",
+                                style: boldTextStyle(color: Colors.green)),
+                          ]),
+                    ),
+                  Divider(height: 24),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text("Diskon",
-                          style: TextStyle(fontWeight: FontWeight.w600)),
-                      Text("Rp 0",
-                          style: TextStyle(fontWeight: FontWeight.bold)),
-                    ],
-                  ),
-                  Divider(
-                    height: 1,
-                    thickness: 0.5,
-                    color: context.iconColor,
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text("Total",
-                          style: TextStyle(fontWeight: FontWeight.w600)),
-                      Text(
-                          "Rp ${NumberFormat.decimalPattern('id').format(totalBayar)}",
-                          style: TextStyle(fontWeight: FontWeight.bold)),
-                    ],
-                  ),
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text("Total Bayar", style: boldTextStyle(size: 16)),
+                        Text(
+                            "Rp ${NumberFormat.decimalPattern('id').format(grandTotal)}",
+                            style: boldTextStyle(
+                                size: 20, color: context.primaryColor)),
+                      ]),
                 ],
               ),
             ),
-            SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blueAccent,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8)),
-                ),
-                onPressed: _lanjutKePembayaran,
-                child: Text("Bayar Sekarang",
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold)),
-              ),
+
+            24.height,
+            AppButton(
+              text: "Bayar Sekarang",
+              color: context.primaryColor,
+              textColor: white,
+              width: context.width(),
+              onTap: _lanjutKePembayaran,
             ),
-            SizedBox(height: 40),
+            30.height,
           ],
         ),
       ),
