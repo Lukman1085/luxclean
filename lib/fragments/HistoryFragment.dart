@@ -5,7 +5,6 @@ import 'package:laundry_service_app/utils/LSColors.dart';
 import 'package:nb_utils/nb_utils.dart';
 import 'package:laundry_service_app/components/OrderStatusCard.dart';
 import 'package:laundry_service_app/screens/OnBoardingScreen.dart';
-// Pastikan import OrderStatusCard.dart sudah benar
 
 class HistoryFragment extends StatefulWidget {
   @override
@@ -22,36 +21,50 @@ class _HistoryFragmentState extends State<HistoryFragment> {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 2, // Jumlah Tab
+      length: 2,
       child: Scaffold(
-        backgroundColor: context.scaffoldBackgroundColor,
+        backgroundColor: context.scaffoldBackgroundColor, 
         appBar: AppBar(
           title: Text("Riwayat Pesanan",
-              style: boldTextStyle(size: 18, color: white)),
+              style: boldTextStyle(size: 18, color: LSColorPrimary)), 
           centerTitle: true,
-          backgroundColor: LSColorPrimary,
+          
+          backgroundColor: Colors.transparent, 
           elevation: 0,
-          automaticallyImplyLeading: true,
+          automaticallyImplyLeading: false,
 
-          leading: IconButton(
-            icon:
-                Icon(Icons.arrow_back, color: white), // Pastikan warnanya putih
-            onPressed: () {
-              // 1. Cari parent (OnBoardingScreen) di pohon widget
-              final mainScreenState =
-                  context.findAncestorStateOfType<OnBoardingScreenState>();
+          leadingWidth: 80, 
 
-              // 2. Perintahkan untuk pindah ke Tab 0 (Beranda)
-              mainScreenState?.changeTab(0);
-            },
+         
+          leading: Padding(
+            padding: const EdgeInsets.only(top: 8.0, bottom: 8.0), 
+            child: Container(
+              decoration: BoxDecoration(
+                color: LSColorPrimary,
+                shape: BoxShape.circle,
+                boxShadow: defaultBoxShadow(blurRadius: 5),
+              ),
+              child: IconButton(
+                padding: EdgeInsets.zero,
+                icon: Icon(Icons.arrow_back, color: white, size: 20),
+                onPressed: () {
+                  if (Navigator.canPop(context)) {
+                    finish(context);
+                  } else {
+                    final mainScreenState = context.findAncestorStateOfType<OnBoardingScreenState>();
+                    mainScreenState?.changeTab(0);
+                  }
+                },
+              ),
+            ),
           ),
 
-          // --- TAB BAR CONFIG ---
           bottom: TabBar(
-            dividerColor: Colors.white,
-            labelColor: Colors.white,
+            dividerColor: Colors.grey.withOpacity(0.2),
+            labelColor: LSColorPrimary,
             unselectedLabelColor: Colors.grey,
-            indicatorColor: Colors.white,
+            indicatorColor: LSColorPrimary,
+            indicatorSize: TabBarIndicatorSize.label,
             tabs: [
               Tab(text: "Dalam Proses"),
               Tab(text: "Selesai"),
@@ -75,13 +88,11 @@ class _HistoryFragmentState extends State<HistoryFragment> {
             var allData = snapshot.data!.docs;
 
             // 3. FILTER DATA MENJADI 2 BAGIAN
-            // List 1: Semua yang statusnya BUKAN "Selesai"
             var listProses = allData.where((doc) {
               Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
               return (data['status'] ?? '') != 'Selesai';
             }).toList();
 
-            // List 2: Semua yang statusnya "Selesai"
             var listSelesai = allData.where((doc) {
               Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
               return (data['status'] ?? '') == 'Selesai';
@@ -90,10 +101,7 @@ class _HistoryFragmentState extends State<HistoryFragment> {
             // 4. TAMPILKAN KE TAB VIEW
             return TabBarView(
               children: [
-                // TAB 1: Proses
                 _buildOrderList(listProses, "Belum ada pesanan aktif"),
-
-                // TAB 2: Selesai
                 _buildOrderList(listSelesai, "Belum ada riwayat selesai"),
               ],
             );
@@ -104,7 +112,6 @@ class _HistoryFragmentState extends State<HistoryFragment> {
   }
 
   // --- WIDGET HELPER UNTUK LIST ---
-  // Kita buat fungsi ini agar kodingan tidak duplikat
   Widget _buildOrderList(List<DocumentSnapshot> docs, String emptyMessage) {
     if (docs.isEmpty) {
       return Center(
@@ -123,7 +130,6 @@ class _HistoryFragmentState extends State<HistoryFragment> {
       padding: EdgeInsets.all(16),
       children: docs.map((DocumentSnapshot document) {
         Map<String, dynamic> data = document.data()! as Map<String, dynamic>;
-        // Panggil Widget Kartu Spesial
         return OrderStatusCard(data: data, docId: document.id);
       }).toList(),
     );

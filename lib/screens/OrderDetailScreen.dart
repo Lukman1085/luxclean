@@ -2,7 +2,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
+import 'package:laundry_service_app/utils/LSColors.dart';
 import 'package:nb_utils/nb_utils.dart';
+import 'package:laundry_service_app/screens/OnBoardingScreen.dart';
 
 class OrderDetailScreen extends StatefulWidget {
   final String orderId;
@@ -29,16 +31,33 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.scaffoldBackgroundColor,
-      // 1. APPBAR DISESUAIKAN DENGAN NOTIFIKASI
       appBar: AppBar(
-        title: Text("Detail Pesanan", style: boldTextStyle(size: 18, color: white)),
+        title: Text("Detail Pesanan", style: boldTextStyle(size: 18, color: LSColorPrimary)),
         centerTitle: true,
-        backgroundColor: context.primaryColor,
+        backgroundColor: transparentColor,
         elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: white),
-          onPressed: () => finish(context),
-        ),
+        leadingWidth: 80, 
+
+          leading: Padding(
+            padding: const EdgeInsets.only(top: 8.0, bottom: 8.0), 
+            child: Container(
+              decoration: BoxDecoration(
+                color: LSColorPrimary,
+                shape: BoxShape.circle,
+                boxShadow: defaultBoxShadow(blurRadius: 5),
+              ),
+              child: IconButton(
+                padding: EdgeInsets.zero,
+                icon: Icon(Icons.arrow_back, color: white, size: 20),
+                onPressed: () {
+                  if (Navigator.canPop(context)) {
+                    finish(context);
+                  } else {
+                    final mainScreenState = context.findAncestorStateOfType<OnBoardingScreenState>();
+                    mainScreenState?.changeTab(0);
+                  }
+                },
+              ),),),
       ),
       body: StreamBuilder<DocumentSnapshot>(
         stream: FirebaseFirestore.instance

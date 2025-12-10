@@ -90,7 +90,10 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
                 background: Container(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [LSColorPrimary, Color(0xFF3B64F4)],
+                      colors: [
+                        Color(0xFF0C36A7), 
+                        Color(0xFF091F5B), 
+                      ],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),

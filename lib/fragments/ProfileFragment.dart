@@ -10,6 +10,7 @@ import '../utils/LSColors.dart';
 import 'package:laundry_service_app/screens/SignInScreen.dart';
 import 'package:laundry_service_app/screens/OnBoardingScreen.dart';
 import 'package:laundry_service_app/screens/MyVoucherScreen.dart';
+import 'package:laundry_service_app/screens/EditProfileScreen.dart'; // Import Halaman Baru
 
 class LSProfileFragment extends StatefulWidget {
   static String tag = '/LSProfileFragment';
@@ -65,47 +66,45 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
     }
   }
 
-  // --- 2. UPDATE DATA ---
-  Future<void> _updateField(String field, String value) async {
+  // --- 2. DIALOG EDIT ALAMAT ---
+  // (Hanya untuk Alamat karena Edit Nama/HP pindah ke halaman baru)
+  Future<void> _updateAlamat(String value) async {
     if (currentUser == null) return;
     try {
       await FirebaseFirestore.instance
           .collection('users')
           .doc(currentUser!.uid)
           .set({
-        field: value,
-        'email': _email,
+        'alamat': value,
       }, SetOptions(merge: true));
 
-      toast("Berhasil diperbarui!");
+      toast("Alamat diperbarui!");
       _loadUserData();
     } catch (e) {
       toast("Gagal update: $e");
     }
   }
 
-  // --- 3. DIALOG EDIT ---
-  void _showEditDialog(String title, String fieldKey, String currentValue) {
+  void _showAlamatDialog(String currentValue) {
     TextEditingController controller =
         TextEditingController(text: currentValue);
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: Text("Ubah $title"),
+          title: Text("Ubah Alamat"),
           content: TextField(
             controller: controller,
-            keyboardType:
-                fieldKey == "no_hp" ? TextInputType.phone : TextInputType.text,
             decoration: InputDecoration(
-                hintText: "Masukkan baru", border: OutlineInputBorder()),
+                hintText: "Masukkan alamat baru", border: OutlineInputBorder()),
+            maxLines: 3, // Alamat biasanya panjang
           ),
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(context), child: Text("Batal")),
             ElevatedButton(
               onPressed: () {
-                _updateField(fieldKey, controller.text);
+                _updateAlamat(controller.text);
                 Navigator.pop(context);
               },
               child: Text("Simpan"),
@@ -116,7 +115,7 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
     );
   }
 
-  // --- 4. FUNGSI LOGOUT ---
+  // --- 3. FUNGSI LOGOUT ---
   void _handleLogout() {
     showConfirmDialogCustom(
       context,
@@ -135,7 +134,39 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFFF8F9FA),
+      backgroundColor: context.scaffoldBackgroundColor,
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        title: Text("Profil Saya",
+            style: boldTextStyle(size: 18, color: white)),
+        centerTitle: true,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        automaticallyImplyLeading: false,
+        leadingWidth: 80,
+        leading: Padding(
+          padding: const EdgeInsets.only(top: 8.0, bottom: 8.0),
+          child: Container(
+            decoration: BoxDecoration(
+              color: white,
+              shape: BoxShape.circle,
+            ),
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              icon: Icon(Icons.arrow_back, color: LSColorPrimary, size: 20),
+              onPressed: () {
+                if (Navigator.canPop(context)) {
+                  finish(context);
+                } else {
+                  final mainScreenState =
+                      context.findAncestorStateOfType<OnBoardingScreenState>();
+                  mainScreenState?.changeTab(0);
+                }
+              },
+            ),
+          ),
+        ),
+      ),
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -143,9 +174,16 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
             Container(
               width: context.width(),
               padding: EdgeInsets.only(
-                  top: context.statusBarHeight + 20, bottom: 40),
+                  top: context.statusBarHeight + 70, bottom: 40),
               decoration: BoxDecoration(
-                color: Color.fromARGB(255, 9, 31, 91),
+                gradient: LinearGradient(
+                  colors: [
+                    Color(0xFF0C36A7),
+                    Color(0xFF091F5B),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
                 borderRadius: BorderRadius.only(
                   bottomLeft: Radius.circular(30),
                   bottomRight: Radius.circular(30),
@@ -153,73 +191,35 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
               ),
               child: Column(
                 children: [
-                  // Row untuk Tombol Back
-                  Row(
-                    children: [
-                      Container(
-                        margin: EdgeInsets.only(left: 16),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.white,
-                        ),
-                        child: IconButton(
-                          icon:
-                              Icon(Icons.arrow_back, color: Color(0xFF042478)),
-                          onPressed: () {
-                            // 1. Cari parent (OnBoardingScreen) di pohon widget
-                            final mainScreenState =
-                                context.findAncestorStateOfType<
-                                    OnBoardingScreenState>();
-
-                            // 2. Perintahkan untuk pindah ke Tab 0 (Beranda)
-                            mainScreenState?.changeTab(0);
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-
                   // Foto Profil
-                  // Ganti Container Foto Profil dengan kode yang lebih bersih ini:
                   Container(
                     padding: EdgeInsets.all(4),
-                    decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white24),
+                    decoration: BoxDecoration(
+                        shape: BoxShape.circle, color: Colors.white24),
                     child: CircleAvatar(
                       radius: 50,
                       backgroundColor: white,
-                      // Sumber data yang sama (Firebase Auth)
-                      backgroundImage: currentUser?.photoURL != null 
-                          ? NetworkImage(currentUser!.photoURL!) 
+                      backgroundImage: currentUser?.photoURL != null
+                          ? NetworkImage(currentUser!.photoURL!)
                           : null,
-                      child: currentUser?.photoURL == null 
-                          ? Icon(Icons.person, size: 40, color: LSColorPrimary) 
+                      child: currentUser?.photoURL == null
+                          ? Icon(Icons.person, size: 40, color: LSColorPrimary)
                           : null,
                     ),
                   ),
                   16.height,
 
-                  // Nama User & Icon Edit
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(_nama, style: boldTextStyle(color: white, size: 20)),
-                      8.width,
-                    ],
-                  ),
+                  // Nama User (HANYA TEKS)
+                  Text(_nama, style: boldTextStyle(color: white, size: 20)),
                   4.height,
 
-                  // --- PERBAIKAN: Nomor HP KINI BISA DIEDIT ---
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                          _noHp.isEmpty || _noHp == "Belum diatur"
-                              ? "Belum ada nomor telepon"
-                              : _noHp,
-                          style: primaryTextStyle(
-                              color: white.withOpacity(0.8), size: 16)),
-                      8.width,
-                    ],
+                  // Nomor HP (HANYA TEKS)
+                  Text(
+                    _noHp.isEmpty || _noHp == "Belum diatur"
+                        ? "Belum ada nomor telepon"
+                        : _noHp,
+                    style: primaryTextStyle(
+                        color: white.withOpacity(0.8), size: 14),
                   ),
                 ],
               ),
@@ -228,42 +228,34 @@ class LSProfileFragmentState extends State<LSProfileFragment> {
             // ================= MENU LIST BODY =================
             20.height,
 
-            // Item 1: Edit Profil
+            // Item 1: Edit Profil (MEMBUKA HALAMAN BARU)
             SettingItemWidget(
               title: "Edit Profil",
               titleTextStyle: boldTextStyle(size: 16),
               trailing: Icon(Icons.arrow_forward_ios, size: 16, color: black),
-              onTap: () {
-                toast("Buka Pengaturan");
+              onTap: () async {
+                // Buka halaman EditProfileScreen dan tunggu balikan
+                bool? result = await EditProfileScreen().launch(context);
+                
+                // Jika result true (ada data berubah), refresh data di sini
+                if (result == true) {
+                  _loadUserData();
+                }
               },
             ),
-            Divider(
-                height: 0, thickness: 1, color: Colors.grey.withOpacity(0.2)),
+            Divider(height: 0, thickness: 1, color: Colors.grey.withOpacity(0.2)),
 
             // Item 2: Alamat Tersimpan
             SettingItemWidget(
               title: "Alamat Saya",
-              titleTextStyle: boldTextStyle(size: 16),
               subTitle: _alamat,
-              trailing: Icon(Icons.arrow_forward_ios, size: 16, color: black),
-              onTap: () {
-                _showEditDialog("Alamat", "alamat", _alamat);
-              },
-            ),
-            Divider(
-                height: 0, thickness: 1, color: Colors.grey.withOpacity(0.2)),
-
-            // Item 3: Pengaturan
-            SettingItemWidget(
-              title: "Pengaturan",
               titleTextStyle: boldTextStyle(size: 16),
               trailing: Icon(Icons.arrow_forward_ios, size: 16, color: black),
               onTap: () {
-                toast("Buka Pengaturan");
+                _showAlamatDialog(_alamat);
               },
             ),
-            Divider(
-                height: 0, thickness: 1, color: Colors.grey.withOpacity(0.2)),
+            Divider(height: 0, thickness: 1, color: Colors.grey.withOpacity(0.2)),
 
             // Item 4: Pusat Bantuan
             SettingItemWidget(

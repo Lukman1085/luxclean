@@ -44,21 +44,32 @@ class _OrderFragmentState extends State<OrderFragment> {
       child: Scaffold(
         appBar: AppBar(
             title: Text("Order Laundry",
-                style: boldTextStyle(size: 18, color: white)),
+                style: boldTextStyle(size: 18, color: LSColorPrimary)),
             elevation: 0,
-            backgroundColor: LSColorPrimary,
+            backgroundColor: transparentColor,
             centerTitle: true,
-            leading: IconButton(
-              icon: Icon(Icons.arrow_back, color: white),
-              onPressed: () {
-                // 1. Cari parent (OnBoardingScreen) di pohon widget
-                final mainScreenState =
-                    context.findAncestorStateOfType<OnBoardingScreenState>();
-
-                // 2. Perintahkan untuk pindah ke Tab 0 (Beranda)
-                mainScreenState?.changeTab(0);
-              },
-            )),
+            leading: Padding(
+              padding: const EdgeInsets.only(top: 8.0, bottom: 8.0), 
+              child: Container(
+                decoration: BoxDecoration(
+                  color: LSColorPrimary,
+                  shape: BoxShape.circle,
+                ),
+                child: IconButton(
+                  padding: EdgeInsets.zero,
+                  icon: Icon(Icons.arrow_back, color: white, size: 20),
+                  onPressed: () {
+                    if (Navigator.canPop(context)) {
+                      finish(context);
+                    } else {
+                      final mainScreenState = context.findAncestorStateOfType<OnBoardingScreenState>();
+                      mainScreenState?.changeTab(0);
+                    }
+                  },
+                ),
+              ),
+            ),
+          ),
         backgroundColor: context.scaffoldBackgroundColor,
 
         // STREAM BUILDER (Mengambil Data Menu dari Firebase)
