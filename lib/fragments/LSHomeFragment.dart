@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:laundry_service_app/utils/LSColors.dart';
 import 'package:nb_utils/nb_utils.dart';
 
-import '../components/LSOrderStatusComponent.dart'; 
+import '../components/LSOrderStatusComponent.dart';
 import '../components/LSSOfferPackageComponent.dart';
 import '../components/LSServiceNearByComponent.dart';
 import '../components/LSTopServiceComponent.dart';
@@ -59,13 +59,15 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
             title: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Halo Amanda', style: boldTextStyle(color: white, size: 20))
+                Text('Halo Amanda',
+                        style: boldTextStyle(color: white, size: 20))
                     .paddingOnly(top: 24, left: 16, right: 16, bottom: 8),
                 IconButton(
-                    onPressed: () {
-                      LSNotificationScreen().launch(context);
-                    },
-                    icon: Icon(Icons.notifications, color: white)).paddingOnly(right: 16, top: 24)
+                        onPressed: () {
+                          LSNotificationScreen().launch(context);
+                        },
+                        icon: Icon(Icons.notifications, color: white))
+                    .paddingOnly(right: 16, top: 24)
               ],
             ),
             flexibleSpace: FlexibleSpaceBar(
@@ -84,7 +86,7 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
                             WidgetSpan(
                               child: Icon(Icons.location_on,
                                       color: white, size: 16)
-                                  .paddingOnly(left:10, right: 4),
+                                  .paddingOnly(left: 10, right: 4),
                             ),
                             TextSpan(
                                 text: 'Makassar',
@@ -92,7 +94,7 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
                           ],
                         ),
                       ),
-                     RichText(
+                      RichText(
                         text: TextSpan(
                           children: [
                             WidgetSpan(
@@ -166,7 +168,8 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
               Text('Pesanan Anda', style: boldTextStyle(size: 18))
                   .paddingOnly(left: 16, top: 16, right: 16, bottom: 8),
               LSOrderStatusComponent(),
-              Text('Sentuhan Ahli untuk Setiap Bahan', style: boldTextStyle(size: 18))
+              Text('Sentuhan Ahli untuk Setiap Bahan',
+                      style: boldTextStyle(size: 18))
                   .paddingOnly(left: 16, top: 16, right: 16, bottom: 8),
               LSTopServiceComponent(),
             ],

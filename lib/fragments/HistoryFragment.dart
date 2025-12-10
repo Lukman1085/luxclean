@@ -3,7 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 import 'package:laundry_service_app/utils/LSColors.dart';
 import 'package:nb_utils/nb_utils.dart';
-import 'package:laundry_service_app/components/OrderStatusCard.dart'; 
+import 'package:laundry_service_app/components/OrderStatusCard.dart';
 // Pastikan import OrderStatusCard.dart sudah benar
 
 class HistoryFragment extends StatefulWidget {
@@ -25,18 +25,19 @@ class _HistoryFragmentState extends State<HistoryFragment> {
       child: Scaffold(
         backgroundColor: context.scaffoldBackgroundColor,
         appBar: AppBar(
-          title: Text("Riwayat Pesanan", style: boldTextStyle(size: 18, color: white)),
+          title: Text("Riwayat Pesanan",
+              style: boldTextStyle(size: 18, color: white)),
           centerTitle: true,
           backgroundColor: LSColorPrimary,
           elevation: 0,
           automaticallyImplyLeading: true,
 
           leading: IconButton(
-            icon: Icon(Icons.arrow_back, color: white), // Pastikan warnanya putih
-            onPressed: () {
-            },
+            icon:
+                Icon(Icons.arrow_back, color: white), // Pastikan warnanya putih
+            onPressed: () {},
           ),
-          
+
           // --- TAB BAR CONFIG ---
           bottom: TabBar(
             dividerColor: Colors.white,
@@ -49,13 +50,15 @@ class _HistoryFragmentState extends State<HistoryFragment> {
             ],
           ),
         ),
-        
+
         // STREAM BUILDER MEMBUNGKUS TAB VIEW
         body: StreamBuilder<QuerySnapshot>(
           stream: _usersStream,
-          builder: (BuildContext context, AsyncSnapshot<QuerySnapshot> snapshot) {
+          builder:
+              (BuildContext context, AsyncSnapshot<QuerySnapshot> snapshot) {
             // 1. Handle Loading & Error
-            if (snapshot.hasError) return Center(child: Text('Terjadi kesalahan'));
+            if (snapshot.hasError)
+              return Center(child: Text('Terjadi kesalahan'));
             if (snapshot.connectionState == ConnectionState.waiting) {
               return Center(child: CircularProgressIndicator());
             }

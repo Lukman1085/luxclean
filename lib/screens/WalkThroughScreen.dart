@@ -4,7 +4,7 @@ import 'package:laundry_service_app/main.dart';
 import 'package:laundry_service_app/model/LSWalkThroughModel.dart';
 
 // UBAH IMPORT INI SESUAI FILE LOGIN YANG KITA BUAT TADI
-import 'package:laundry_service_app/screens/SignInScreen.dart'; 
+import 'package:laundry_service_app/screens/SignInScreen.dart';
 
 import 'package:laundry_service_app/utils/LSColors.dart';
 import 'package:laundry_service_app/utils/LSContstants.dart';
@@ -43,7 +43,7 @@ class WalkThroughScreenState extends State<WalkThroughScreen> {
   // Fungsi Navigasi ke Halaman Login
   void goToSignIn() {
     // Gunakan finish() agar user tidak bisa back ke walkthrough
-    finish(context); 
+    finish(context);
     SignInScreen().launch(context);
   }
 
@@ -133,11 +133,11 @@ class WalkThroughScreenState extends State<WalkThroughScreen> {
           ).cornerRadiusWithClipRRect(25).onTap(
             () {
               if (currentIndex == 4) {
-                 // Panggil fungsi ke Login jika sudah halaman terakhir
-                 goToSignIn();
+                // Panggil fungsi ke Login jika sudah halaman terakhir
+                goToSignIn();
               } else {
                 pageController.nextPage(
-                  duration: Duration(milliseconds: 500), curve: Curves.ease);
+                    duration: Duration(milliseconds: 500), curve: Curves.ease);
               }
               setState(() {});
             },

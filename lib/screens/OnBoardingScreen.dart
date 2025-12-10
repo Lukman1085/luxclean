@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:laundry_service_app/fragments/HistoryFragment.dart';
 import 'package:laundry_service_app/fragments/LSHomeFragment.dart';
-import 'package:laundry_service_app/fragments/LSNearByFragment.dart';
 import 'package:laundry_service_app/fragments/NotificationsFragment.dart';
 import 'package:laundry_service_app/fragments/ProfileFragment.dart';
 import 'package:laundry_service_app/fragments/OrderFragment.dart';
 import 'package:laundry_service_app/utils/LSColors.dart';
 import 'package:laundry_service_app/utils/LSImages.dart';
 import 'package:nb_utils/nb_utils.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class OnBoardingScreen extends StatefulWidget {
   static String tag = '/OnBoardingScreen';
@@ -17,10 +18,7 @@ class OnBoardingScreen extends StatefulWidget {
   final int initialIndex; // 1. Tambahkan variabel ini
 
   // 2. Default index 0 (Home), tapi bisa diubah jadi 1 (History)
-  OnBoardingScreen({
-    this.showSuccessDialog = false, 
-    this.initialIndex = 0 
-  });
+  OnBoardingScreen({this.showSuccessDialog = false, this.initialIndex = 0});
 
   @override
   OnBoardingScreenState createState() => OnBoardingScreenState();
@@ -32,9 +30,8 @@ class OnBoardingScreenState extends State<OnBoardingScreen> {
   List<Widget> viewContainer = [];
 
   LSHomeFragment homeFragment = LSHomeFragment();
-  LSNearByFragment nearByFragment = LSNearByFragment();
   HistoryFragment historyFragment = HistoryFragment();
-  NotificationsFragment notificationsFragment = NotificationsFragment();
+  NotificationsFragment notificationFragment = NotificationsFragment();
   LSProfileFragment profileFragment = LSProfileFragment();
   OrderFragment orderFragment = OrderFragment();
 
@@ -44,7 +41,7 @@ class OnBoardingScreenState extends State<OnBoardingScreen> {
     init();
 
     // 3. SET INDEX AWAL DARI PARAMETER
-    selectedIndex = widget.initialIndex; 
+    selectedIndex = widget.initialIndex;
 
     // 4. LOGIKA DIALOG (Tetap sama)
     if (widget.showSuccessDialog) {
@@ -68,7 +65,7 @@ class OnBoardingScreenState extends State<OnBoardingScreen> {
       homeFragment,
       historyFragment,
       orderFragment,
-      notificationsFragment,
+      notificationFragment,
       profileFragment,
     ];
   }
@@ -118,7 +115,7 @@ class OnBoardingScreenState extends State<OnBoardingScreen> {
                   width: 24),
               activeIcon: SvgPicture.asset(LSPin,
                   color: LSColorPrimary, height: 24, width: 24),
-              label: 'History',
+              label: 'Riwayat',
             ),
             BottomNavigationBarItem(
               icon: Icon(
@@ -131,14 +128,53 @@ class OnBoardingScreenState extends State<OnBoardingScreen> {
                 color: LSColorPrimary,
                 size: 24,
               ),
-              label: 'Orders',
+              label: 'Pesan',
             ),
             BottomNavigationBarItem(
-              icon: SvgPicture.asset(LSSale,
-                  fit: BoxFit.fitHeight,
-                  color: lightGrey,
-                  height: 24,
-                  width: 24),
+              icon: StreamBuilder<QuerySnapshot>(
+                stream: FirebaseFirestore.instance
+                    .collection('notifications')
+                    .where('userId',
+                        isEqualTo: FirebaseAuth.instance.currentUser?.uid)
+                    .where('isRead', isEqualTo: false) // Cari yang BELUM dibaca
+                    .snapshots(),
+                builder: (context, snapshot) {
+                  int unreadCount = 0;
+                  if (snapshot.hasData) {
+                    unreadCount = snapshot.data!.docs.length;
+                  }
+
+                  return Stack(
+                    children: [
+                      // ICON UTAMA
+                      Icon(Icons.notifications_none,
+                          size: 24,
+                          color:
+                              selectedIndex == 2 ? LSColorPrimary : lightGrey),
+
+                      // TITIK MERAH (BADGE)
+                      if (unreadCount > 0)
+                        Positioned(
+                          right: 0,
+                          top: 0,
+                          child: Container(
+                            padding: EdgeInsets.all(4), // Ukuran bulatan
+                            decoration: BoxDecoration(
+                              color: Colors.red,
+                              shape: BoxShape.circle,
+                            ),
+                            // Opsional: Tampilkan angka
+                            child: Text(unreadCount > 9 ? "9+" : "$unreadCount",
+                                style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 8,
+                                    fontWeight: FontWeight.bold)),
+                          ),
+                        )
+                    ],
+                  );
+                },
+              ),
               activeIcon: SvgPicture.asset(LSSale,
                   color: LSColorPrimary, height: 24, width: 24),
               label: 'Notifikasi',
@@ -151,7 +187,7 @@ class OnBoardingScreenState extends State<OnBoardingScreen> {
                   width: 24),
               activeIcon: SvgPicture.asset(LSUser,
                   color: LSColorPrimary, height: 24, width: 24),
-              label: 'Profile',
+              label: 'Profil',
             ),
           ],
           currentIndex: selectedIndex,

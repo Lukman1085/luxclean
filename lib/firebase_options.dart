@@ -83,5 +83,4 @@ class DefaultFirebaseOptions {
     authDomain: 'luxclea.firebaseapp.com',
     storageBucket: 'luxclea.firebasestorage.app',
   );
-
 }

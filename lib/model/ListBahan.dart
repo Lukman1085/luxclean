@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:laundry_service_app/utils/LSImages.dart';
 import 'package:laundry_service_app/store/OrderStore.dart';
+
 // 1. Model Bahan (Anak)
 class BahanModel {
   String nama;
@@ -209,8 +210,7 @@ List<PakaianCategory> dataLaundry = [
       BahanModel(
           nama: "Rajut",
           harga: 30000,
-          imagePath:
-              "images/luxclean_service_assets/cardigan-rajut.png",
+          imagePath: "images/luxclean_service_assets/cardigan-rajut.png",
           desc: "pencucian menggunakan metode hand wash"),
       BahanModel(
           nama: "Chiffon",

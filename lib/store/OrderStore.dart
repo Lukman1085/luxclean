@@ -6,15 +6,14 @@ part 'OrderStore.g.dart';
 class OrderStore = _OrderStore with _$OrderStore;
 
 abstract class _OrderStore with Store {
-  
   @observable
   ObservableList<BahanModel> keranjang = ObservableList<BahanModel>();
 
   @action
   void tambahItem(BahanModel itemDariFirebase, String namaKategori) {
     // 1. Cari apakah barang sudah ada?
-    int index = keranjang.indexWhere((element) => 
-        element.nama == itemDariFirebase.nama && 
+    int index = keranjang.indexWhere((element) =>
+        element.nama == itemDariFirebase.nama &&
         element.kategori == namaKategori);
 
     if (index != -1) {
@@ -22,7 +21,7 @@ abstract class _OrderStore with Store {
       // Kita TIDAK BOLEH cuma "item.jumlah++". MobX tidak akan tahu.
       // Kita harus BIKIN BARANG BARU (Clone) dengan jumlah + 1.
       var itemLama = keranjang[index];
-      
+
       var itemBaru = BahanModel(
         nama: itemLama.nama,
         harga: itemLama.harga,
@@ -32,10 +31,9 @@ abstract class _OrderStore with Store {
         jumlah: itemLama.jumlah + 1, // <--- JUMLAH NAIK DI SINI
       );
 
-      // TIMPA barang lama dengan barang baru. 
+      // TIMPA barang lama dengan barang baru.
       // Karena "Objek Baru", MobX akan sadar ada perubahan.
       keranjang[index] = itemBaru;
-      
     } else {
       // JIKA BELUM ADA: Buat baru
       BahanModel itemBaru = BahanModel(
@@ -52,9 +50,8 @@ abstract class _OrderStore with Store {
 
   @action
   void kurangItem(String namaBarang, String namaKategori) {
-    int index = keranjang.indexWhere((element) => 
-        element.nama == namaBarang && 
-        element.kategori == namaKategori);
+    int index = keranjang.indexWhere((element) =>
+        element.nama == namaBarang && element.kategori == namaKategori);
 
     if (index != -1) {
       var itemLama = keranjang[index];
@@ -72,7 +69,6 @@ abstract class _OrderStore with Store {
 
         // Timpa barang lama
         keranjang[index] = itemBaru;
-        
       } else {
         // Kalau sisa 1, hapus dari list
         keranjang.removeAt(index);
@@ -88,9 +84,9 @@ abstract class _OrderStore with Store {
   // Fungsi helper untuk UI
   int cekJumlah(String namaBarang, String namaKategori) {
     // Kita gunakan try-catch atau firstWhere orElse
-    var found = keranjang.where((element) => 
-      element.nama == namaBarang && element.kategori == namaKategori);
-      
+    var found = keranjang.where((element) =>
+        element.nama == namaBarang && element.kategori == namaKategori);
+
     if (found.isNotEmpty) {
       return found.first.jumlah;
     }

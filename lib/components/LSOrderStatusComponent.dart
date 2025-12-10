@@ -8,8 +8,8 @@ class LSOrderStatusComponent extends StatelessWidget {
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: EdgeInsets.all(16),
-      decoration: boxDecorationRoundedWithShadow(8,
-        backgroundColor: context.cardColor),
+      decoration:
+          boxDecorationRoundedWithShadow(8, backgroundColor: context.cardColor),
       child: Row(
         children: [
           Expanded(
@@ -33,7 +33,7 @@ class LSOrderStatusComponent extends StatelessWidget {
                   child: Row(
                     children: [
                       Container(
-                        width: 10, 
+                        width: 10,
                         decoration: BoxDecoration(
                             color: LSColorPrimary, borderRadius: radius(10)),
                       ).expand(flex: 2),
@@ -42,7 +42,8 @@ class LSOrderStatusComponent extends StatelessWidget {
                   ),
                 ),
                 8.height,
-                Text('Mohon siapkan pakaian Anda, tim kami akan segera tiba di lokasi.',
+                Text(
+                    'Mohon siapkan pakaian Anda, tim kami akan segera tiba di lokasi.',
                     style: secondaryTextStyle(color: LSColorPrimary)),
               ],
             ),

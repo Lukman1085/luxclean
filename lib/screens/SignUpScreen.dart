@@ -9,7 +9,6 @@ import 'package:nb_utils/nb_utils.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-
 class SignUpScreen extends StatefulWidget {
   @override
   SignUpScreenState createState() => SignUpScreenState();
@@ -19,13 +18,15 @@ class SignUpScreenState extends State<SignUpScreen> {
   final TextEditingController nameCont = TextEditingController();
   final TextEditingController emailCont = TextEditingController();
   final TextEditingController passCont = TextEditingController();
-  
+
   bool isLoading = false;
 
   void signUp() async {
     print("🚀 [1] Tombol Daftar ditekan");
 
-    if (nameCont.text.isEmpty || emailCont.text.isEmpty || passCont.text.isEmpty) {
+    if (nameCont.text.isEmpty ||
+        emailCont.text.isEmpty ||
+        passCont.text.isEmpty) {
       toast("Semua kolom harus diisi");
       return;
     }
@@ -35,7 +36,8 @@ class SignUpScreenState extends State<SignUpScreen> {
     try {
       print("🚀 [2] Mencoba membuat akun di Firebase Auth...");
       // 1. Buat Akun di Auth
-      UserCredential userCredential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+      UserCredential userCredential =
+          await FirebaseAuth.instance.createUserWithEmailAndPassword(
         email: emailCont.text.trim(),
         password: passCont.text.trim(),
       );
@@ -43,30 +45,34 @@ class SignUpScreenState extends State<SignUpScreen> {
 
       // 2. Simpan Nama
       await userCredential.user!.updateDisplayName(nameCont.text);
-      
+
       // 3. Simpan ke Firestore
       print("🚀 [4] Mencoba menyimpan data ke Firestore...");
-      await FirebaseFirestore.instance.collection('users').doc(userCredential.user!.uid).set({
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(userCredential.user!.uid)
+          .set({
         'nama': nameCont.text,
         'email': emailCont.text,
         'alamat': "",
-        'no_hp': "", 
+        'no_hp': "",
         'created_at': DateTime.now().toIso8601String(),
       });
       print("✅ [5] Data berhasil masuk Firestore!");
 
       toast("Akun Berhasil Dibuat!");
-      finish(context); 
-
+      finish(context);
     } on FirebaseAuthException catch (e) {
       // INI AKAN MENANGKAP ERROR FIREBASE
       print("❌ [ERROR AUTH]: Kode: ${e.code} | Pesan: ${e.message}");
-      
+
       String message = "Gagal Daftar";
-      if (e.code == 'weak-password') message = "Password terlalu lemah (Min 6 karakter)";
-      else if (e.code == 'email-already-in-use') message = "Email sudah terdaftar. Silakan Login.";
+      if (e.code == 'weak-password')
+        message = "Password terlalu lemah (Min 6 karakter)";
+      else if (e.code == 'email-already-in-use')
+        message = "Email sudah terdaftar. Silakan Login.";
       else if (e.code == 'invalid-email') message = "Format email salah.";
-      
+
       toast(message);
     } catch (e) {
       // INI ERROR LAIN (Misal Koneksi / Firestore)

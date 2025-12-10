@@ -42,12 +42,12 @@ class _OrderFragmentState extends State<OrderFragment> {
     return SafeArea(
       child: Scaffold(
         appBar: appBarWidget(
-          "Order Laundry",               
-          color: LSColorPrimary,    
-          textColor: white,         
-          showBack: true,         
-          elevation: 0,             
-          center: true,            
+          "Order Laundry",
+          color: LSColorPrimary,
+          textColor: white,
+          showBack: true,
+          elevation: 0,
+          center: true,
         ),
         backgroundColor: context.scaffoldBackgroundColor,
 
@@ -137,7 +137,6 @@ class _OrderFragmentState extends State<OrderFragment> {
                                   children: [
                                     // GAMBAR
                                     Container(
-                                      
                                       child: Image.asset(
                                         // Pastikan imagePath dari Firebase valid
                                         bahan.imagePath,
@@ -169,7 +168,6 @@ class _OrderFragmentState extends State<OrderFragment> {
                                       ),
                                     ),
 
-
                                     // NAMA & HARGA
                                     Text(
                                       bahan.nama,
@@ -189,8 +187,7 @@ class _OrderFragmentState extends State<OrderFragment> {
 
                                     // TOMBOL COUNTER (+ -)
                                     Container(
-                                      padding:
-                                          EdgeInsets.only(bottom: 5),
+                                      padding: EdgeInsets.only(bottom: 5),
                                       child: Row(
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceEvenly,

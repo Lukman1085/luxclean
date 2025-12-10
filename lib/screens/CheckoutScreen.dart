@@ -57,9 +57,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           setState(() {
             // Masukkan data Database ke Variabel Lokal
             _alamatUser = data['alamat'];
-                
+
             _nomorTelpon = data['no_hp'];
-            
+
             _namaUser = data['nama'] ?? "User Tamu";
           });
         }
@@ -72,9 +72,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   // 2. FUNGSI EDIT LOKAL (TIDAK UBAH PROFIL ASLI)
   void _showEditDialog(String title, bool isAddress) {
     // Isi text field dengan data yang ada sekarang
-    TextEditingController tempController = TextEditingController(
-      text: isAddress ? _alamatUser : _nomorTelpon
-    );
+    TextEditingController tempController =
+        TextEditingController(text: isAddress ? _alamatUser : _nomorTelpon);
 
     showDialog(
       context: context,
@@ -84,15 +83,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                "Perubahan ini hanya berlaku untuk pesanan ini saja.", 
-                style: TextStyle(fontSize: 12, color: Colors.grey)
-              ),
+              Text("Perubahan ini hanya berlaku untuk pesanan ini saja.",
+                  style: TextStyle(fontSize: 12, color: Colors.grey)),
               SizedBox(height: 10),
               TextField(
                 controller: tempController,
                 maxLines: isAddress ? 3 : 1,
-                keyboardType: isAddress ? TextInputType.multiline : TextInputType.phone,
+                keyboardType:
+                    isAddress ? TextInputType.multiline : TextInputType.phone,
                 decoration: InputDecoration(
                   border: OutlineInputBorder(),
                   hintText: "Masukkan $title baru",
@@ -135,14 +133,22 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   void _lanjutKePembayaran() async {
     // Validasi Input
-    if (_alamatUser.isEmpty || _alamatUser.contains("belum diatur")) { 
-      toast("Mohon lengkapi alamat pengiriman"); return; 
+    if (_alamatUser.isEmpty || _alamatUser.contains("belum diatur")) {
+      toast("Mohon lengkapi alamat pengiriman");
+      return;
     }
-    if (_nomorTelpon.isEmpty || _nomorTelpon.contains("belum diatur")) { 
-      toast("Mohon lengkapi nomor telepon"); return; 
+    if (_nomorTelpon.isEmpty || _nomorTelpon.contains("belum diatur")) {
+      toast("Mohon lengkapi nomor telepon");
+      return;
     }
-    if (_tglJemput == null) { toast("Mohon pilih tanggal penjemputan!"); return; }
-    if (_selectedPaymentMethod == null) { toast("Mohon pilih metode pembayaran!"); return; }
+    if (_tglJemput == null) {
+      toast("Mohon pilih tanggal penjemputan!");
+      return;
+    }
+    if (_selectedPaymentMethod == null) {
+      toast("Mohon pilih metode pembayaran!");
+      return;
+    }
 
     try {
       // Masuk ke Halaman Bayar (Sandbox)
@@ -160,7 +166,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       if (result == true) {
         // --- PEMBAYARAN SUKSES ---
         User? user = FirebaseAuth.instance.currentUser;
-        
+
         // A. SIAPKAN DATA UNTUK FIREBASE
         List<Map<String, dynamic>> itemsJson = widget.itemsTerpilih.map((item) {
           return {
@@ -174,16 +180,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
         // B. SIMPAN KE FIREBASE (COLLECTION 'orders')
         showDialog(
-          context: context, 
-          barrierDismissible: false,
-          builder: (c) => Center(child: CircularProgressIndicator())
-        );
+            context: context,
+            barrierDismissible: false,
+            builder: (c) => Center(child: CircularProgressIndicator()));
 
         await FirebaseFirestore.instance.collection('orders').add({
-          'user_id': user?.uid ?? "tamu", 
-          'nama_penerima': _namaUser, 
-          'alamat': _alamatUser, // Menggunakan alamat yang mungkin sudah diedit user
-          'no_hp': _nomorTelpon, // Menggunakan no hp yang mungkin sudah diedit user
+          'user_id': user?.uid ?? "tamu",
+          'nama_penerima': _namaUser,
+          'alamat':
+              _alamatUser, // Menggunakan alamat yang mungkin sudah diedit user
+          'no_hp':
+              _nomorTelpon, // Menggunakan no hp yang mungkin sudah diedit user
           'tgl_pesanan': DateTime.now().toIso8601String(),
           'tgl_jemput': _tglJemput!.toIso8601String(),
           'metode_bayar': _selectedPaymentMethod,
@@ -201,21 +208,25 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         Navigator.pushAndRemoveUntil(
             context,
             MaterialPageRoute(
-                builder: (context) => OnBoardingScreen( // Ganti sesuai nama file onboarding kamu
+                builder: (context) => OnBoardingScreen(
+                      // Ganti sesuai nama file onboarding kamu
                       showSuccessDialog: true,
-                      initialIndex: 1, 
+                      initialIndex: 1,
                     )),
             (route) => false);
-            
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Pembayaran dibatalkan"), backgroundColor: Colors.orange),
+          SnackBar(
+              content: Text("Pembayaran dibatalkan"),
+              backgroundColor: Colors.orange),
         );
       }
     } catch (e) {
       print("Error simpan ke firebase: $e");
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Gagal menyimpan pesanan: $e"), backgroundColor: Colors.red),
+        SnackBar(
+            content: Text("Gagal menyimpan pesanan: $e"),
+            backgroundColor: Colors.red),
       );
     }
   }
@@ -257,7 +268,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             SizedBox(height: 8),
 
             GestureDetector(
-              onTap: () => _alamatUser == "" ?_showEditDialog("Alamat", true):null,
+              onTap: () =>
+                  _alamatUser == "" ? _showEditDialog("Alamat", true) : null,
               child: Container(
                 width: double.infinity,
                 padding: EdgeInsets.all(16),
@@ -271,7 +283,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   children: [
                     Icon(Icons.location_on, color: Colors.blue, size: 28),
                     SizedBox(width: 10),
-              
+
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -279,8 +291,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           SizedBox(height: 4),
                           // MENAMPILKAN VARIABEL LOKAL
                           Text(
-                            _alamatUser=="" ? "Klik untuk mengatur alamat": _alamatUser,
-                            style: TextStyle(fontSize: 15, color: Colors.grey[700]),
+                            _alamatUser == ""
+                                ? "Klik untuk mengatur alamat"
+                                : _alamatUser,
+                            style: TextStyle(
+                                fontSize: 15, color: Colors.grey[700]),
                             textAlign: TextAlign.left,
                             softWrap: true,
                             maxLines: 3,
@@ -289,7 +304,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         ],
                       ),
                     ),
-              
+
                     // TOMBOL EDIT ALAMAT
                     IconButton(
                         onPressed: () {
@@ -308,7 +323,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
             SizedBox(height: 4),
             GestureDetector(
-              onTap: () => _nomorTelpon == "" ? _showEditDialog("Nomor Telepon", false):null,
+              onTap: () => _nomorTelpon == ""
+                  ? _showEditDialog("Nomor Telepon", false)
+                  : null,
               child: Container(
                   width: double.infinity,
                   decoration: BoxDecoration(
@@ -326,17 +343,19 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       // MENAMPILKAN VARIABEL LOKAL
                       Expanded(
                           child: Text(
-                        _nomorTelpon=="" ? "Klik untuk mengatur nomor telepon": _nomorTelpon,
+                        _nomorTelpon == ""
+                            ? "Klik untuk mengatur nomor telepon"
+                            : _nomorTelpon,
                         style: TextStyle(
-                            fontSize: _nomorTelpon=="" ? 13 : 15,
+                            fontSize: _nomorTelpon == "" ? 13 : 15,
                             color: Colors.grey[700],
                             letterSpacing: 1.8),
                       )),
                       // TOMBOL EDIT HP
                       IconButton(
                           onPressed: () {
-                             // Panggil dialog edit HP
-                             _showEditDialog("Nomor Telepon", false);
+                            // Panggil dialog edit HP
+                            _showEditDialog("Nomor Telepon", false);
                           },
                           icon: Icon(Icons.edit, color: Colors.blueAccent)),
                     ],
@@ -411,9 +430,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 }).toList(),
               ),
             ),
-            
+
             // ... (Kode UI List Item dan Total Bayar paste di sini) ...
-             SizedBox(height: 15),
+            SizedBox(height: 15),
 
             // --- SECTION 4: LIST ITEM ---
             Text("Detail Item",

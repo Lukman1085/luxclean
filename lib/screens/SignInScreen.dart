@@ -8,11 +8,9 @@ import 'package:laundry_service_app/utils/LSWidgets.dart';
 import 'package:nb_utils/nb_utils.dart';
 import 'package:laundry_service_app/screens/SignUpScreen.dart';
 
-
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:nb_utils/nb_utils.dart';
 //import 'package:laundry_service_app/screens/LSSignUpScreen.dart'; // Nanti kita buat
-
 
 class SignInScreen extends StatefulWidget {
   static String tag = '/SignInScreen';
@@ -25,7 +23,7 @@ class SignInScreenState extends State<SignInScreen> {
   // Controller untuk mengambil teks input
   final TextEditingController emailCont = TextEditingController();
   final TextEditingController passCont = TextEditingController();
-  
+
   bool isLoading = false;
 
   // FUNGSI LOGIN FIREBASE
@@ -46,13 +44,15 @@ class SignInScreenState extends State<SignInScreen> {
       toast("Login Berhasil!");
       // Pindah ke Halaman Utama & Hapus riwayat halaman login
       OnBoardingScreen().launch(context, isNewTask: true);
-      
     } on FirebaseAuthException catch (e) {
       String message = "Login Gagal";
-      if (e.code == 'user-not-found') message = "Email tidak terdaftar";
-      else if (e.code == 'wrong-password') message = "Password salah";
-      else message = e.message ?? "Terjadi kesalahan";
-      
+      if (e.code == 'user-not-found')
+        message = "Email tidak terdaftar";
+      else if (e.code == 'wrong-password')
+        message = "Password salah";
+      else
+        message = e.message ?? "Terjadi kesalahan";
+
       toast(message);
     } catch (e) {
       toast("Error: $e");
@@ -73,9 +73,9 @@ class SignInScreenState extends State<SignInScreen> {
           children: [
             Text('Selamat Datang Kembali!', style: boldTextStyle(size: 24)),
             8.height,
-            Text('Silakan login untuk melanjutkan', style: secondaryTextStyle()),
+            Text('Silakan login untuk melanjutkan',
+                style: secondaryTextStyle()),
             30.height,
-            
             AppTextField(
               controller: emailCont,
               textFieldType: TextFieldType.EMAIL,
@@ -88,23 +88,26 @@ class SignInScreenState extends State<SignInScreen> {
               decoration: inputDecoration(context, label: 'Password'),
             ),
             24.height,
-            
             AppButton(
               text: isLoading ? "Loading..." : "Sign In",
               color: LSColorPrimary,
               textColor: white,
               width: context.width(),
-              onTap: isLoading ? null : () {
-                signIn();
-              },
+              onTap: isLoading
+                  ? null
+                  : () {
+                      signIn();
+                    },
             ),
             16.height,
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text('Belum punya akun? ', style: secondaryTextStyle()),
-                Text('Daftar di sini', style: boldTextStyle(color: LSColorPrimary)).onTap(() {
-                   SignUpScreen().launch(context);
+                Text('Daftar di sini',
+                        style: boldTextStyle(color: LSColorPrimary))
+                    .onTap(() {
+                  SignUpScreen().launch(context);
                 }),
               ],
             )

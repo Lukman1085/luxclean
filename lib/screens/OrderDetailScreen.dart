@@ -46,7 +46,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     super.dispose();
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -58,26 +57,34 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       ),
       body: StreamBuilder<DocumentSnapshot>(
         // Mendengarkan SATU dokumen spesifik berdasarkan ID
-        stream: FirebaseFirestore.instance.collection('orders').doc(widget.orderId).snapshots(),
+        stream: FirebaseFirestore.instance
+            .collection('orders')
+            .doc(widget.orderId)
+            .snapshots(),
         builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) return Center(child: CircularProgressIndicator());
-          if (!snapshot.hasData || !snapshot.data!.exists) return Center(child: Text("Pesanan tidak ditemukan"));
+          if (snapshot.connectionState == ConnectionState.waiting)
+            return Center(child: CircularProgressIndicator());
+          if (!snapshot.hasData || !snapshot.data!.exists)
+            return Center(child: Text("Pesanan tidak ditemukan"));
 
           // Parsing Data
-          Map<String, dynamic> data = snapshot.data!.data() as Map<String, dynamic>;
-          
+          Map<String, dynamic> data =
+              snapshot.data!.data() as Map<String, dynamic>;
+
           String currentStatus = data['status'] ?? "Menunggu Konfirmasi";
           int currentStep = statusFlow.indexOf(currentStatus);
           if (currentStep == -1) currentStep = 0;
 
           // Format Data
-          var tglPesanan = data['tgl_pesanan'] != null 
-              ? DateFormat('dd MMMM yyyy, HH:mm').format(DateTime.parse(data['tgl_pesanan'])) 
+          var tglPesanan = data['tgl_pesanan'] != null
+              ? DateFormat('dd MMMM yyyy, HH:mm')
+                  .format(DateTime.parse(data['tgl_pesanan']))
               : "-";
-          var tglJemput = data['tgl_jemput'] != null 
-              ? DateFormat('dd MMMM yyyy').format(DateTime.parse(data['tgl_jemput'])) 
+          var tglJemput = data['tgl_jemput'] != null
+              ? DateFormat('dd MMMM yyyy')
+                  .format(DateTime.parse(data['tgl_jemput']))
               : "-";
-              
+
           List items = data['items'] ?? [];
           int totalHarga = data['total_harga'] ?? 0;
 
@@ -91,7 +98,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text("Order ID", style: secondaryTextStyle()),
-                    Text(widget.orderId.toUpperCase(), style: boldTextStyle(size: 14)),
+                    Text(widget.orderId.toUpperCase(),
+                        style: boldTextStyle(size: 14)),
                   ],
                 ),
                 8.height,
@@ -102,7 +110,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                     Text(tglPesanan, style: primaryTextStyle(size: 14)),
                   ],
                 ),
-                
+
                 Divider(height: 30),
                 20.height,
 
@@ -111,16 +119,21 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 10.height,
                 Container(
                   padding: EdgeInsets.all(16),
-                  decoration: boxDecorationRoundedWithShadow(8, backgroundColor: context.cardColor),
+                  decoration: boxDecorationRoundedWithShadow(8,
+                      backgroundColor: context.cardColor),
                   child: Column(
                     children: [
-                      _buildInfoRow(Icons.person, "Penerima", data['nama_penerima'] ?? 'User'),
+                      _buildInfoRow(Icons.person, "Penerima",
+                          data['nama_penerima'] ?? 'User'),
                       Divider(),
-                      _buildInfoRow(Icons.phone, "Nomor HP", data['no_hp'] ?? '-'),
+                      _buildInfoRow(
+                          Icons.phone, "Nomor HP", data['no_hp'] ?? '-'),
                       Divider(),
-                      _buildInfoRow(Icons.location_on, "Alamat Jemput", data['alamat'] ?? '-'),
+                      _buildInfoRow(Icons.location_on, "Alamat Jemput",
+                          data['alamat'] ?? '-'),
                       Divider(),
-                      _buildInfoRow(Icons.calendar_today, "Jadwal Jemput", tglJemput),
+                      _buildInfoRow(
+                          Icons.calendar_today, "Jadwal Jemput", tglJemput),
                     ],
                   ),
                 ),
@@ -132,7 +145,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 10.height,
                 Container(
                   padding: EdgeInsets.all(16),
-                  decoration: boxDecorationRoundedWithShadow(8, backgroundColor: context.cardColor),
+                  decoration: boxDecorationRoundedWithShadow(8,
+                      backgroundColor: context.cardColor),
                   child: ListView.separated(
                     shrinkWrap: true,
                     physics: NeverScrollableScrollPhysics(),
@@ -146,13 +160,16 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(item['nama'], style: boldTextStyle(size: 14)),
-                              Text("${item['kategori']}", style: secondaryTextStyle(size: 12)),
+                              Text(item['nama'],
+                                  style: boldTextStyle(size: 14)),
+                              Text("${item['kategori']}",
+                                  style: secondaryTextStyle(size: 12)),
                             ],
                           ),
                           Row(
                             children: [
-                              Text("${item['jumlah']} x ", style: secondaryTextStyle()),
+                              Text("${item['jumlah']} x ",
+                                  style: secondaryTextStyle()),
                               Text(
                                 "Rp ${NumberFormat.decimalPattern('id').format(item['harga'])}",
                                 style: primaryTextStyle(),
@@ -172,25 +189,30 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 10.height,
                 Container(
                   padding: EdgeInsets.all(16),
-                  decoration: boxDecorationRoundedWithShadow(8, backgroundColor: context.cardColor),
+                  decoration: boxDecorationRoundedWithShadow(8,
+                      backgroundColor: context.cardColor),
                   child: Column(
                     children: [
-                      _buildPaymentRow("Metode Bayar", data['metode_bayar'] ?? '-'),
-                      _buildPaymentRow("Subtotal", "Rp ${NumberFormat.decimalPattern('id').format(totalHarga)}"),
+                      _buildPaymentRow(
+                          "Metode Bayar", data['metode_bayar'] ?? '-'),
+                      _buildPaymentRow("Subtotal",
+                          "Rp ${NumberFormat.decimalPattern('id').format(totalHarga)}"),
                       _buildPaymentRow("Biaya Antar", "Gratis"),
                       Divider(thickness: 1),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text("Total Bayar", style: boldTextStyle(size: 16)),
-                          Text("Rp ${NumberFormat.decimalPattern('id').format(totalHarga)}", 
-                              style: boldTextStyle(size: 18, color: Colors.green)),
+                          Text(
+                              "Rp ${NumberFormat.decimalPattern('id').format(totalHarga)}",
+                              style:
+                                  boldTextStyle(size: 18, color: Colors.green)),
                         ],
                       ),
                     ],
                   ),
                 ),
-                
+
                 30.height,
               ],
             ),
