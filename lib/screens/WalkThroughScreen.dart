@@ -3,7 +3,6 @@ import 'package:nb_utils/nb_utils.dart';
 import 'package:laundry_service_app/main.dart';
 import 'package:laundry_service_app/model/LSWalkThroughModel.dart';
 
-// UBAH IMPORT INI SESUAI FILE LOGIN YANG KITA BUAT TADI
 import 'package:laundry_service_app/screens/SignInScreen.dart';
 
 import 'package:laundry_service_app/utils/LSColors.dart';
@@ -62,12 +61,12 @@ class WalkThroughScreenState extends State<WalkThroughScreen> {
 
                   return Stack(
                     children: [
-                      commonCacheImageWidget(
-                        data.backgroundImg.validate(),
-                        context.height() * 0.82,
-                        width: context.width(),
-                        fit: BoxFit.cover,
-                      ),
+                      //commonCacheImageWidget(
+                        //data.backgroundImg.validate(),
+                        //context.height() * 0.82,
+                        //width: context.width(),
+                        //fit: BoxFit.cover,
+                      //),
                       Container(
                         color: appStore.isDarkModeOn
                             ? Colors.transparent
@@ -87,10 +86,9 @@ class WalkThroughScreenState extends State<WalkThroughScreen> {
                             Text(data.title.validate(),
                                 style: boldTextStyle(size: 24)),
                             16.height,
-                            Text("lol",
-                                    style: secondaryTextStyle(),
-                                    textAlign: TextAlign.center)
-                                .paddingOnly(left: 8, right: 8),
+                            Text(data.subTitle.validate(), // Ini yang baru (dinamis)
+                                style: secondaryTextStyle(),
+                                textAlign: TextAlign.center),
                           ],
                         ).paddingOnly(left: 8, right: 8),
                       )
@@ -123,16 +121,16 @@ class WalkThroughScreenState extends State<WalkThroughScreen> {
           ),
           Container(
             height: 50,
-            width: currentIndex == 4 ? 90 : 50,
+            width: currentIndex == 5 ? 90 : 50,
             color: LSColorPrimary,
-            child: currentIndex == 4
+            child: currentIndex == 5
                 ? Text('Start'.toUpperCase(),
                         style: boldTextStyle(color: white))
                     .center()
                 : Icon(Icons.arrow_right_alt_rounded, color: white),
           ).cornerRadiusWithClipRRect(25).onTap(
             () {
-              if (currentIndex == 4) {
+              if (currentIndex == 5) {
                 // Panggil fungsi ke Login jika sudah halaman terakhir
                 goToSignIn();
               } else {

@@ -64,5 +64,6 @@ flutter:
   assets:
     - fonts/
     - images/
+    - images/intro/
     - images/luxclean_service_assets/
 
