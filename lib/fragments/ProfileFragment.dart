@@ -11,7 +11,7 @@ import '../utils/LSColors.dart';
 import 'package:laundry_service_app/screens/SignInScreen.dart';
 import 'package:laundry_service_app/screens/OnBoardingScreen.dart';
 import 'package:laundry_service_app/screens/MyVoucherScreen.dart';
-import 'package:laundry_service_app/screens/EditProfileScreen.dart'; // Import Halaman Baru
+import 'package:laundry_service_app/screens/EditProfileScreen.dart';
 
 class LSProfileFragment extends StatefulWidget {
   static String tag = '/LSProfileFragment';
