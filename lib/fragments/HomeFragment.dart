@@ -288,22 +288,31 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
     );
   }
 
+  // WIDGET: PROMO CARD
   Widget _buildPromoCard(Color color, String title, String subtitle) {
     return Container(
       width: 260,
       margin: EdgeInsets.only(right: 16),
-      padding: EdgeInsets.all(20),
+      padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: color.withOpacity(0.3), blurRadius: 10, offset: Offset(0, 5))]
+        image: DecorationImage(
+          image: AssetImage("images/bg_pattern.png"), // Opsional: kasih pattern
+          fit: BoxFit.cover,
+          opacity: 0.1
+        )
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.verified, color: Colors.white54, size: 30),
-          Spacer(),
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(4)),
+            child: Text("Limited Offer", style: TextStyle(color: white, fontSize: 10)),
+          ),
+          8.height,
           Text(title, style: boldTextStyle(color: white, size: 20)),
           4.height,
           Text(subtitle, style: primaryTextStyle(color: white.withOpacity(0.9), size: 14)),

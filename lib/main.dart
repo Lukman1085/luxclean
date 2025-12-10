@@ -13,6 +13,7 @@ import 'package:nb_utils/nb_utils.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:laundry_service_app/screens/OnBoardingScreen.dart';
+import 'package:laundry_service_app/utils/LocalNotificationService.dart';
 
 AppStore appStore = AppStore();
 
@@ -26,6 +27,8 @@ void main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
+  await LocalNotificationService().init();
 
   appStore.toggleDarkMode(value: getBoolAsync(isDarkModeOnPref));
   await initializeDateFormatting('id_ID', null);

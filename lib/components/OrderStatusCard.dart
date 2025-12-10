@@ -6,6 +6,7 @@ import 'package:nb_utils/nb_utils.dart';
 import 'package:laundry_service_app/screens/OrderDetailScreen.dart';
 import 'package:laundry_service_app/utils/LSColors.dart';
 import 'package:laundry_service_app/utils/NotificationHelper.dart';
+import 'package:laundry_service_app/utils/LocalNotificationService.dart';
 
 class OrderStatusCard extends StatefulWidget {
   final Map<String, dynamic> data;
@@ -60,26 +61,34 @@ class _OrderStatusCardState extends State<OrderStatusCard> {
     if (currentIndex < statusFlow.length - 1 && currentIndex != -1) {
       // Di dalam _startAutoUpdate...
 
-      _timer = Timer.periodic(Duration(seconds: 5), (timer) {
+      _timer = Timer.periodic(Duration(seconds: 10), (timer) {
         if (!mounted) return;
 
         int nextIndex = currentIndex + 1;
         if (nextIndex < statusFlow.length) {
           String nextStatus = statusFlow[nextIndex];
 
-          // 1. UPDATE STATUS ORDER
+          // 1. UPDATE STATUS DI FIREBASE (Logika Lama)
           FirebaseFirestore.instance
               .collection('orders')
               .doc(widget.docId)
               .update({'status': nextStatus});
 
-          // 2. KIRIM NOTIFIKASI (Kode Baru)
+          // 2. SIMPAN KE DATABASE NOTIFIKASI (Agar ada history di tab Notifikasi)
           sendNotificationToUser(
             title: "Status Pesanan Berubah!",
-            body: "Pesanan laundry Anda sekarang sedang: $nextStatus",
+            body: "Pesanan laundry Anda sekarang: $nextStatus",
             orderId: widget.docId,
           );
 
+          // 3. TAMPILKAN POP-UP DI LAYAR HP (FITUR BARU)
+          LocalNotificationService().showNotification(
+            id: DateTime.now().millisecondsSinceEpoch ~/ 1000, // ID unik acak
+            title: "Update Laundry 🧺",
+            body: "Status baru: $nextStatus",
+            payload: widget.docId, // Bisa dipakai buat navigasi nanti
+          );
+              
           currentIndex = nextIndex;
           if (nextIndex == statusFlow.length - 1) {
             timer.cancel();
