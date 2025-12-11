@@ -144,8 +144,6 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildActiveOrderCard(),
-
               // --- KATEGORI ---
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16),
@@ -333,110 +331,7 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
     );
   }
 
-  // ... (Sisa Widget Helper lama: _buildNotificationBadge, _buildActiveOrderCard, _buildPromoCard TETAP SAMA) ...
-  Widget _buildNotificationBadge(BuildContext context) {
-    if (currentUser == null)
-      return IconButton(icon: Icon(Icons.notifications), onPressed: null);
 
-    return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance
-          .collection('notifications')
-          .where('userId', isEqualTo: currentUser!.uid)
-          .where('isRead', isEqualTo: false)
-          .snapshots(),
-      builder: (context, snapshot) {
-        int count = 0;
-        if (snapshot.hasData) count = snapshot.data!.docs.length;
-
-        return Stack(
-          alignment: Alignment.center,
-          children: [
-            IconButton(
-              icon: Icon(Icons.notifications_outlined, color: white),
-              onPressed: () {
-                NotificationsFragment().launch(context);
-              },
-            ),
-            if (count > 0)
-              Positioned(
-                top: 10,
-                right: 10,
-                child: Container(
-                  padding: EdgeInsets.all(4),
-                  decoration:
-                      BoxDecoration(color: Colors.red, shape: BoxShape.circle),
-                  child: Text(
-                    count > 9 ? "9+" : "$count",
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 8,
-                        fontWeight: FontWeight.bold),
-                  ),
-                ),
-              )
-          ],
-        ).paddingRight(8);
-      },
-    );
-  }
-
-  Widget _buildActiveOrderCard() {
-    if (currentUser == null) return SizedBox();
-    return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance
-          .collection('orders')
-          .where('user_id', isEqualTo: currentUser!.uid)
-          .orderBy('tgl_pesanan', descending: true)
-          .snapshots(),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) return SizedBox();
-        var activeDocs = snapshot.data!.docs
-            .where((doc) => doc['status'] != 'Selesai')
-            .toList();
-        if (activeDocs.isEmpty) return SizedBox();
-
-        var data = activeDocs.first.data() as Map<String, dynamic>;
-        return Container(
-          margin: EdgeInsets.fromLTRB(16, 0, 16, 24),
-          padding: EdgeInsets.all(16),
-          decoration:
-              boxDecorationRoundedWithShadow(12, backgroundColor: Colors.white),
-          child: Column(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text("Status Pesanan Terkini",
-                      style: boldTextStyle(size: 14)),
-                  Text(data['status'] ?? "Proses",
-                      style: boldTextStyle(color: LSColorPrimary, size: 12)),
-                ],
-              ),
-              Divider(),
-              Row(
-                children: [
-                  Icon(Icons.local_laundry_service, color: Colors.grey),
-                  10.width,
-                  Text("Estimasi: 2-3 Hari Kerja", style: secondaryTextStyle())
-                      .expand(),
-                  ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                          backgroundColor: LSColorPrimary,
-                          minimumSize: Size(0, 30)),
-                      onPressed: () {
-                        OrderDetailScreen(orderId: activeDocs.first.id)
-                            .launch(context);
-                      },
-                      child: Text("Lacak",
-                          style: TextStyle(fontSize: 12, color: white)))
-                ],
-              )
-            ],
-          ),
-        );
-      },
-    );
-  }
 
   Widget _buildPromoCard(Color color, String title, String subtitle) {
     return Container(
