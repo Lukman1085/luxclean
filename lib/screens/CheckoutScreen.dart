@@ -7,6 +7,7 @@ import 'package:laundry_service_app/screens/OnBoardingScreen.dart'; // Ganti pat
 import 'package:laundry_service_app/main.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:laundry_service_app/utils/LSColors.dart';
 
 import 'package:laundry_service_app/model/VoucherModel.dart';
 
@@ -361,9 +362,34 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     return Scaffold(
       backgroundColor: context.scaffoldBackgroundColor,
       appBar: AppBar(
-          title: Text("Ringkasan Pesanan"),
-          backgroundColor: context.cardColor,
-          elevation: 1),
+        title: Text("Ringkasan Pesanan", style: boldTextStyle(size: 18, color: LSColorPrimary)),
+        centerTitle: true,
+        backgroundColor: transparentColor,
+        elevation: 0,
+        leadingWidth: 80, 
+        leading: Padding(
+          padding: const EdgeInsets.only(top: 8.0, bottom: 8.0), 
+          child: Container(
+            decoration: BoxDecoration(
+              color: LSColorPrimary,
+              shape: BoxShape.circle,
+              boxShadow: defaultBoxShadow(blurRadius: 5),
+            ),
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              icon: Icon(Icons.arrow_back, color: white, size: 20),
+              onPressed: () {
+                if (Navigator.canPop(context)) {
+                  finish(context);
+                } else {
+                  final mainScreenState = context.findAncestorStateOfType<OnBoardingScreenState>();
+                  mainScreenState?.changeTab(0);
+                }
+              },
+            ),
+          ),
+        ),
+      ),
       body: SingleChildScrollView(
         padding: EdgeInsets.all(16),
         child: Column(
