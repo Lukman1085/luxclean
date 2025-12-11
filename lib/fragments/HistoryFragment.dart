@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart'; // IMPORT AUTH
 import 'package:intl/intl.dart';
 import 'package:laundry_service_app/utils/LSColors.dart';
 import 'package:nb_utils/nb_utils.dart';
@@ -12,12 +13,6 @@ class HistoryFragment extends StatefulWidget {
 }
 
 class _HistoryFragmentState extends State<HistoryFragment> {
-  // Stream mengambil semua order
-  final Stream<QuerySnapshot> _usersStream = FirebaseFirestore.instance
-      .collection('orders')
-      .orderBy('tgl_pesanan', descending: true)
-      .snapshots();
-
   // --- VARIABLES FILTER TANGGAL ---
   DateTime? _startDate;
   DateTime? _endDate;
@@ -58,6 +53,9 @@ class _HistoryFragmentState extends State<HistoryFragment> {
 
   @override
   Widget build(BuildContext context) {
+    // 1. AMBIL USER ID SEKARANG
+    User? user = FirebaseAuth.instance.currentUser;
+
     return DefaultTabController(
       length: 2,
       child: Scaffold(
@@ -105,12 +103,9 @@ class _HistoryFragmentState extends State<HistoryFragment> {
           ),
         ),
 
-        // BODY UTAMA
         body: Column(
           children: [
-            // ===============================================
-            // --- SECTION FILTER CANTIK (MODERN CARD) ---
-            // ===============================================
+            // --- SECTION FILTER ---
             Padding(
               padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
               child: Container(
@@ -118,12 +113,11 @@ class _HistoryFragmentState extends State<HistoryFragment> {
                 decoration: boxDecorationRoundedWithShadow(
                   12, 
                   backgroundColor: white,
-                  shadowColor: Colors.grey.withOpacity(0.1), // Shadow halus
+                  shadowColor: Colors.grey.withOpacity(0.1),
                   blurRadius: 10,
                 ),
                 child: Row(
                   children: [
-                    // IKON KALENDER DENGAN LINGKARAN
                     Container(
                       padding: EdgeInsets.all(10),
                       decoration: BoxDecoration(
@@ -133,8 +127,6 @@ class _HistoryFragmentState extends State<HistoryFragment> {
                       child: Icon(Icons.date_range_rounded, color: LSColorPrimary, size: 20),
                     ),
                     12.width,
-
-                    // TEKS TANGGAL
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -148,10 +140,7 @@ class _HistoryFragmentState extends State<HistoryFragment> {
                         ),
                       ],
                     ).expand(),
-
-                    // TOMBOL AKSI (GANTI SESUAI KONDISI)
                     if (_startDate == null)
-                      // KONDISI 1: Belum Pilih Tanggal -> Tombol "Filter"
                       AppButton(
                         text: "Filter",
                         color: LSColorPrimary,
@@ -163,10 +152,8 @@ class _HistoryFragmentState extends State<HistoryFragment> {
                         onTap: _pickDateRange,
                       )
                     else
-                      // KONDISI 2: Sudah Pilih -> Tombol Edit & Reset
                       Row(
                         children: [
-                          // Tombol Edit (Pensil)
                           InkWell(
                             onTap: _pickDateRange,
                             child: Container(
@@ -179,7 +166,6 @@ class _HistoryFragmentState extends State<HistoryFragment> {
                             ),
                           ),
                           12.width,
-                          // Tombol Reset (Silang Merah)
                           InkWell(
                             onTap: _resetFilter,
                             child: Container(
@@ -200,46 +186,59 @@ class _HistoryFragmentState extends State<HistoryFragment> {
             
             // --- LIST PESANAN ---
             Expanded(
-              child: StreamBuilder<QuerySnapshot>(
-                stream: _usersStream,
-                builder: (BuildContext context, AsyncSnapshot<QuerySnapshot> snapshot) {
-                  if (snapshot.hasError) return Center(child: Text('Terjadi kesalahan'));
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return Center(child: CircularProgressIndicator());
-                  }
+              child: user == null 
+                ? Center(child: Text("Silakan login")) 
+                : StreamBuilder<QuerySnapshot>(
+                  // 2. QUERY DENGAN FILTER USER ID
+                  stream: FirebaseFirestore.instance
+                      .collection('orders')
+                      .where('user_id', isEqualTo: user.uid) // <--- INI KUNCINYA
+                      .orderBy('tgl_pesanan', descending: true)
+                      .snapshots(),
+                  builder: (BuildContext context, AsyncSnapshot<QuerySnapshot> snapshot) {
+                    if (snapshot.hasError) {
+                      // Cek Index Error
+                      if (snapshot.error.toString().contains("failed-precondition")) {
+                        return Center(child: Text("Butuh Index Firestore (Cek Console)"));
+                      }
+                      return Center(child: Text('Terjadi kesalahan: ${snapshot.error}'));
+                    }
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return Center(child: CircularProgressIndicator());
+                    }
 
-                  var allData = snapshot.data!.docs;
+                    var allData = snapshot.data!.docs;
 
-                  // LOGIKA FILTER TANGGAL
-                  if (_startDate != null && _endDate != null) {
-                    allData = allData.where((doc) {
+                    // FILTER TANGGAL (Tetap jalan di sisi aplikasi)
+                    if (_startDate != null && _endDate != null) {
+                      allData = allData.where((doc) {
+                        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+                        if (data['tgl_pesanan'] == null) return false;
+                        
+                        DateTime tglPesan = DateTime.parse(data['tgl_pesanan']);
+                        return tglPesan.isAfter(_startDate!) && tglPesan.isBefore(_endDate!);
+                      }).toList();
+                    }
+
+                    // FILTER STATUS TAB
+                    var listProses = allData.where((doc) {
                       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-                      if (data['tgl_pesanan'] == null) return false;
-                      
-                      DateTime tglPesan = DateTime.parse(data['tgl_pesanan']);
-                      return tglPesan.isAfter(_startDate!) && tglPesan.isBefore(_endDate!);
+                      return (data['status'] ?? '') != 'Selesai';
                     }).toList();
-                  }
 
-                  // LOGIKA FILTER STATUS TAB
-                  var listProses = allData.where((doc) {
-                    Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-                    return (data['status'] ?? '') != 'Selesai';
-                  }).toList();
+                    var listSelesai = allData.where((doc) {
+                      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+                      return (data['status'] ?? '') == 'Selesai';
+                    }).toList();
 
-                  var listSelesai = allData.where((doc) {
-                    Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-                    return (data['status'] ?? '') == 'Selesai';
-                  }).toList();
-
-                  return TabBarView(
-                    children: [
-                      _buildOrderList(listProses, "Tidak ada pesanan"),
-                      _buildOrderList(listSelesai, "Tidak ada riwayat"),
-                    ],
-                  );
-                },
-              ),
+                    return TabBarView(
+                      children: [
+                        _buildOrderList(listProses, "Tidak ada pesanan aktif"),
+                        _buildOrderList(listSelesai, "Belum ada riwayat selesai"),
+                      ],
+                    );
+                  },
+                ),
             ),
           ],
         ),
