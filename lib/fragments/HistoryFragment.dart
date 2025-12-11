@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart'; // IMPORT AUTH
 import 'package:intl/intl.dart';
 import 'package:laundry_service_app/utils/LSColors.dart';
 import 'package:nb_utils/nb_utils.dart';
 import 'package:laundry_service_app/components/OrderStatusCard.dart';
 import 'package:laundry_service_app/screens/OnBoardingScreen.dart';
-// Pastikan import OrderStatusCard.dart sudah benar
 
 class HistoryFragment extends StatefulWidget {
   @override
@@ -13,45 +13,89 @@ class HistoryFragment extends StatefulWidget {
 }
 
 class _HistoryFragmentState extends State<HistoryFragment> {
-  // Stream mengambil semua order
-  final Stream<QuerySnapshot> _usersStream = FirebaseFirestore.instance
-      .collection('orders')
-      .orderBy('tgl_pesanan', descending: true)
-      .snapshots();
+  // --- VARIABLES FILTER TANGGAL ---
+  DateTime? _startDate;
+  DateTime? _endDate;
+
+  // Fungsi Pilih Rentang Tanggal
+  Future<void> _pickDateRange() async {
+    DateTimeRange? picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2023),
+      lastDate: DateTime.now(),
+      builder: (context, child) {
+        return Theme(
+          data: ThemeData.light().copyWith(
+            primaryColor: LSColorPrimary,
+            colorScheme: ColorScheme.light(primary: LSColorPrimary),
+            buttonTheme: ButtonThemeData(textTheme: ButtonTextTheme.primary),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (picked != null) {
+      setState(() {
+        _startDate = picked.start;
+        _endDate = picked.end.add(Duration(hours: 23, minutes: 59, seconds: 59));
+      });
+    }
+  }
+
+  // Fungsi Reset Filter
+  void _resetFilter() {
+    setState(() {
+      _startDate = null;
+      _endDate = null;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    // 1. AMBIL USER ID SEKARANG
+    User? user = FirebaseAuth.instance.currentUser;
+
     return DefaultTabController(
-      length: 2, // Jumlah Tab
+      length: 2,
       child: Scaffold(
         backgroundColor: context.scaffoldBackgroundColor,
         appBar: AppBar(
           title: Text("Riwayat Pesanan",
-              style: boldTextStyle(size: 18, color: white)),
+              style: boldTextStyle(size: 18, color: LSColorPrimary)),
           centerTitle: true,
-          backgroundColor: LSColorPrimary,
+          backgroundColor: Colors.transparent,
           elevation: 0,
-          automaticallyImplyLeading: true,
-
-          leading: IconButton(
-            icon:
-                Icon(Icons.arrow_back, color: white), // Pastikan warnanya putih
-            onPressed: () {
-              // 1. Cari parent (OnBoardingScreen) di pohon widget
-              final mainScreenState =
-                  context.findAncestorStateOfType<OnBoardingScreenState>();
-
-              // 2. Perintahkan untuk pindah ke Tab 0 (Beranda)
-              mainScreenState?.changeTab(0);
-            },
+          automaticallyImplyLeading: false,
+          leadingWidth: 80,
+          leading: Padding(
+            padding: const EdgeInsets.only(top: 8.0, bottom: 8.0),
+            child: Container(
+              decoration: BoxDecoration(
+                color: LSColorPrimary,
+                shape: BoxShape.circle,
+                boxShadow: defaultBoxShadow(blurRadius: 5),
+              ),
+              child: IconButton(
+                padding: EdgeInsets.zero,
+                icon: Icon(Icons.arrow_back, color: white, size: 20),
+                onPressed: () {
+                  if (Navigator.canPop(context)) {
+                    finish(context);
+                  } else {
+                    final mainScreenState = context.findAncestorStateOfType<OnBoardingScreenState>();
+                    mainScreenState?.changeTab(0);
+                  }
+                },
+              ),
+            ),
           ),
-
-          // --- TAB BAR CONFIG ---
           bottom: TabBar(
-            dividerColor: Colors.white,
-            labelColor: Colors.white,
+            dividerColor: Colors.grey.withOpacity(0.2),
+            labelColor: LSColorPrimary,
             unselectedLabelColor: Colors.grey,
-            indicatorColor: Colors.white,
+            indicatorColor: LSColorPrimary,
+            indicatorSize: TabBarIndicatorSize.label,
             tabs: [
               Tab(text: "Dalam Proses"),
               Tab(text: "Selesai"),
@@ -59,52 +103,149 @@ class _HistoryFragmentState extends State<HistoryFragment> {
           ),
         ),
 
-        // STREAM BUILDER MEMBUNGKUS TAB VIEW
-        body: StreamBuilder<QuerySnapshot>(
-          stream: _usersStream,
-          builder:
-              (BuildContext context, AsyncSnapshot<QuerySnapshot> snapshot) {
-            // 1. Handle Loading & Error
-            if (snapshot.hasError)
-              return Center(child: Text('Terjadi kesalahan'));
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return Center(child: CircularProgressIndicator());
-            }
+        body: Column(
+          children: [
+            // --- SECTION FILTER ---
+            Padding(
+              padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: boxDecorationRoundedWithShadow(
+                  12, 
+                  backgroundColor: white,
+                  shadowColor: Colors.grey.withOpacity(0.1),
+                  blurRadius: 10,
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: LSColorPrimary.withOpacity(0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(Icons.date_range_rounded, color: LSColorPrimary, size: 20),
+                    ),
+                    12.width,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text("Periode", style: secondaryTextStyle(size: 11)),
+                        4.height,
+                        Text(
+                          (_startDate != null && _endDate != null)
+                              ? "${DateFormat('dd MMM').format(_startDate!)} - ${DateFormat('dd MMM').format(_endDate!)}"
+                              : "Semua Waktu",
+                          style: boldTextStyle(size: 14),
+                        ),
+                      ],
+                    ).expand(),
+                    if (_startDate == null)
+                      AppButton(
+                        text: "Filter",
+                        color: LSColorPrimary,
+                        textColor: white,
+                        height: 32,
+                        padding: EdgeInsets.symmetric(horizontal: 12),
+                        shapeBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                        textStyle: boldTextStyle(color: white, size: 12),
+                        onTap: _pickDateRange,
+                      )
+                    else
+                      Row(
+                        children: [
+                          InkWell(
+                            onTap: _pickDateRange,
+                            child: Container(
+                              padding: EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                border: Border.all(color: Colors.grey[300]!), 
+                                shape: BoxShape.circle
+                              ),
+                              child: Icon(Icons.edit, size: 16, color: Colors.grey),
+                            ),
+                          ),
+                          12.width,
+                          InkWell(
+                            onTap: _resetFilter,
+                            child: Container(
+                              padding: EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                color: Colors.red.withOpacity(0.1), 
+                                shape: BoxShape.circle
+                              ),
+                              child: Icon(Icons.close, size: 16, color: Colors.red),
+                            ),
+                          ),
+                        ],
+                      )
+                  ],
+                ),
+              ),
+            ),
+            
+            // --- LIST PESANAN ---
+            Expanded(
+              child: user == null 
+                ? Center(child: Text("Silakan login")) 
+                : StreamBuilder<QuerySnapshot>(
+                  // 2. QUERY DENGAN FILTER USER ID
+                  stream: FirebaseFirestore.instance
+                      .collection('orders')
+                      .where('user_id', isEqualTo: user.uid) // <--- INI KUNCINYA
+                      .orderBy('tgl_pesanan', descending: true)
+                      .snapshots(),
+                  builder: (BuildContext context, AsyncSnapshot<QuerySnapshot> snapshot) {
+                    if (snapshot.hasError) {
+                      // Cek Index Error
+                      if (snapshot.error.toString().contains("failed-precondition")) {
+                        return Center(child: Text("Butuh Index Firestore (Cek Console)"));
+                      }
+                      return Center(child: Text('Terjadi kesalahan: ${snapshot.error}'));
+                    }
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return Center(child: CircularProgressIndicator());
+                    }
 
-            // 2. Ambil Semua Data
-            var allData = snapshot.data!.docs;
+                    var allData = snapshot.data!.docs;
 
-            // 3. FILTER DATA MENJADI 2 BAGIAN
-            // List 1: Semua yang statusnya BUKAN "Selesai"
-            var listProses = allData.where((doc) {
-              Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-              return (data['status'] ?? '') != 'Selesai';
-            }).toList();
+                    // FILTER TANGGAL (Tetap jalan di sisi aplikasi)
+                    if (_startDate != null && _endDate != null) {
+                      allData = allData.where((doc) {
+                        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+                        if (data['tgl_pesanan'] == null) return false;
+                        
+                        DateTime tglPesan = DateTime.parse(data['tgl_pesanan']);
+                        return tglPesan.isAfter(_startDate!) && tglPesan.isBefore(_endDate!);
+                      }).toList();
+                    }
 
-            // List 2: Semua yang statusnya "Selesai"
-            var listSelesai = allData.where((doc) {
-              Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-              return (data['status'] ?? '') == 'Selesai';
-            }).toList();
+                    // FILTER STATUS TAB
+                    var listProses = allData.where((doc) {
+                      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+                      return (data['status'] ?? '') != 'Selesai';
+                    }).toList();
 
-            // 4. TAMPILKAN KE TAB VIEW
-            return TabBarView(
-              children: [
-                // TAB 1: Proses
-                _buildOrderList(listProses, "Belum ada pesanan aktif"),
+                    var listSelesai = allData.where((doc) {
+                      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+                      return (data['status'] ?? '') == 'Selesai';
+                    }).toList();
 
-                // TAB 2: Selesai
-                _buildOrderList(listSelesai, "Belum ada riwayat selesai"),
-              ],
-            );
-          },
+                    return TabBarView(
+                      children: [
+                        _buildOrderList(listProses, "Tidak ada pesanan aktif"),
+                        _buildOrderList(listSelesai, "Belum ada riwayat selesai"),
+                      ],
+                    );
+                  },
+                ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  // --- WIDGET HELPER UNTUK LIST ---
-  // Kita buat fungsi ini agar kodingan tidak duplikat
   Widget _buildOrderList(List<DocumentSnapshot> docs, String emptyMessage) {
     if (docs.isEmpty) {
       return Center(
@@ -123,7 +264,6 @@ class _HistoryFragmentState extends State<HistoryFragment> {
       padding: EdgeInsets.all(16),
       children: docs.map((DocumentSnapshot document) {
         Map<String, dynamic> data = document.data()! as Map<String, dynamic>;
-        // Panggil Widget Kartu Spesial
         return OrderStatusCard(data: data, docId: document.id);
       }).toList(),
     );

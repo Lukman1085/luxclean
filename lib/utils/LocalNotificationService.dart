@@ -40,6 +40,14 @@ class LocalNotificationService {
         print("Notifikasi diklik: ${details.payload}");
       },
     );
+
+    final AndroidFlutterLocalNotificationsPlugin? androidImplementation =
+        flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+
+    if (androidImplementation != null) {
+      await androidImplementation.requestNotificationsPermission();
+    }
   }
 
   Future<void> showNotification({
@@ -57,6 +65,9 @@ class LocalNotificationService {
       importance: Importance.max,
       priority: Priority.high,
       ticker: 'ticker',
+
+      enableVibration: true,
+      playSound: true,
     );
 
     // Setting iOS (PERBAIKAN DISINI: TAMBAHKAN DETIL IOS)

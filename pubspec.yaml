@@ -15,17 +15,17 @@ dependencies:
 
   # Base
   cupertino_icons: ^1.0.4
-  nb_utils: ^4.4.12
+  nb_utils: ^7.1.8
   intl: ^0.17.0
   flutter_vector_icons: ^1.0.0
   google_fonts: ^6.3.2
 
   # Common
-  share: ^2.0.4
+  share_plus: ^12.0.1
   url_launcher: ^6.0.20
   http: ^1.6.0
   html: ^0.15.0
-  package_info: ^2.0.2
+  package_info_plus: ^9.0.0
 
   # STATE MANAGEMENT
   mobx: ^2.0.6+1
@@ -47,6 +47,9 @@ dependencies:
   firebase_auth: ^6.1.2
 
   flutter_local_notifications: ^19.5.0
+
+  image_picker: ^1.0.4
+  firebase_storage: ^13.0.4
 
 dev_dependencies:
   flutter_test:
