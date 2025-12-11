@@ -51,7 +51,7 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFFE2F0FF),
+      backgroundColor: context.scaffoldBackgroundColor,
       body: NestedScrollView(
         // ... (Header SliverAppBar TETAP SAMA) ...
         headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
