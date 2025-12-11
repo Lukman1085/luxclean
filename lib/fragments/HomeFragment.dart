@@ -51,7 +51,7 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFFF8F9FA),
+      backgroundColor: Color(0xFFE2F0FF),
       body: NestedScrollView(
         // ... (Header SliverAppBar TETAP SAMA) ...
         headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
@@ -70,6 +70,7 @@ class LSHomeFragmentState extends State<LSHomeFragment> {
                 children: [
                   // Ganti CircleAvatar di title SliverAppBar dengan ini:
                   CircleAvatar(
+
                     radius: 18,
                     backgroundColor: Colors.white24,
                     // Mengambil foto dari Firebase Auth

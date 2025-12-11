@@ -11,16 +11,23 @@ class ForgotPasswordScreen extends StatefulWidget {
 class ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final TextEditingController emailCont = TextEditingController();
   bool isLoading = false;
+  
+  // Variable Error & Sukses
   String? emailError;
+  String? successMessage; // Variable baru untuk pesan sukses
 
-  // --- WARNA TEMA (Konsisten) ---
+  // --- WARNA TEMA ---
   final Color creamBgColor = Color(0xFFF8F5F0);
   final Color navyColor = Color(0xFF0C1D50);
   final Color lightBlueCircle = Color(0xFFDCE6F5);
 
   // Fungsi Reset Password Firebase
   void resetPassword() async {
-    setState(() => emailError = null);
+    // 1. Reset status sebelum mulai
+    setState(() {
+      emailError = null;
+      successMessage = null;
+    });
 
     if (emailCont.text.isEmpty) {
       setState(() => emailError = "Email wajib diisi");
@@ -34,26 +41,34 @@ class ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         email: emailCont.text.trim(),
       );
 
-      // Sukses
-      toastLong("Link reset password telah dikirim ke email Anda.");
-      finish(context); // Kembali ke halaman Login
+      // 2. SUKSES: Tampilkan pesan hijau di layar (BUKAN TOAST)
+      setState(() {
+        successMessage = "Link reset password berhasil dikirim!\nSilakan cek email Anda.";
+      });
+
+      // Kita TIDAK memanggil finish(context) agar user sempat membaca pesannya.
 
     } on FirebaseAuthException catch (e) {
+      // 3. ERROR: Tampilkan merah di bawah kolom
       if (e.code == 'user-not-found') {
         setState(() => emailError = "Email tidak terdaftar");
       } else if (e.code == 'invalid-email') {
         setState(() => emailError = "Format email salah");
       } else {
-        toast("Gagal: ${e.message}");
+        // Error umum lain (misal koneksi)
+        setState(() {
+          successMessage = null; // Pastikan sukses hilang
+          emailError = "Gagal: ${e.message}"; // Tampilkan sebagai error di bawah kolom
+        });
       }
     } catch (e) {
-      toast("Error: $e");
+      setState(() => emailError = "Error: $e");
     } finally {
       setState(() => isLoading = false);
     }
   }
 
-  // Input Decoration (Rounded Style)
+  // Input Decoration
   InputDecoration _buildInputDecoration(String label, {String? errorText}) {
     return InputDecoration(
       contentPadding: EdgeInsets.symmetric(horizontal: 24, vertical: 16),
@@ -112,7 +127,6 @@ class ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               children: [
                 60.height,
 
-                // Logo Luxclean
                 Text(
                   'Luxclean',
                   style: TextStyle(
@@ -125,22 +139,16 @@ class ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 
                 30.height,
 
-                // --- ILUSTRASI ---
-                // Ganti Icon ini dengan Image.asset('assets/gambar_anda.png') 
-                // jika Anda sudah menyimpan gambarnya.
+                // Gambar Ilustrasi
                 Container(
                   height: 250,
                   width: 250,
-                  decoration: BoxDecoration(
-                    // Placeholder visual agar mirip gambar
-                    color: Colors.transparent,
-                  ),
+                  decoration: BoxDecoration(color: Colors.transparent),
                   child: Image.asset(LSPassword, fit: BoxFit.contain),
                 ),
 
                 30.height,
 
-                // Label "Masukkan Email Kamu" (Rata Kiri)
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
@@ -158,15 +166,45 @@ class ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   decoration: _buildInputDecoration('Email', errorText: emailError),
                   cursorColor: navyColor,
                   onChanged: (val) {
+                    // Hilangkan error saat mengetik
                     if (emailError != null) setState(() => emailError = null);
+                    // Hilangkan pesan sukses jika user mengetik ulang (mau kirim lagi)
+                    if (successMessage != null) setState(() => successMessage = null);
                   },
                 ),
 
+                20.height,
+
+                // --- BAGIAN PESAN SUKSES (HIJAU) ---
+                // Hanya muncul jika successMessage ada isinya
+                if (successMessage != null)
+                  Container(
+                    padding: EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.green.withOpacity(0.1), // Background hijau tipis
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: Colors.green),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.check_circle, color: Colors.green),
+                        8.width,
+                        Expanded(
+                          child: Text(
+                            successMessage!,
+                            style: TextStyle(color: Colors.green[800], fontSize: 14, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                // ------------------------------------
+
                 30.height,
 
-                // Tombol "Masuk" (Kirim Link)
+                // Tombol Masuk
                 AppButton(
-                  text: isLoading ? "Memproses..." : "Masuk", // Teks sesuai gambar
+                  text: isLoading ? "Memproses..." : "Masuk",
                   color: navyColor,
                   textColor: Colors.white,
                   width: context.width(),
@@ -178,7 +216,6 @@ class ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
                 20.height,
                 
-                // Tombol Kembali (Opsional)
                 Text("Kembali ke Login", style: secondaryTextStyle()).onTap((){
                   finish(context);
                 }),
@@ -186,7 +223,7 @@ class ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             ),
           ),
 
-          // --- 3. Tombol Back di Pojok Kiri Atas (Opsional) ---
+          // Tombol Back
           Positioned(
             top: 50, left: 20,
             child: Icon(Icons.arrow_back, color: navyColor).onTap((){
